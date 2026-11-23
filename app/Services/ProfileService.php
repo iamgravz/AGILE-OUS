@@ -51,8 +51,12 @@ final class ProfileService
         $storedPath = $this->files->storeContents($jpeg, 'avatars', 'jpg');
         $previous = $this->users->find($userId)['photo_path'] ?? null;
 
-        $this->users->update($userId, ['photo_path' => $storedPath]);
-        AuditService::log('profile.photo_changed', 'user', $userId);
+        // The new photo and its audit entry are saved together; if that fails, the new file goes and the old one stays.
+        Database::transaction(function () use ($userId, $storedPath): void {
+            Database::onRollback(fn () => $this->files->delete($storedPath));
+            $this->users->update($userId, ['photo_path' => $storedPath]);
+            AuditService::log('profile.photo_changed', 'user', $userId);
+        });
 
         if ($previous !== null) {
             $this->files->delete($previous);
