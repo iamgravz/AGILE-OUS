@@ -26,6 +26,9 @@ return [
     ],
     'mail' => [
         'driver' => env('MAIL_DRIVER', 'log'),
+        // For hosts without cron (free hosting): after each page is sent, the same request delivers up to 10 queued
+        // emails. Off by default; where cron runs jobs/send_email_queue.php, leave it off.
+        'send_after_response' => filter_var(env('MAIL_SEND_AFTER_RESPONSE', false), FILTER_VALIDATE_BOOL),
         'from_address' => env('MAIL_FROM_ADDRESS', 'no-reply@agile.test'),
         'from_name' => env('MAIL_FROM_NAME', 'AGILE'),
         // Public URL of the banner, used only when public/assets/img/email-banner.jpg is missing. Emails show a text header when both are.

@@ -51,6 +51,26 @@ final class EmailQueueService
         return $counts;
     }
 
+    /**
+     * Called at the end of a web request on hosts without cron (public/index.php). The page is finished first when the
+     * server allows it; a failure here is logged and never shown to the visitor, and the email stays queued for a retry.
+     */
+    public static function sendAfterResponse(int $limit = 10): void
+    {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        }
+
+        try {
+            (new self())->run(\App\Services\Mail\MailerFactory::make(), static function (string $line): void {
+            }, $limit);
+        } catch (Throwable $exception) {
+            error_log('Queued email delivery after the response failed: ' . $exception->getMessage());
+        }
+    }
+
     /** @param array<string, mixed> $row */
     private function send(MailerInterface $mailer, array $row): void
     {
