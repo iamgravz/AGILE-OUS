@@ -390,13 +390,6 @@
     color: var(--isk-maroon);
 }
 
-.iskobot-card__lead {
-    margin: 0 0 16px;
-    font-size: 15px;
-    line-height: 1.45;
-    color: #444;
-}
-
 .iskobot-card a {
     color: var(--isk-maroon);
     font-weight: 600;
@@ -406,46 +399,6 @@
     outline: 3px solid var(--isk-maroon);
     outline-offset: 2px;
     border-radius: 4px;
-}
-
-.iskobot-card__foot {
-    margin: 16px 0 0;
-    font-size: 14px;
-    text-align: center;
-}
-
-.iskobot-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 16px;
-}
-
-.iskobot-note {
-    margin-bottom: 18px;
-    padding: 10px 14px;
-    border: 2px dashed var(--isk-maroon);
-    border-radius: 12px;
-    background: #f8f5f0;
-    font-size: 14px;
-    color: var(--isk-ink);
-}
-
-.iskobot-note__title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 4px;
-    font-weight: 600;
-    color: var(--isk-maroon);
-}
-
-.iskobot-note ul {
-    margin: 0;
-    padding-left: 18px;
-    line-height: 1.45;
 }
 
 /* Fields: the shared partial, restyled for this card. */
@@ -504,12 +457,6 @@
     color: var(--isk-error);
 }
 
-.iskobot-code .input {
-    font-size: 22px;
-    letter-spacing: 0.4em;
-    text-align: center;
-}
-
 /* Show / hide password, added by register-robot.js. */
 .iskobot-password {
     position: relative;
@@ -547,89 +494,6 @@
 .iskobot-reveal .icon {
     width: 20px;
     height: 20px;
-}
-
-.iskobot-consent {
-    padding: 12px 14px;
-    border: 2px solid var(--isk-ink);
-    border-radius: 12px;
-    background: #fdf8eb;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--isk-ink);
-}
-
-.iskobot-consent .check {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.iskobot-consent input[type="checkbox"] {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
-    accent-color: var(--isk-maroon);
-    cursor: pointer;
-}
-
-/* Buttons */
-.iskobot-btn {
-    width: 100%;
-    padding: 14px;
-    border: 2px solid var(--isk-ink);
-    border-radius: 12px;
-    background: var(--isk-maroon);
-    box-shadow: 4px 4px 0 var(--isk-ink);
-    color: #fff;
-    font-family: var(--isk-font);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
-}
-
-.iskobot-btn:hover {
-    background: var(--isk-maroon-hover);
-}
-
-.iskobot-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--isk-ink);
-}
-
-.iskobot-btn:focus-visible,
-.iskobot-link-btn:focus-visible {
-    outline: 3px solid var(--isk-gold);
-    outline-offset: 3px;
-}
-
-.iskobot-btn--light {
-    width: auto;
-    padding: 10px 16px;
-    background: var(--isk-cream);
-    color: var(--isk-maroon);
-    font-size: 14px;
-    box-shadow: 3px 3px 0 var(--isk-ink);
-}
-
-.iskobot-btn--light:hover {
-    background: #ffefc2;
-}
-
-.iskobot-link-btn {
-    padding: 6px 4px;
-    border: 0;
-    background: none;
-    color: var(--isk-maroon);
-    font-family: var(--isk-font);
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
 }
 
 /* ---------- Below the card ---------- */

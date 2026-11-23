@@ -917,26 +917,6 @@ button.notification {
     padding-block: var(--space-1);
 }
 
-.dev-switcher {
-    margin-top: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px dashed var(--color-border-input);
-}
-
-.dev-switcher__title {
-    margin-bottom: var(--space-2);
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-}
-
-.dev-switcher__list {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
 .auth-page__links {
     display: flex;
     flex-wrap: wrap;
@@ -1204,10 +1184,6 @@ a.tabs__tab {
 
 .wizard-requirements[open] > summary {
     margin-bottom: var(--space-3);
-}
-
-.apply-requirements {
-    margin-top: var(--space-6);
 }
 
 .requirements-table td:first-child {
@@ -1711,16 +1687,6 @@ a.tabs__tab {
     overflow: hidden;
 }
 
-.credential-card__preview {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    background: var(--ink);
-    color: var(--ink-text);
-    font-size: 0.875rem;
-}
-
 .credential-card .detail-list {
     margin-bottom: var(--space-3);
 }
@@ -1776,38 +1742,13 @@ a.tabs__tab {
     height: 1rem;
 }
 
-.portal-search {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-2) var(--space-3);
-    margin-block: var(--space-4);
-}
-
-.portal-search .field {
-    flex: 1 1 14rem;
-    margin: 0;
-}
-
 .portal-pagination {
     margin-top: var(--space-5);
-}
-
-.portal-back {
-    margin-bottom: var(--space-4);
-}
-
-.portal-back a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding-block: var(--space-1);
 }
 
 .portal-pre {
     white-space: pre-line;
 }
-
 
 .track-result {
     margin-bottom: var(--space-5);
@@ -1933,10 +1874,6 @@ a.tabs__tab {
     overflow-wrap: anywhere;
 }
 
-.evaluation-entry__scores ul {
-    margin: var(--space-2) 0 0;
-}
-
 .category-grid {
     display: grid;
     gap: var(--space-3);
@@ -2006,16 +1943,12 @@ a.tabs__tab {
     margin-inline: auto;
 }
 
-/* Two fields per row from tablet width; .form-row__full spans the row. */
+/* Two fields per row from tablet width. */
 @media (min-width: 768px) {
     .form-row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 0 var(--space-4);
-    }
-
-    .form-row__full {
-        grid-column: 1 / -1;
     }
 
     /* partials/student_details with 'row': year level, section and contact number on one line. */
@@ -2158,7 +2091,6 @@ a.tabs__tab {
     gap: var(--space-5);
 }
 
-
 .table-toolbar {
     display: grid;
     gap: var(--space-3);
@@ -2176,7 +2108,6 @@ a.tabs__tab {
         grid-template-columns: 2fr 1fr auto;
     }
 }
-
 
 /* ---------- Mono: eyebrows, codes, IDs, table numbers and timestamps ---------- */
 
@@ -2394,12 +2325,6 @@ kbd {
 .card__title {
     margin: 0;
     font-size: 1.125rem;
-}
-
-.card__subtitle {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
 }
 
 .card__link {
@@ -3677,26 +3602,6 @@ form .grid--2 {
     margin-bottom: var(--space-2);
 }
 
-.side-note__list,
-.side-note__links {
-    max-width: 60ch;
-    margin: 0;
-    padding-left: var(--space-5);
-}
-
-.side-note__list > li + li {
-    margin-top: var(--space-1);
-}
-
-.side-note__links {
-    padding-left: 0;
-    list-style: none;
-}
-
-.side-note__links > li + li {
-    margin-top: var(--space-2);
-}
-
 @media (min-width: 1024px) {
     .form-layout {
         grid-template-columns: minmax(0, 45rem) minmax(18rem, 1fr);
@@ -3792,21 +3697,6 @@ form .grid--2 {
     }
 }
 
-/* My Account: who you are on the left, and what you can do on the right. */
-.profile-layout {
-    display: grid;
-    gap: var(--space-5);
-    align-items: start;
-}
-
-.profile-layout > * {
-    min-width: 0;
-}
-
-.profile-layout__side .detail-list > div {
-    display: block;
-}
-
 .profile-forms {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -3817,12 +3707,6 @@ form .grid--2 {
 .profile-forms > .plain-section {
     padding-top: 0;
     border-top: 0;
-}
-
-@media (min-width: 1200px) {
-    .profile-layout {
-        grid-template-columns: 340px minmax(0, 1fr);
-    }
 }
 
 /* ---------- My Account: one profile card across the top, credentials, then the forms ---------- */
@@ -4350,7 +4234,6 @@ form .grid--2 {
     font-weight: 600;
 }
 
-
 /* Service request thread (My Requests). Staff replies sit on the right, tinted. */
 .request-thread {
     display: grid;
@@ -4383,7 +4266,6 @@ form .grid--2 {
     margin: 0;
     overflow-wrap: anywhere;
 }
-
 
 /* Handle a service request (MSW): status, handler and Save on one row on wide screens. */
 .request-manage {

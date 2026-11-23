@@ -151,11 +151,6 @@ final class DashboardRepository
         return $this->count('SELECT COALESCE(SUM(slots_filled), 0) FROM vacancies');
     }
 
-    public function openSlotCount(): int
-    {
-        return $this->count("SELECT COALESCE(SUM(slots - slots_filled), 0) FROM vacancies WHERE status = 'open'");
-    }
-
     /** @return array<string, int> */
     public function welfareByStatus(): array
     {

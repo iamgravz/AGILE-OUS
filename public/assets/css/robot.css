@@ -184,51 +184,6 @@
     margin: 0 0 var(--space-3);
 }
 
-/* Apply page: the requirements of the chosen position, opening to AGILE's full table. */
-.apply-requirements-dropdown {
-    margin: 0 0 var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-}
-
-.apply-requirements-dropdown > summary {
-    padding: var(--space-3);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.apply-requirements-dropdown > summary span {
-    font-weight: 400;
-}
-
-.apply-requirements-dropdown[open] > summary {
-    border-bottom: 1px solid var(--color-border);
-}
-
-.apply-requirements-dropdown > :not(summary) {
-    margin: var(--space-3);
-}
-
-/* The local-only seeded switcher: folded away under the form, so it never stretches the login card. */
-.login-dev {
-    margin-top: var(--space-4);
-}
-
-.login-dev__summary {
-    padding: var(--space-3) var(--space-4);
-    color: var(--color-text);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.login-dev__list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    padding: 0 var(--space-4) var(--space-4);
-}
-
 /* Show or hide the password: a button inside the field, added by login.js. */
 .login-password {
     position: relative;
@@ -301,7 +256,6 @@
     border-radius: var(--radius-md, 8px);
     box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.2));
 }
-
 
 /* Create your account: the short list of what an account gives, inside the info note. */
 .register-perks {
