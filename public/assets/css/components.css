@@ -2006,14 +2006,6 @@ a.tabs__tab {
     }
 }
 
-.ai-suggestion {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-}
-
 @media (min-width: 1200px) {
     /* Filters in one row above the table. */
 

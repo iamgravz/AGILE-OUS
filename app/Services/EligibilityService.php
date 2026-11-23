@@ -330,14 +330,13 @@ final class EligibilityService
     }
 
     /**
-     * Applies BR-09 to what the reviewer submitted. Only a submitted screening can be verified. A pending AI suggestion
-     * is only marked here as used or ignored, and its values are never read (BR-11).
+     * Applies BR-09 to what the reviewer submitted. Only a submitted screening can be verified.
      */
-    public function verify(int $id, bool $hasFailedSubject, bool $isOfficiallyEnrolled, bool $usedSuggestion = false): string
+    public function verify(int $id, bool $hasFailedSubject, bool $isOfficiallyEnrolled): string
     {
         $this->authorizeReviewer();
 
-        return Database::transaction(function () use ($id, $hasFailedSubject, $isOfficiallyEnrolled, $usedSuggestion): string {
+        return Database::transaction(function () use ($id, $hasFailedSubject, $isOfficiallyEnrolled): string {
             $screening = $this->lockForReview($id);
             $result = self::resultFor($hasFailedSubject, $isOfficiallyEnrolled);
             $now = date('Y-m-d H:i:s');
@@ -348,8 +347,6 @@ final class EligibilityService
                 'verified_by' => current_user_id(),
                 'verified_at' => $now,
             ] + ($result === 'flagged' ? ['flagged_at' => $now] : []));
-
-            (new AiExtractionService())->settle($id, $usedSuggestion, (int) current_user_id());
 
             $userId = (int) $screening['user_id'];
             $term = self::termLabel($screening);

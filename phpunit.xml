@@ -22,8 +22,6 @@
         <env name="APP_URL" value="http://localhost" force="true"/>
         <env name="MAIL_DRIVER" value="log" force="true"/>
         <env name="SMTP_HOST" value="invalid.invalid" force="true"/>
-        <env name="AI_PROVIDER" value="none" force="true"/>
-        <env name="AI_API_KEY" value="" force="true"/>
         <env name="ENCRYPTION_KEY" value="dGVzdC1rZXktZm9yLXBocHVuaXQtb25seS0zMi1ieXQ=" force="true"/>
     </php>
 </phpunit>

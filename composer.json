@@ -8,9 +8,7 @@
         "dompdf/dompdf": "^3.1",
         "endroid/qr-code": "^6.0",
         "ezyang/htmlpurifier": "^4.19",
-        "nyholm/psr7": "^1.8",
         "phpmailer/phpmailer": "^7.1",
-        "symfony/http-client": "^7.4",
         "vlucas/phpdotenv": "^5.6"
     },
     "require-dev": {
@@ -36,9 +34,6 @@
         "platform": {
             "php": "8.2.0"
         },
-        "sort-packages": true,
-        "allow-plugins": {
-            "php-http/discovery": true
-        }
+        "sort-packages": true
     }
 }

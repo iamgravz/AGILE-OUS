@@ -54,7 +54,8 @@ Entry point: `public/index.php` sets security headers, starts the session, and d
 The repository root has an `.htaccess` that denies everything, so only `public/` can be served.
 
 Dependencies (`composer.json`): dompdf (PDF reports and certificates), endroid/qr-code, HTMLPurifier (content and
-email HTML), PHPMailer (SMTP), phpdotenv, symfony/http-client and nyholm/psr7 (used by the optional AI extractor),
+email HTML), PHPMailer (SMTP), phpdotenv. The optional AI extraction and its three packages were removed in Phase 3.
+Dev: PHPUnit, PHPStan.
 
 Files that do not belong to the application (see C-1): `attendance/` (one spreadsheet), `banner/` (17 MB of
 recruitment banners and a Google Form banner page), `zoom-background/` (1 MB of Zoom backgrounds).
@@ -141,8 +142,8 @@ Findings:
 - **L-2 (withdrawn):** the first draft said HSTS is not sent. That was wrong: `public/index.php` (line 30) sends
   `Strict-Transport-Security` whenever the request arrives over HTTPS, and not on local HTTP, which is correct. The host
   only needs HTTPS working.
-- **L-3 (Low):** `audit_logs.entity_id` and `ai_extractions.source_id` have no foreign key. This is intentional
-  (they point to different tables depending on a type column), and is documented here so it is not mistaken for a gap.
+- **L-3 (Low):** `audit_logs.entity_id` has no foreign key. This is intentional
+  (it points to different tables depending on a type column), and is documented here so it is not mistaken for a gap.
 - C-1 above is also a privacy finding.
 
 Not tested: penetration testing by a third party, and brute-force behaviour under real network load.
@@ -163,8 +164,8 @@ Not tested: penetration testing by a third party, and brute-force behaviour unde
 
 Findings:
 - **H-1 (database part):** `evaluations` (6 rows) and `settings.evaluation.rubric` belong to the removed rubric.
-- **L-4 (Low):** `ai_extractions` (0 rows) supports the optional AI extraction, which is off by default. Keep it only
-  if AGILE intends to use the feature; otherwise document it as optional (done in `docs/deployment.md`).
+- **L-4 (resolved):** `ai_extractions` (0 rows) and the optional AI extraction were removed in Phase 3 at the owner's
+  request (migration `2026_11_23_remove_ai_extraction`).
 
 ---
 

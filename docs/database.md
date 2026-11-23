@@ -23,7 +23,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 
 **Indexes:** every foreign key is indexed. Composite indexes serve the queries that run most: `notifications (user_id, channel, read_at)` for the bell count, `notifications (channel, status, scheduled_at)` for the email queue, `welfare_cases (status, priority)` for the case queue, and `vacancies (status, closes_at)` for open positions. `created_at` is indexed only where lists are sorted or filtered by date: `audit_logs`, `notifications`, `membership_applications`, `welfare_cases` and `content_posts`.
 
-**References without a foreign key (by design):** `audit_logs.entity_id` and `ai_extractions.source_id` point at different tables depending on `entity_type` / `source_type`, so no single foreign key can describe them. The audit log must also outlive the rows it describes. The application always writes them together with their type.
+**Reference without a foreign key (by design):** `audit_logs.entity_id` points at different tables depending on `entity_type`, so no single foreign key can describe it. The audit log must also outlive the rows it describes. The application always writes them together with their type.
 
 **Deliberate copy:** `committees.head_user_id` repeats who holds the committee's Committee Head position, so the decision rules (BR-20) need one lookup. `MembershipService::changeRole()` updates both, and `database/report.php` prints a check that should always be 0.
 
@@ -65,7 +65,6 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `application_answers` | Applicants' answers |
 | `application_documents` | Uploaded documents, their verification results and current version number |
 | `document_versions` | Earlier files of a re-uploaded document, with the review each had |
-| `ai_extractions` | AI-suggested values awaiting human confirmation (optional feature, off by default) |
 | `evaluations` | History only: rubric scores saved before the rubric was replaced by `applicant_assessments` |
 | `interview_questions` | AGILE's interview question bank (65 questions) by applicant type, committee and position |
 | `interviews` | Interview schedules and results |
@@ -153,7 +152,6 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `vacancies.slots` | The system must know how many slots exist to mark a vacancy as Filled (FR-REC-09). |
 | `application_questions.options_json` | Select-type questions need a list of choices. |
 | `application_documents.verification_remarks` | Applicants need to know why a document needs correction. |
-| `ai_extractions.source_type` | Extractions can come from application documents or eligibility screenings. |
 | `interviews.reminder_sent_at` | Prevents the hourly reminder job from sending the 24-hour reminder twice. |
 | `interviews.identity_verified`, `role_confirmed`, `privacy_reminder_given`, `conflict_of_interest`, `checklist_by`, `checklist_at` | BR-25: the interview checklist from AGILE's INTERVIEW_CONTROL sheet. A CHECK constraint (`chk_interviews_checklist`) refuses a confirmed checklist with an item missing. |
 | `appointments.status` | Separates a prepared appointment from one the MSW Head approved or returned (FR-REC-08). |

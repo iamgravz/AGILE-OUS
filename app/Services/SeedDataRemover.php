@@ -170,26 +170,6 @@ final class SeedDataRemover
                     }
                 }
             }
-
-            // AI suggestions point to their document or screening by type and id, with no foreign key.
-            foreach (['application_document' => 'application_documents', 'eligibility_screening' => 'eligibility_screenings'] as $type => $source) {
-                $ids = array_keys($delete[$source] ?? []);
-
-                if ($ids === [] || !isset($this->primaryKeys['ai_extractions'])) {
-                    continue;
-                }
-
-                foreach (array_chunk($ids, self::CHUNK) as $chunk) {
-                    $marks = implode(',', array_fill(0, count($chunk), '?'));
-
-                    foreach ($this->column("SELECT extraction_id FROM ai_extractions WHERE source_type = ? AND source_id IN ({$marks})", [$type, ...$chunk]) as $value) {
-                        if (!isset($delete['ai_extractions'][(int) $value])) {
-                            $delete['ai_extractions'][(int) $value] = true;
-                            $added = true;
-                        }
-                    }
-                }
-            }
         } while ($added);
 
         // A row being removed must not belong to a record that stays.

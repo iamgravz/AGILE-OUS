@@ -33,7 +33,6 @@ Start from `.env.example` and change these:
 | `MAIL_DRIVER` | `smtp`, with the `SMTP_*` and `MAIL_FROM_*` values. |
 | `MAIL_LOGO_URL` | Optional: a public `https://` PNG if the email banner should come from the site. |
 | `SEED_BULK` | `false` (ignored in production anyway). |
-| `AI_PROVIDER` | `none`, unless AGILE has agreed to send eligibility documents to the provider. |
 
 ## 4. Database
 

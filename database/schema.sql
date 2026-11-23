@@ -442,24 +442,6 @@ CREATE TABLE IF NOT EXISTS application_documents (
     CONSTRAINT fk_application_documents_verified_by FOREIGN KEY (verified_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS ai_extractions (
-    extraction_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    source_type ENUM('application_document','eligibility_screening') NOT NULL,
-    source_id INT UNSIGNED NOT NULL,
-    extracted_json JSON NOT NULL,
-    confidence DECIMAL(4,3) NULL,
-    status ENUM('suggested','confirmed','discarded') NOT NULL DEFAULT 'suggested',
-    verified_by INT UNSIGNED NULL,
-    verified_at DATETIME NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (extraction_id),
-    KEY idx_ai_extractions_source (source_type, source_id),
-    KEY idx_ai_extractions_verified_by (verified_by),
-    KEY idx_ai_extractions_status (status),
-    CONSTRAINT fk_ai_extractions_verified_by FOREIGN KEY (verified_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS evaluations (
     evaluation_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     application_id INT UNSIGNED NOT NULL,

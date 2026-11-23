@@ -24,7 +24,7 @@ Seven modules:
 4. **Welfare** – confidential cases: 7 categories, 4 priorities, attachments, referrals, follow-ups, notes, history, resolution, closure.
 5. **Internal Administration** – auth, RBAC, personalized dashboards, search/filter, reports (PDF/CSV), audit trail, user/role/settings management.
 6. **Communications & CMS** – branded email templates, drafts, queued notifications, in-app notifications with per-person preferences, publishing workflow, event attendance, service requests (record corrections, documents, questions) with a reply thread.
-7. **Academic Eligibility** – semestral screening of officers (not General Members); flag → MSW Committee Head decides → role expires, person stays Active General Member. Optional AI extraction (suggest only).
+7. **Academic Eligibility** – semestral screening of officers (not General Members); flag → MSW Committee Head decides → role expires, person stays Active General Member.
 
 ---
 
@@ -52,6 +52,7 @@ Seven modules:
 | Back end | PHP 8.2+, Composer autoload (PSR-4 `App\` → `app/`) |
 | Database | MySQL 8, InnoDB, `utf8mb4_unicode_ci`, timezone Asia/Manila |
 | Front end | HTML5, custom mobile-first CSS (Grid/Flexbox, breakpoints 576/768/1200px), vanilla JS (Fetch API) |
+| Composer libs | `vlucas/phpdotenv`, `phpmailer/phpmailer`, `google/apiclient` (Gmail API, later), `dompdf/dompdf`, `endroid/qr-code`, `ezyang/htmlpurifier` (CMS HTML allow-list) ; dev: `phpunit/phpunit` |
 | Self-hosted JS | Quill (rich-text editor for CMS), Chart.js (dashboards) — saved in `public/assets/vendor/`, no CDNs |
 | Scheduler | Cron / Windows Task Scheduler running `php jobs/<job>.php` |
 | Mail in dev | `MAIL_DRIVER=log` writes each email as an .html file to `storage/mail/` (no real sending needed) ; `smtp` (PHPMailer) ; `gmail` (Gmail API OAuth) |
@@ -67,7 +68,7 @@ Seven modules:
 /app/Middleware      AuthMiddleware, GuestMiddleware, CsrfMiddleware, PermissionMiddleware, RateLimitMiddleware
 /app/Services        AuthService, RbacService, AuditService, NotificationService, Mailer/*, FileStorageService,
                      EncryptionService, MembershipService, RecruitmentService, WelfareService, CmsService,
-                     EligibilityService, CredentialService (PDF/QR), ReportService, AiExtractionService
+                     EligibilityService, CredentialService (PDF/QR), ReportService
 /app/Models          PDO repositories, one per table (e.g. UserRepository)
 /app/Views           layouts/public.php, layouts/dashboard.php, partials/, and one folder per module
 /app/helpers.php     e(), csrf_field(), url(), asset(), old(), flash(), can(), status_badge()
@@ -167,7 +168,7 @@ Record-level rules (checked in services, on top of permissions):
 - **BR-08** Eligibility screening each semester for officers (executive, committee heads/deputies/members, The Source Code). General Members excluded.
 - **BR-09** Eligible = no failed subjects AND officially enrolled for the whole semester.
 - **BR-10** Flagged officer is notified. MSW Head decides; if confirmed, role expires and person stays Active General Member. *(update, Oct 2026)* The MSW Head cannot verify or decide their own screening; the President does both for that screening only. The President's own screening stays with the MSW Head. *(update, Oct 31 2026, decided by the project owner)* The role of the only active MSW Committee Head cannot end, by this decision or by an appointment: the action is refused until another active MSW Committee Head exists, because only that role can approve an appointment.
-- **BR-11** AI values are suggestions; must be confirmed by MSW Head; AI never approves/rejects/disqualifies.
+- **BR-11** *(update, Nov 23 2026: the optional AI suggestions were removed at the owner's request)* Eligibility documents are read and decided only by a person; no automated tool reads them.
 - **BR-12** Content is public only after MSW Head approval.
 - **BR-13** "Active" is the only membership status. Only officer **roles** expire.
 - **BR-14** Every decision (approve, reject, return, appoint, close, remove role) **requires remarks** and is audit-logged.
@@ -234,7 +235,7 @@ Implement each lifecycle as a small transition map in the related service, e.g. 
 - `application_questions` (question_id PK, role_type VARCHAR(30) — use `common` for questions everyone gets, input_type ENUM('text','textarea','select','checkbox','file'), options_json JSON NULL *(addition)*, question_text, is_required BOOL DEFAULT 1, sort_order)
 - `application_answers` (answer_id PK, application_id FK, question_id FK, answer_text TEXT NULL)
 - `application_documents` (document_id PK, application_id FK, doc_type VARCHAR(50) e.g. school_id/cor/certificate, original_name, stored_path, mime_type, size_bytes, verification_status ENUM('pending','verified','needs_correction','rejected') DEFAULT 'pending', verification_remarks NULL *(addition)*, verified_by NULL, verified_at NULL)
-- `ai_extractions` (extraction_id PK, source_type ENUM('application_document','eligibility_screening') *(addition)*, source_id INT, extracted_json JSON, confidence DECIMAL(4,3) NULL, status ENUM('suggested','confirmed','discarded'), verified_by NULL, verified_at NULL)
+- *(removed Nov 23 2026 with the AI suggestions; migration `2026_11_23_remove_ai_extraction`)* `ai_extractions` (extraction_id PK, source_type ENUM('application_document','eligibility_screening') *(addition)*, source_id INT, extracted_json JSON, confidence DECIMAL(4,3) NULL, status ENUM('suggested','confirmed','discarded'), verified_by NULL, verified_at NULL)
 - `evaluations` *(history only since Nov 23 2026; replaced by `applicant_assessments`)* (evaluation_id PK, application_id FK, evaluator_id FK users, score DECIMAL(5,2), rubric_json JSON, recommendation ENUM('recommend','hold','not_recommend'), remarks TEXT) — UNIQUE(application_id, evaluator_id); CHECK score BETWEEN 0 AND 100
 - `interviews` (interview_id PK, application_id FK, interviewer_id FK users, scheduled_at, mode ENUM('online','onsite'), location VARCHAR(255), result ENUM('pending','passed','failed','no_show') DEFAULT 'pending', notes TEXT NULL, reminder_sent_at NULL *(addition)*)
 - `appointments` (appointment_id PK, application_id FK, member_id FK NULL, position_id FK, status ENUM('prepared','approved','returned') *(addition)*, prepared_by FK users *(addition)*, appointed_by FK users NULL, remarks TEXT NULL, effective_date DATE)

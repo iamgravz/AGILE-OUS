@@ -153,7 +153,6 @@ return static function (Router $router): void {
     $router->post('/eligibility/terms/{id}/current', 'EligibilityController@makeCurrent', 'eligibility.terms.current')->middleware('perm:eligibility.manage');
     $router->get('/eligibility/start', 'EligibilityController@showStart', 'eligibility.start')->middleware('perm:eligibility.manage');
     $router->post('/eligibility/start', 'EligibilityController@start')->middleware('perm:eligibility.manage');
-    $router->post('/eligibility/review/{id}/suggest', 'EligibilityController@suggest', 'eligibility.review.suggest')->middleware('perm:eligibility.manage');
 
     $router->get('/admin/users', 'AdminUsersController@index', 'admin.users')->middleware('perm:admin.users');
     $router->get('/admin/users/create', 'AdminUsersController@create', 'admin.users.create')->middleware('perm:admin.users');

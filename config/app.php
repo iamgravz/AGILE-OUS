@@ -19,11 +19,6 @@ return [
     'seed_bulk' => env('SEED_BULK', false),
     'session_idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
     'encryption_key' => env('ENCRYPTION_KEY', ''),
-    'ai' => [
-        'provider' => env('AI_PROVIDER', 'none'),
-        'api_key' => (string) env('AI_API_KEY', ''),
-        'base_url' => env('AI_BASE_URL', ''),
-    ],
     'mail' => [
         'driver' => env('MAIL_DRIVER', 'log'),
         // For hosts without cron (free hosting): after each page is sent, the same request delivers up to 10 queued

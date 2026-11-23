@@ -49,7 +49,7 @@
             <li>Welfare cases can be seen only by the MSW Committee Head and the President, and every view is logged.</li>
             <li>We share your data outside AGILE only when you agree, when it is needed to handle a referral you were told about, or when the law requires it.</li>
         </ul>
-        <p>Automated tools may suggest values from uploaded documents, but a person always confirms them. A tool never approves, rejects or disqualifies anyone. If AGILE turns this feature on, the eligibility documents a reviewer chooses are sent to an outside AI provider to be read, and the page where you submit them says so first.</p>
+        <p>Decisions about your application, your eligibility and your welfare concern are always made by a person. No automated tool reads your documents.</p>
 
         <h2>How we protect it</h2>
         <p>Passwords are stored as secure hashes. Welfare case text is encrypted. Uploaded files are kept outside the public website and are released only after a permission check, and access to sensitive records is logged.</p>
