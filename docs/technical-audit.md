@@ -138,8 +138,9 @@ Verified controls (code inspected and covered by tests in `tests/SecurityReviewT
 | Dependencies | `composer audit` | No advisories |
 
 Findings:
-- **L-2 (Low):** HSTS is not sent. Correct for local HTTP; on the host it should be added at the web server once
-  HTTPS works (add to `docs/deployment.md`).
+- **L-2 (withdrawn):** the first draft said HSTS is not sent. That was wrong: `public/index.php` (line 30) sends
+  `Strict-Transport-Security` whenever the request arrives over HTTPS, and not on local HTTP, which is correct. The host
+  only needs HTTPS working.
 - **L-3 (Low):** `audit_logs.entity_id` and `ai_extractions.source_id` have no foreign key. This is intentional
   (they point to different tables depending on a type column), and is documented here so it is not mistaken for a gap.
 - C-1 above is also a privacy finding.
