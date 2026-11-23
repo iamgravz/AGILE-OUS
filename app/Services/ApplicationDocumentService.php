@@ -79,25 +79,22 @@ final class ApplicationDocumentService
     }
 
     /**
-     * Removes a document with its earlier versions and their files. The rows and the audit entry go in one transaction;
-     * the files are deleted only after it commits, so a failure never leaves a row whose file is already gone.
+     * Removes a document with its earlier versions and their files.
      *
      * @param array<string, mixed> $document
      */
     public function remove(array $document): void
     {
         $documentId = (int) $document['document_id'];
-        $paths = [...array_column($this->documents->versions($documentId), 'stored_path'), (string) $document['stored_path']];
 
-        Database::transaction(function () use ($documentId, $document): void {
-            Database::connection()->prepare('DELETE FROM document_versions WHERE document_id = ?')->execute([$documentId]);
-            $this->documents->delete($documentId);
-            AuditService::log('application.document_removed', 'application_document', $documentId, ['doc_type' => $document['doc_type']]);
-        });
-
-        foreach ($paths as $path) {
-            $this->files->delete($path);
+        foreach ($this->documents->versions($documentId) as $version) {
+            $this->files->delete($version['stored_path']);
         }
+
+        Database::connection()->prepare('DELETE FROM document_versions WHERE document_id = ?')->execute([$documentId]);
+        $this->documents->delete($documentId);
+        $this->files->delete($document['stored_path']);
+        AuditService::log('application.document_removed', 'application_document', $documentId, ['doc_type' => $document['doc_type']]);
     }
 
     /**

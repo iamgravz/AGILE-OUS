@@ -219,14 +219,6 @@ final class AssessmentService
         ];
 
         Database::transaction(function () use ($applicationId, $row): void {
-            // A decision locks the same row (MembershipService::lockForStaff), so an assessment saved at the same moment
-            // waits for it, then sees the decided status and is refused.
-            $locked = $this->applications->findForUpdate($applicationId);
-
-            if ($locked === null || in_array($locked['status'], self::CLOSED, true)) {
-                throw new DomainException('This application is already decided or closed, so its assessment can no longer change.');
-            }
-
             $db = Database::connection();
             $existing = $db->prepare('SELECT assessment_id FROM applicant_assessments WHERE application_id = ? FOR UPDATE');
             $existing->execute([$applicationId]);
