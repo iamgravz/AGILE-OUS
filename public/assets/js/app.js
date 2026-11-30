@@ -139,12 +139,15 @@
 
     function initSidebarGroups() {
         const toggles = [...document.querySelectorAll('[data-nav-group]')];
-        let folded = [];
+        // { "Recruitment and HR": false, "Administration": true }: true open, false folded. Earlier versions saved a list of folded names.
+        let saved = {};
 
         try {
-            folded = JSON.parse(localStorage.getItem('agile-nav-folded') || '[]');
+            const stored = JSON.parse(localStorage.getItem('agile-nav-groups') || 'null')
+                ?? Object.fromEntries(JSON.parse(localStorage.getItem('agile-nav-folded') || '[]').map((name) => [name, false]));
+            saved = stored !== null && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
         } catch (error) {
-            folded = [];
+            saved = {};
         }
 
         const show = (toggle, open) => {
@@ -153,16 +156,18 @@
         };
 
         toggles.forEach((toggle) => {
-            // The group with the current page stays open, so the highlighted link is always in view.
-            show(toggle, toggle.hasAttribute('data-nav-current') || !folded.includes(toggle.dataset.navGroup));
+            const name = toggle.dataset.navGroup;
+            const byDefault = !toggle.hasAttribute('data-nav-folded-default');
+
+            // The group with the current page always opens, so the highlighted link is in view.
+            show(toggle, toggle.hasAttribute('data-nav-current') || (name in saved ? saved[name] === true : byDefault));
 
             toggle.addEventListener('click', () => {
                 const open = toggle.getAttribute('aria-expanded') !== 'true';
-                const name = toggle.dataset.navGroup;
 
                 show(toggle, open);
-                folded = open ? folded.filter((item) => item !== name) : [...new Set([...folded, name])];
-                remember('agile-nav-folded', JSON.stringify(folded));
+                saved[name] = open;
+                remember('agile-nav-groups', JSON.stringify(saved));
             });
         });
     }

@@ -28,15 +28,18 @@
 /* ---------- Sidebar: compact, grey, a thin maroon mark on the current page ---------- */
 
 .app-shell .sidebar {
-    --ink: #fcfcfd;
-    --ink-2: var(--saas-hover);
-    --ink-3: var(--saas-hover);
-    --ink-text: #344054;
-    --ink-muted: var(--saas-muted);
-    --ink-strong: var(--saas-text);
-    --ink-border: var(--saas-line);
+    /* AGILE's dark ink sidebar. Text 10:1 and headings 5.6:1 on the ink; the current page is a maroon pill. */
+    --color-focus-inner: #000;
+    --ink: var(--color-text);
+    --ink-2: rgb(255 255 255 / 7%);
+    --ink-3: rgb(255 255 255 / 7%);
+    --ink-text: #c3c8d2;
+    --ink-muted: #8b93a3;
+    --ink-strong: #fff;
+    --ink-border: rgb(255 255 255 / 9%);
 
-    border-right: 1px solid var(--saas-line);
+    border-right: 1px solid rgb(0 0 0 / 30%);
+    background: var(--ink);
     font-size: 0.875rem;
 }
 
@@ -60,10 +63,50 @@
 
 .app-shell .sidebar__heading {
     margin: var(--space-4) var(--space-3) var(--space-1);
-    color: var(--saas-muted);
+    color: var(--ink-muted);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.05em;
+}
+
+/* "System": administration, set apart from the MSW workspace by a rule and its own label. */
+.app-shell .sidebar__section {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-5) var(--space-1) 0;
+    padding: var(--space-3) var(--space-2) 0;
+    border-top: 1px solid var(--ink-border);
+    color: var(--ink-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.app-shell .sidebar__section .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* Account: personal pages, kept at the bottom of the sidebar. */
+.app-shell .sidebar__account {
+    flex: none;
+    padding: var(--space-2);
+    border-top: 1px solid var(--ink-border);
+}
+
+[data-sidebar="rail"] .app-shell .sidebar__section span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+[data-sidebar="rail"] .app-shell .sidebar__section {
+    justify-content: center;
+    padding-inline: 0;
 }
 
 /* Group headings fold their group (app.js). Without JavaScript the button is plain text and every group stays open. */
@@ -86,7 +129,7 @@
 }
 
 .app-shell .sidebar__group-toggle:hover {
-    color: var(--saas-text);
+    color: var(--ink-strong);
 }
 
 .app-shell .sidebar__group-toggle .icon {
@@ -154,21 +197,28 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
 .app-shell .sidebar__link .icon {
     width: 1rem;
     height: 1rem;
-    color: var(--saas-muted);
+    color: var(--ink-muted);
 }
 
-.app-shell .sidebar__link[aria-current="page"] {
-    background: var(--saas-surface);
-    box-shadow: 0 0 0 1px var(--saas-line), 0 1px 2px rgb(0 0 0 / 4%), inset 2px 0 0 var(--primary);
-    color: var(--saas-text);
+.app-shell .sidebar__link:hover .icon {
+    color: var(--ink-strong);
+}
+
+.app-shell .sidebar__link[aria-current="page"],
+.app-shell .sidebar__link[aria-current="page"]:hover {
+    background: var(--primary);
+    box-shadow: inset 2px 0 0 var(--gold);
+    color: #fff;
     font-weight: 600;
 }
 
 .app-shell .sidebar__link[aria-current="page"] .icon {
-    color: var(--primary);
+    color: #fff;
 }
 
 .app-shell .sidebar__badge {
+    background: var(--gold);
+    color: var(--on-gold);
     min-width: 1.25rem;
     padding: 0 0.375rem;
     border-radius: var(--saas-radius-sm);

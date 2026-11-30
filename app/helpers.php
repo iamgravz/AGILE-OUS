@@ -250,7 +250,9 @@ function sidebar_badge(string $item): int
     return match ($item) {
         'accounts' => count((new \App\Models\UserRepository())->pendingAccounts()),
         'credential_requests' => (new \App\Services\CredentialRequestService())->openCount(),
-        default => (new \App\Services\CredentialService())->pendingCount(),
+        'credentials' => (new \App\Services\CredentialService())->pendingCount(),
+        // An unknown name shows no badge, rather than some other count.
+        default => 0,
     };
 }
 
@@ -271,6 +273,31 @@ function sidebar_menu(): array
     }
 
     return $menu;
+}
+
+/**
+ * The sidebar link that stands for the current page: the one whose URL is the page's path, or the longest one the
+ * path sits under (/applications/12 is under /applications; /applications/my-committee is its own link). So the
+ * right link stays highlighted on a record's own page. Null when no visible link matches.
+ *
+ * @param list<array{items: list<array{url: string}>}> $menu sidebar_menu()
+ */
+function sidebar_active_url(array $menu): ?string
+{
+    $path = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/') ?: '/';
+    $best = null;
+
+    foreach ($menu as $group) {
+        foreach ($group['items'] as $item) {
+            $url = $item['url'];
+
+            if (($path === $url || str_starts_with($path, $url . '/')) && ($best === null || strlen($url) > strlen($best))) {
+                $best = $url;
+            }
+        }
+    }
+
+    return $best;
 }
 
 function is_current_path(string $path): bool

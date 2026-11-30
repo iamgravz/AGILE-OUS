@@ -50,7 +50,7 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 | Component | Where | Notes |
 |---|---|---|
 | Page header | `layouts/dashboard.php` (`page_eyebrow`, `page_title`, `page_actions`) | Small label above a 22px title; actions on the right. Dashboards put the greeting in the title and the page's job in the label. |
-| Sidebar | `layouts/dashboard.php`, `app.js` | Groups fold (remembered; the group with the current page stays open). Collapses to an icon rail with tooltips on hover and keyboard focus. A drawer on phones. Items come from `config/menu.php` by permission. |
+| Sidebar | `config/menu.php`, `layouts/dashboard.php`, `partials/sidebar_group.php`, `partials/sidebar_link.php`, `app.js` | Dark ink. Three sections: the MSW workspace (Overview, Membership, Recruitment and HR, Student Welfare, Academic Eligibility, Organization and Content, Reports and Analytics), System (Administration, set apart by a rule and label, folded by default), and Account at the bottom. Groups fold (remembered; the group with the current page always opens). The current page is a maroon pill, and stays lit on a record's own page (`sidebar_active_url()`, longest match). Each item has its own Lucide icon. Icon rail with tooltips on hover and keyboard focus; a drawer on phones. Items show by permission; the routes check the same permission. |
 | KPI cards | `dashboard/_numbers.php` | Four main figures as cards; any more in one "More figures" card. Real counts only. |
 | Action required | `dashboard/_cards.php` | "Needs your action", oldest first, with how long each has waited. |
 | Charts | `dashboard/_charts.php` | Chart.js, self-hosted. Each has a "View as table" with the same numbers. |
