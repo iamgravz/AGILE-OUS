@@ -3,12 +3,13 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var string $greeting
  */
 ?>
 <?php $this->start('title') ?>My membership<?php $this->end() ?>
-<?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
+<?php $this->start('page_eyebrow') ?>My membership<?php $this->end() ?>
 <?php $this->start('page_actions') ?><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
-<?php $this->start('page_title') ?>My membership<?php $this->end() ?>
+<?php $this->start('page_title') ?><?= e($greeting) ?><?php $this->end() ?>
 <?php
 // My welfare cases has its own section below, so it does not need a card too.
 $dash['cards'] = array_values(array_filter($dash['cards'], static fn (array $card): bool => $card['label'] !== 'My welfare cases'));

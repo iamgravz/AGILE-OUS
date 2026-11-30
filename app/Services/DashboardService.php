@@ -39,6 +39,8 @@ final class DashboardService
             // The notice bar at the top rolls through up to five unread ones.
             'unread' => array_values(array_filter((new NotificationService())->latest($userId, 10), static fn (array $n): bool => $n['read_at'] === null)),
             'announcements' => (new ContentPostRepository())->publishedList('announcement', '', 1, 3)['data'],
+            // The same published, upcoming events as the home page: public, so safe on every role's dashboard.
+            'events' => (new ContentPostRepository())->publishedList('event', '', 1, 3, 'upcoming')['data'],
         ];
 
         return $common + match ($user['role_slug']) {
@@ -63,9 +65,21 @@ final class DashboardService
 
         $applications = $this->data->applicationsByStatus();
         $welfare = $this->data->welfareByStatus();
+        $months = $this->lastSixMonths();
+        // Month to date against the same stretch of last month (Dec 1 to now against Nov 1 to the same day and time),
+        // so early in a month the figure is not set against a whole month. Real counts, never an invented trend.
+        $now = time();
+        $lastStart = (int) strtotime(date('Y-m-01 00:00:00', $now) . ' -1 month');
+        $lastSameTime = mktime((int) date('G', $now), (int) date('i', $now), (int) date('s', $now), (int) date('n', $lastStart), min((int) date('j', $now), (int) date('t', $lastStart)), (int) date('Y', $lastStart));
 
         return [
             'cards' => [
+                [
+                    'label' => 'Applications this month',
+                    'value' => $this->data->applicationsSubmittedBetween(date('Y-m-01 00:00:00', $now), date('Y-m-d H:i:s', $now)),
+                    'previous' => $this->data->applicationsSubmittedBetween(date('Y-m-d H:i:s', $lastStart), date('Y-m-d H:i:s', $lastSameTime)),
+                    'previousLabel' => 'by this time in ' . date('F', $lastStart),
+                ],
                 ['label' => 'Members', 'value' => $this->data->memberCount()],
                 ['label' => 'Active officers', 'value' => $this->data->activeOfficerCount()],
                 ['label' => 'Applications being processed', 'value' => $this->sum($applications, ['submitted', 'under_review', 'for_revision', 'waitlisted'])],
@@ -75,7 +89,7 @@ final class DashboardService
             ],
             'eligibility' => $this->eligibilityProgress(),
             'charts' => [
-                $this->chart('Applications per month', 'applications', $this->lastSixMonths()),
+                $this->chart('Applications per month', 'applications', $months),
                 $this->chart('Officers by committee', 'members', $this->data->membersByCommittee()),
                 $this->chart('Welfare cases by status', 'cases', $this->labelled($welfare, WelfareService::STATUSES)),
                 $this->chart('Welfare cases by category', 'cases', $this->data->welfareByCategory()),
@@ -241,7 +255,7 @@ final class DashboardService
         ] + $this->overview();
     }
 
-    /** @return array{label: string, url: string, since: ?string}|null "3 documents waiting for verification, oldest 4 days". Null when none. */
+    /** @return array{label: string, title: string, age: ?string, count: int, url: string, since: ?string}|null "3 documents waiting for verification, oldest 4 days". Null when none. */
     private function countTask(int $count, string $one, string $many, ?string $oldest, string $url): ?array
     {
         if ($count === 0) {
@@ -250,13 +264,27 @@ final class DashboardService
 
         $label = $count === 1 ? "1 {$one}" : "{$count} {$many}";
 
-        return ['label' => $oldest === null ? $label : $label . ($count === 1 ? ', waiting ' : ', oldest ') . $this->age($oldest), 'url' => $url, 'since' => $oldest];
+        // title and age are the same words split, for the action list's columns; label keeps the full sentence.
+        return [
+            'label' => $oldest === null ? $label : $label . ($count === 1 ? ', waiting ' : ', oldest ') . $this->age($oldest),
+            'title' => $label,
+            'age' => $oldest === null ? null : ($count === 1 ? 'Waiting ' : 'Oldest ') . $this->age($oldest),
+            'count' => $count,
+            'url' => $url,
+            'since' => $oldest,
+        ];
     }
 
-    /** @return array{label: string, url: string, since: ?string} */
+    /** @return array{label: string, title: string, age: ?string, url: string, since: ?string} */
     private function rowTask(string $what, ?string $since, string $url): array
     {
-        return ['label' => $since === null ? $what : $what . ', waiting ' . $this->age($since), 'url' => $url, 'since' => $since];
+        return [
+            'label' => $since === null ? $what : $what . ', waiting ' . $this->age($since),
+            'title' => $what,
+            'age' => $since === null ? null : 'Waiting ' . $this->age($since),
+            'url' => $url,
+            'since' => $since,
+        ];
     }
 
     private function age(string $since): string

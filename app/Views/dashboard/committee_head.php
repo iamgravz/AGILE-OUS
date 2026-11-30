@@ -3,12 +3,13 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var string $greeting
  */
 ?>
 <?php $this->start('title') ?>My committee's recruitment<?php $this->end() ?>
-<?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
+<?php $this->start('page_eyebrow') ?>My committee's recruitment<?php $this->end() ?>
 <?php $this->start('page_actions') ?><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
-<?php $this->start('page_title') ?>My committee's recruitment<?php $this->end() ?>
+<?php $this->start('page_title') ?><?= e($greeting) ?><?php $this->end() ?>
 <?= $this->partial('dashboard/_cards', ['user' => $user, 'dash' => $dash]) ?>
 <section class="card dashboard-section" aria-labelledby="dashboard-vacancies">
     <div class="card__header"><h2 class="card__title" id="dashboard-vacancies">My committee's open vacancies</h2></div>

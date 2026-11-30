@@ -3,6 +3,7 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var string $greeting
  */
 // "Needs your action" already lists what is waiting and for how long, so only counts above zero get a card, in one grid.
 // Interviews have their own section further down.
@@ -12,9 +13,9 @@ $dash['cards'] = array_values(array_filter(
 ));
 ?>
 <?php $this->start('title') ?>Waiting for your decision<?php $this->end() ?>
-<?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
+<?php $this->start('page_eyebrow') ?>Waiting for your decision<?php $this->end() ?>
 <?php $this->start('page_actions') ?><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
-<?php $this->start('page_title') ?>Waiting for your decision<?php $this->end() ?>
+<?php $this->start('page_title') ?><?= e($greeting) ?><?php $this->end() ?>
 <?php $this->start('head') ?>
 <script src="<?= e(asset('vendor/chartjs/chart.umd.js')) ?>" defer></script>
 <script src="<?= e(asset('js/dashboards.js')) ?>" defer></script>
@@ -29,11 +30,14 @@ $dash['cards'] = array_values(array_filter(
             <?php if ($dash['applicationStatuses'] === []) : ?>
                 <p class="text-muted">No applications yet.</p>
             <?php else : ?>
-                <dl class="detail-list member-details member-details--counts">
-                    <?php foreach ($dash['applicationStatuses'] as $status => $count) : ?>
-                        <div><dt><a href="<?= e(route('applications')) ?>?status=<?= e($status) ?>"><?= e(status_label($status)) ?></a></dt><dd><?= e($count) ?></dd></div>
-                    <?php endforeach; ?>
-                </dl>
+                <?php
+                $tones = ['submitted' => 'info', 'under_review' => 'gold', 'for_revision' => 'warning', 'waitlisted' => 'slate', 'approved' => 'success', 'rejected' => 'danger', 'withdrawn' => 'neutral'];
+                $parts = [];
+                foreach ($dash['applicationStatuses'] as $status => $count) {
+                    $parts[] = ['label' => status_label($status), 'count' => (int) $count, 'tone' => $tones[$status] ?? 'neutral', 'url' => route('applications') . '?status=' . $status];
+                }
+                ?>
+                <?= $this->partial('dashboard/_breakdown', ['parts' => $parts, 'label' => 'Applications by status']) ?>
             <?php endif; ?>
         </div>
     </section>

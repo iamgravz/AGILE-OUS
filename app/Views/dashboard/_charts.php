@@ -28,10 +28,14 @@ $table = static function (array $chart): void { ?>
 ?>
 <?php if ($lead !== null) : ?>
     <?php
-    $current = (int) end($lead['values']);
-    $previous = (int) ($lead['values'][count($lead['values']) - 2] ?? 0);
+    // The last full month against the one before it: the month in progress is set against the same days of last
+    // month on the "Applications this month" card instead, so this figure never compares part of a month with a whole one.
+    $n = count($lead['values']);
+    $current = (int) ($lead['values'][$n - 2] ?? 0);
+    $previous = (int) ($lead['values'][$n - 3] ?? 0);
     $change = $current - $previous;
-    $previousLabel = (string) ($lead['labels'][count($lead['labels']) - 2] ?? '');
+    $currentLabel = (string) ($lead['labels'][$n - 2] ?? '');
+    $previousLabel = (string) ($lead['labels'][$n - 3] ?? '');
     [$firstMonth, $firstYear] = explode(' ', $lead['labels'][0]) + ['', ''];
     [$lastMonth, $lastYear] = explode(' ', (string) end($lead['labels'])) + ['', ''];
     $range = $firstYear === $lastYear ? "{$firstMonth}–{$lastMonth} {$lastYear}" : "{$firstMonth} {$firstYear}–{$lastMonth} {$lastYear}";
@@ -53,7 +57,7 @@ $table = static function (array $chart): void { ?>
                     <span class="chip chip--flat">No change</span>
                 <?php endif; ?>
             </p>
-            <p class="chart-card__note">This month, compared with <?= e($previous) ?> in <?= e($previousLabel) ?></p>
+            <p class="chart-card__note">In <?= e($currentLabel) ?>, the last full month, compared with <?= e($previous) ?> in <?= e($previousLabel) ?></p>
             <div class="dashboard-chart">
                 <canvas data-chart="<?= e(json_encode($lead, JSON_THROW_ON_ERROR)) ?>" data-chart-type="area" role="img" aria-label="<?= e($lead['title']) ?>. The numbers are in the table below."></canvas>
             </div>

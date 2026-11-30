@@ -3,12 +3,13 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var string $greeting
  */
 ?>
 <?php $this->start('title') ?>Applications and interviews to process<?php $this->end() ?>
-<?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
+<?php $this->start('page_eyebrow') ?>Applications and interviews to process<?php $this->end() ?>
 <?php $this->start('page_actions') ?><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
-<?php $this->start('page_title') ?>Applications and interviews to process<?php $this->end() ?>
+<?php $this->start('page_title') ?><?= e($greeting) ?><?php $this->end() ?>
 <?= $this->partial('dashboard/_cards', ['user' => $user, 'dash' => $dash]) ?>
 <div class="grid grid--2 dashboard-section">
     <section class="card" aria-labelledby="dashboard-by-status">

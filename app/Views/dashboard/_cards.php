@@ -9,12 +9,10 @@
 $notice = $dash['eligibilityNotice'] ?? null;
 $tasks = $dash['tasks'] ?? [];
 $isInternal = ($user['role_slug'] ?? '') !== 'general_member';
-$hour = (int) date('G');
-$greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 $today = date('l, ') . date_ph(date('Y-m-d'));
 $semester = $dash['semester'] ?? null;
 ?>
-<p class="dashboard-intro"><?= e($greeting . ', ' . $user['first_name']) ?>. <?= e($today) ?><?= $semester === null ? '' : ' · AY ' . e($semester) ?></p>
+<p class="dashboard-intro"><?= e($today) ?><?= $semester === null ? '' : ' · AY ' . e($semester) ?> · <?= e($user['role_name'] ?? '') ?></p>
 <?php
 // One bar: the eligibility notice, then new notifications, rolling upward a line at a time.
 $unread = $dash['unread'] ?? [];
@@ -46,9 +44,16 @@ $tone = $notice !== null && in_array($notice['tone'], ['warning', 'danger'], tru
             <?php if ($tasks === []) : ?>
                 <p class="text-muted">Nothing needs your action right now.</p>
             <?php else : ?>
-                <ul class="case-list case-list--rows">
+                <?php // The action center: what is waiting, how long, and one button to open it. Oldest first (DashboardService). ?>
+                <ul class="action-list">
                     <?php foreach ($tasks as $task) : ?>
-                        <li><a href="<?= e($task['url']) ?>"><?= e($task['label']) ?></a></li>
+                        <li class="action-list__item">
+                            <span class="action-list__text">
+                                <span class="action-list__title"><?= e($task['title'] ?? $task['label']) ?></span>
+                                <?php if (($task['age'] ?? null) !== null) : ?><span class="action-list__age"><?= e($task['age']) ?></span><?php endif; ?>
+                            </span>
+                            <a class="btn btn--secondary btn--sm" href="<?= e($task['url']) ?>">Open<span class="sr-only">: <?= e($task['label']) ?></span></a>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>

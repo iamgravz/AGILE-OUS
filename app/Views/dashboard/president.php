@@ -3,11 +3,12 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var string $greeting
  */
 ?>
 <?php $this->start('title') ?>AGILE this semester<?php $this->end() ?>
-<?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
-<?php $this->start('page_title') ?>AGILE this semester<?php $this->end() ?>
+<?php $this->start('page_eyebrow') ?>AGILE this semester<?php $this->end() ?>
+<?php $this->start('page_title') ?><?= e($greeting) ?><?php $this->end() ?>
 <?php $this->start('page_actions') ?><span class="badge badge--gold">View only</span><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
 <?php $this->start('head') ?>
 <script src="<?= e(asset('vendor/chartjs/chart.umd.js')) ?>" defer></script>

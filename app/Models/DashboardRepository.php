@@ -141,6 +141,12 @@ final class DashboardRepository
         );
     }
 
+    /** Applications submitted from $from up to $to (inclusive), for a month-to-date comparison. */
+    public function applicationsSubmittedBetween(string $from, string $to): int
+    {
+        return $this->count('SELECT COUNT(*) FROM membership_applications WHERE submitted_at IS NOT NULL AND submitted_at BETWEEN ? AND ?', [$from, $to]);
+    }
+
     public function openVacancyCount(): int
     {
         return $this->count("SELECT COUNT(*) FROM vacancies WHERE status = 'open'");

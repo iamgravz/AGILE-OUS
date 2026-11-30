@@ -13,13 +13,17 @@ $queue = $dash['welfareQueue'] ?? null;
         <section class="card" aria-labelledby="dashboard-welfare">
             <div class="card__header"><h2 class="card__title" id="dashboard-welfare">Welfare queue</h2></div>
             <div class="card__body">
-                <dl class="detail-list member-details member-details--counts">
-                    <?php foreach ($queue['priorities'] as $label => $count) : ?>
-                        <div><dt><?= e($label) ?> priority</dt><dd><?= e($count) ?></dd></div>
-                    <?php endforeach; ?>
-                    <div><dt>Not acknowledged after 24 hours</dt><dd><?= e($queue['overdue']) ?></dd></div>
-                </dl>
-                <p class="member-section"><a href="<?= e(route('welfare.queue')) ?>">Open the welfare queue</a></p>
+                <?php
+                // Counts only, never a case: the same numbers as before, drawn as a breakdown.
+                $tones = ['Urgent' => 'danger', 'High' => 'warning', 'Medium' => 'info', 'Low' => 'slate'];
+                $parts = [];
+                foreach ($queue['priorities'] as $label => $count) {
+                    $parts[] = ['label' => $label . ' priority', 'count' => (int) $count, 'tone' => $tones[$label] ?? 'neutral'];
+                }
+                ?>
+                <?= $this->partial('dashboard/_breakdown', ['parts' => $parts, 'label' => 'Open welfare cases by priority']) ?>
+                <p class="breakdown__note<?= $queue['overdue'] > 0 ? ' breakdown__note--alert' : '' ?>"><?= e($queue['overdue']) ?> not acknowledged after 24 hours</p>
+                <p class="card__foot"><a href="<?= e(route('welfare.queue')) ?>">Open the welfare queue <?= icon('arrow-right') ?></a></p>
             </div>
         </section>
     <?php endif; ?>
