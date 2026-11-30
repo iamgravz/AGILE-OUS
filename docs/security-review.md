@@ -76,21 +76,22 @@ A lead that turned out fine: notifications do not poll the server, so they canno
 
 ### What each module stores and who can see it
 
-Roles follow §6. People without an account see their own records through a code or link. The MSW Committee Head can see everything except where noted (BR-16).
+Roles follow §6. People without an account see their own records through a code or link. The MSW Committee Head can see everything except where noted (BR-16). Since Dec 1, 2026 the Administrator (`admin`) manages accounts, settings, elections and the archive, and sees no welfare cases, member records or applications.
 
 | Module | Personal data | Who can see it |
 |---|---|---|
-| **Accounts** | Name, email, student number, contact number, photo, password hash, last login | The person. MSW Head (`admin.users`). MSW Member sees member records (`member.view`). |
+| **Accounts** | Name, email, student number, contact number, photo, password hash, last login | The person. Administrator (`admin.users`). MSW Head and MSW Member see member records (`member.view`). |
 | **Applications** | Name, email, student number, contact number, year level, answers, documents, status history | The applicant. MSW Member and Head. Committee heads read approved applications, those they evaluated, and position applications they can evaluate; they open documents only for their own committee. |
 | **Evaluations and interviews** | Scores, remarks, schedule, result, notes | MSW Member and Head. Committee heads, as evaluators. The applicant sees status, not scores. |
 | **Member records** | Member number, type, position, role history | The person. MSW Member and Head. |
 | **Digital ID and certificate** | Name, member number, role, serial number | The person, once approved. MSW Head. Anyone with the QR link sees name, member number, role and validity only. |
 | **Welfare cases** | Subject, description, notes, referrals, follow-ups, resolution, file names and files, all encrypted. Guests also give a name, email and optional student number, not encrypted, because tracking matches the email. Category, priority and status are not encrypted, so the queue can filter them. | **Only the MSW Head and President** (BR-06). The submitter sees status and student-visible updates. Execomm sees counts only. The technical maintainer cannot read the text. |
 | **Eligibility** | Grades and enrollment documents, results, remarks | The officer. The MSW Head, or the President for the MSW Head's own screening (BR-10). |
-| **AI suggestions** (only if turned on) | Values read from eligibility documents | The reviewer. The documents go to the outside AI provider set in `.env`. |
+| ~~AI suggestions~~ | **Removed on Nov 23, 2026 (BR-11).** Eligibility documents are read and decided only by a person; nothing is sent to an outside AI provider. | — |
 | **Notifications and email** | Email address, name, message values | The recipient. Failed sends show on System health as counts only. |
-| **Audit log** | User, action, IP address, browser, details | MSW Head (`audit.view`). |
-| **Reports** | Membership, recruitment and eligibility lists. Welfare statistics are counts only. | MSW Head (`report.export`). Every export is logged. |
+| **Audit log** | User, action, IP address, browser, details | MSW Head and Administrator (`audit.view`). |
+| **Reports** | Membership, recruitment and eligibility lists, and the member records export (CSV, PDF). Welfare statistics are counts only. | MSW Head (`report.export`). Every export is logged. |
+| **Candidacies and the document archive** | COR and copy of grades of candidates; archived application documents | The candidate. The Administrator (`admin.users`, `backup.manage`), who runs elections and the archive. |
 
 ### Retention
 

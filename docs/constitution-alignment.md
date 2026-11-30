@@ -100,6 +100,8 @@ Migration `2026_11_22_constitution_alignment.php` (applied to `agile_ams` after 
 
 ### Added on November 23, 2026
 
+> **Update (Dec 1, 2026):** Elected officers, Candidacies and the Document archive below are now run by the **Administrator**, not the MSW Committee Head (see `sad-updates.md`). The second-committee feature (P4) stays with the MSW Committee Head under its own permission, `member.manage`.
+
 - **G3** Migration `2026_11_23_year_level_council.php`: the Year-Level Council with one 1st, 2nd, 3rd and 4th Year Representative (`role_type 'general'`, never open for application; the holder keeps the General Member role).
 - **Administration, Elected officers** (`/admin/elected-officers`, `admin.users`): the MSW Committee Head records each election winner for the Executive Board or the Year-Level Council. A new email gets an account and the password link; an existing account keeps its login and gains the position (one office per person). The role follows `config/role_mapping.php`: President, Executive Committee, or General Member.
 - Seeded data: the whole Executive Board has seeded accounts (`Password123!`), and four seeded Year-Level Representatives. No real names.

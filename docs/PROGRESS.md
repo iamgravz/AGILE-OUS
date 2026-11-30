@@ -1715,3 +1715,24 @@ Re-audit 10/10 (was 7/10). Details and evidence in [database-audit.md](database-
 - **Tests:** `MembershipRequirementsTest` (14), `HttpWholeFlowsTest` (the apply page needs the row and the COR, and the COR joins the application). `composer test`: OK, 355 tests, 3258 assertions.
 - **Checked in the browser:** each Requirements row shows its documents and shows or hides the grades field (COR only for General members and 1st year 1st semester; "1st semester copy of grades" for 1st years in the 2nd semester); the admin page at 1366. With the seeded data most positions are full, so only one shows on the apply page.
 - **Applied to `agile_ams`** after a backup (the morning's backup was copied to `%TEMP%\agile_2026-11-22_before-open-positions.sql.gz` first).
+## Redesign and the Administrator role (Dec 1, 2026)
+
+On branch `feat/agile-redesign`. The SAD-level changes are in `sad-updates.md`; the look is in `design-system.md`.
+
+### What was built
+- **Look:** a clean, minimal enterprise SaaS design system (tokens, components, `saas.css` scoped to signed-in pages). Owner's choice.
+- **My Account** in tabs; ID and certificate as PDF, with Print (`files.credential_pdf`). Staff get the same from a member's record.
+- **Member records:** Download CSV, Download PDF and Print, with the list's filters (`members.export`, needs `report.export`, audit-logged).
+- **Applications:** opening one goes straight to its full page; **Next application** goes to the next one waiting.
+- **Dashboards:** greeting, action center, four main figures, breakdowns, charts with a table view, quick actions.
+- **Sidebar:** the MSW workspace, System (Administration, folded by default) and Account sections, remembered folding, highlight of the current page, tooltips on the icon rail.
+- **Administrator role** (`admin`, owner's decision): users and roles, settings, committees and positions, elections, archive, system health and the audit log move off the MSW Committee Head. New codes `member.manage` and `recruitment.open_positions` keep two operational permissions with the MSW Committee Head. Migration `2026_12_01_administrator_role.php`. The last Administrator cannot be removed, and nobody removes their own admin access. Recording an elected officer now issues credentials under `admin.users`.
+- **Going live:** `deployment.md` step 5 creates the Administrator too, and `jobs/preflight.php` fails without one.
+
+### Tests
+- Tests sign in as the Administrator for system work; the archive and system health tests check that the MSW Committee Head is refused. `AccessMatrixTest` and `HttpAccessTest` cover the `admin` role and the two new codes.
+- `composer test`: see the ISO 25010 report, section 1, for the latest run. PHPStan: no errors.
+
+### Known issues
+- The user evaluation (ISO 25010, section 5) has no responses yet.
+- Twelve CSS files are loaded in layers; `modern.css` and `glass.css` are mostly overridden and should be merged and removed.
