@@ -40,6 +40,8 @@ try {
     $check($seedPosts === 0 ? 'PASS' : 'FAIL', "Seeded posts: {$seedPosts}", 'Remove them with remove_seed_data, or delete them in Content.');
     $heads = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'msw_head' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();
     $check($heads > 0 ? 'PASS' : 'FAIL', "Real MSW Committee Head accounts: {$heads}", 'Create one with php jobs/create_user.php.');
+    $admins = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'admin' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();
+    $check($admins > 0 ? 'PASS' : 'FAIL', "Real Administrator accounts: {$admins}", 'Create one with php jobs/create_user.php email First Last admin.');
     $pending = (int) $db->query("SELECT COUNT(*) FROM schema_migrations")->fetchColumn();
     $files = count(glob(dirname(__DIR__) . '/database/migrations/*.{php,sql}', GLOB_BRACE) ?: []);
     $check($pending >= $files ? 'PASS' : 'FAIL', "Migrations applied: {$pending} of {$files}", 'Run php database/setup.php.');

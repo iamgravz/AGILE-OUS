@@ -54,16 +54,19 @@ php database/remove_seed_data.php --yes    # backs up, then removes it
 
 It removes every `@agile.test` account and applicant and what belongs to them. Real records stay: where a real record only names a seeded account as the one who approved or decided it, that name is cleared. If a seeded account wrote something on a real record that cannot be left without a name, such as an evaluation of a real applicant, it stops and lists it, and nothing is removed until that is sorted out in the app. Files are moved to `storage/removed-seed-data/`, never deleted.
 
-## 5. The first MSW Committee Head
+## 5. The first Administrator and MSW Committee Head
 
-The MSW Committee Head approves every other account, so create that account first:
+The Administrator manages users, settings and system health; the MSW Committee Head approves every member account. Create both first (the Administrator needs no student number):
 
 ```
+php jobs/create_user.php it.person@example.com First Last admin
 php jobs/create_user.php their.email@iskolarngbayan.pup.edu.ph First Last msw_head 2021-00000-OU-0
 php jobs/send_email_queue.php
 ```
 
-They get an email to set their password. They then add the other officers in Administration › Users; members come in through approved applications and `/register`.
+They each get an email to set their password. The Administrator then adds the other officers in Administration › Users; members come in through approved applications and `/register`, and the MSW Committee Head approves their accounts.
+
+**Updating a site that went live before Dec 1, 2026:** `php database/setup.php` runs the Administrator migration, which takes users, settings, elections, the archive and system health away from the MSW Committee Head. Create an Administrator right after it, with the first line above.
 
 ## 6. Scheduled jobs
 
@@ -75,8 +78,8 @@ Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Tas
 
 ## 8. Last checks
 
-- [ ] Run `php jobs/preflight.php` on the server. It checks the settings in step 3, seeded data, a real MSW Committee Head, migrations, folders and PHP. It must end with "Ready to go live." (exit code 0).
-- [ ] Log in as the MSW Committee Head and open Administration › System health: no warnings.
+- [ ] Run `php jobs/preflight.php` on the server. It checks the settings in step 3, seeded data, a real Administrator and MSW Committee Head, migrations, folders and PHP. It must end with "Ready to go live." (exit code 0).
+- [ ] Log in as the Administrator and open Administration › System health: no warnings.
 - [ ] No `@agile.test` users: `php database/remove_seed_data.php` says "There is no seeded data".
 - [ ] Check that a real email arrives (the set-password email from step 5 is one) and looks right in Gmail.
 - [ ] Apply once as a guest and track it with the code, then reject that test application.
