@@ -91,7 +91,7 @@ $ariaSort = static fn (string $column): string => $sort === $column ? ' aria-sor
                     <?php $id = (int) $application['application_id']; ?>
                     <tr class="application-row">
                         <td data-label="Applicant">
-                            <a href="<?= e(route('applications.show', ['id' => $id])) ?>" data-drawer-url="<?= e(route('applications.drawer', ['id' => $id])) ?>"><?= e($application['first_name'] . ' ' . $application['last_name']) ?></a>
+                            <a href="<?= e(route('applications.show', ['id' => $id])) ?>" data-row-link><?= e($application['first_name'] . ' ' . $application['last_name']) ?></a>
                             <span class="application-row__email"><?= e($application['email']) ?></span>
                         </td>
                         <td data-label="Applying for"><span class="truncate" title="<?= e($application['vacancy_title'] ?? 'General Membership') ?>"><?= e($application['vacancy_title'] ?? 'General Membership') ?></span></td>
@@ -108,10 +108,3 @@ $ariaSort = static fn (string $column): string => $sort === $column ? ' aria-sor
     </div>
 <?php endif; ?>
 
-<dialog class="drawer" id="application-drawer" aria-labelledby="application-drawer-title">
-    <div class="drawer__header">
-        <h2 id="application-drawer-title">Application</h2>
-        <button type="button" class="icon-btn" data-drawer-close aria-label="Close panel"><?= icon('close') ?></button>
-    </div>
-    <div class="drawer__body" data-drawer-body></div>
-</dialog>

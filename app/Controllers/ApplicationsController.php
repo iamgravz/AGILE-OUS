@@ -75,24 +75,13 @@ final class ApplicationsController
             'activeTab' => $request->queryText('tab'),
             'appointment' => $appointments?->forApplication((int) $id),
             'canPrepareAppointment' => $appointments?->forPrepare((int) $id) !== null,
+            'next' => $this->membership->nextWaitingFor($application),
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('dashboard')],
                 ['label' => 'Applications', 'url' => route('applications')],
                 ['label' => $application['tracking_code']],
             ],
         ] + $this->membership->staffDetails($application) + $interviewPanel, 'layouts/dashboard'));
-    }
-
-    /** A fragment for the list's side panel on desktop. Opening it counts as a view. */
-    public function drawer(Request $request, string $id): Response
-    {
-        $application = ctype_digit($id) ? $this->membership->openForStaff((int) $id) : null;
-
-        if ($application === null) {
-            return Response::error(Response::HTTP_NOT_FOUND);
-        }
-
-        return Response::html(View::render('applications/_drawer', ['application' => $application] + $this->membership->staffDetails($application)));
     }
 
     public function verifyDocument(Request $request, string $id, string $documentId): Response

@@ -510,6 +510,22 @@ final class MembershipService
         return $this->applications->searchForStaff($filters, $sort, $direction, $page);
     }
 
+    /**
+     * "Next application" on the detail page, for those who act on applications (application.update_status), so it never
+     * leads anyone to an application outside what they may open. Null for everyone else.
+     *
+     * @param array<string, mixed> $application
+     * @return array{id: int|null, waiting: int}|null
+     */
+    public function nextWaitingFor(array $application): ?array
+    {
+        if (!can('application.update_status')) {
+            return null;
+        }
+
+        return $this->applications->nextWaiting((int) $application['application_id'], $application['submitted_at'] ?? null);
+    }
+
     /** @return list<array<string, mixed>> */
     public function vacancyFilterOptions(): array
     {

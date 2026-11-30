@@ -11,6 +11,7 @@
  * @var list<array<string, mixed>> $timeline
  * @var list<array<string, mixed>> $activity
  * @var list<string> $missingDocuments
+ * @var array{id: int|null, waiting: int}|null $next the next application waiting for action, for those who decide
  */
 $id = (int) $application['application_id'];
 $status = $application['status'];
@@ -87,6 +88,12 @@ $actionLabels = [
     <a class="btn btn--primary btn--sm" href="<?= e(route('appointments.prepare')) ?>?application=<?= e($id) ?>">Prepare appointment</a>
 <?php elseif ($appointment !== null) : ?>
     <a class="btn btn--secondary btn--sm" href="<?= e(route('appointments.show', ['id' => (int) $appointment['appointment_id']])) ?>">View appointment</a>
+<?php endif; ?>
+<?php if (($next ?? null) !== null && $next['id'] !== null) : ?>
+    <?php // Once this one is decided, moving on is the obvious next step, so the button turns primary. ?>
+    <a class="btn <?= in_array($status, ['submitted', 'under_review'], true) ? 'btn--secondary' : 'btn--primary' ?> btn--sm" href="<?= e(route('applications.show', ['id' => $next['id']])) ?>" title="<?= e($next['waiting'] . ' ' . ($next['waiting'] === 1 ? 'application is' : 'applications are') . ' waiting for action') ?>">Next application <span class="next-count"><?= e($next['waiting']) ?> waiting</span> <?= icon('arrow-right') ?></a>
+<?php elseif (($next ?? null) !== null) : ?>
+    <span class="badge badge--success">No other applications waiting</span>
 <?php endif; ?>
 <?php $this->end() ?>
 

@@ -68,7 +68,6 @@ return static function (Router $router): void {
     $router->get('/applications', 'ApplicationsController@index', 'applications')->middleware('perm:application.view');
     $router->get('/applications/my-committee', 'ApplicationsController@committee', 'applications.committee')->middleware('perm:application.decide');
     $router->get('/applications/{id}', 'ApplicationsController@show', 'applications.show')->middleware('perm:application.view');
-    $router->get('/applications/{id}/drawer', 'ApplicationsController@drawer', 'applications.drawer')->middleware('perm:application.view');
     $router->post('/applications/{id}/documents/{documentId}/verify', 'ApplicationsController@verifyDocument', 'applications.verify_document')->middleware('perm:document.verify');
     $router->post('/applications/{id}/under-review', 'ApplicationsController@markUnderReview', 'applications.under_review')->middleware('perm:application.update_status');
     $router->post('/applications/{id}/return', 'ApplicationsController@returnForRevision', 'applications.return')->middleware('perm:application.return');

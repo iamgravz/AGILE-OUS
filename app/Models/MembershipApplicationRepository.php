@@ -221,6 +221,29 @@ final class MembershipApplicationRepository extends BaseRepository
      * @param string $sort A key of $columns below. Anything else falls back to the newest first.
      * @return array{data: list<array<string, mixed>>, page: int, perPage: int, lastPage: int, total: int}
      */
+    /**
+     * The next application waiting for staff action (submitted or under review) after this one, in the list's default
+     * order (newest first); past the oldest it starts again at the newest. Also how many are waiting besides this one.
+     *
+     * @return array{id: int|null, waiting: int}
+     */
+    public function nextWaiting(int $currentId, ?string $currentSubmittedAt): array
+    {
+        $where = "status IN ('submitted', 'under_review') AND submitted_at IS NOT NULL AND application_id <> ?";
+        $next = $this->pdo()->prepare(
+            "SELECT application_id FROM membership_applications WHERE {$where}
+             ORDER BY (submitted_at < ? OR (submitted_at = ? AND application_id < ?)) DESC, submitted_at DESC, application_id DESC
+             LIMIT 1"
+        );
+        $at = $currentSubmittedAt ?? '9999-12-31 23:59:59';
+        $next->execute([$currentId, $at, $at, $currentId]);
+        $count = $this->pdo()->prepare("SELECT COUNT(*) FROM membership_applications WHERE {$where}");
+        $count->execute([$currentId]);
+        $id = $next->fetchColumn();
+
+        return ['id' => $id === false ? null : (int) $id, 'waiting' => (int) $count->fetchColumn()];
+    }
+
     public function searchForStaff(array $filters, string $sort, string $direction, int $page, int $perPage = 20): array
     {
         $columns = [

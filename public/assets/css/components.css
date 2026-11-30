@@ -1445,45 +1445,6 @@ a.tabs__tab {
     border-top: 1px solid var(--color-border);
 }
 
-.drawer {
-    width: min(30rem, 100%);
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0 0 0 auto;
-    padding: 0;
-    border: 0;
-    box-shadow: var(--shadow-lg);
-    color: var(--color-text);
-}
-
-.drawer::backdrop {
-    background: var(--scrim);
-    -webkit-backdrop-filter: var(--scrim-filter);
-    backdrop-filter: var(--scrim-filter);
-}
-
-.drawer__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.drawer__header h2 {
-    margin: 0;
-}
-
-.drawer__body {
-    padding: var(--space-4);
-}
-
-.drawer__open {
-    margin-top: var(--space-5);
-}
-
 @media (min-width: 768px) {
     .applications-filters {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1495,6 +1456,7 @@ a.tabs__tab {
 }
 
 @media (min-width: 1200px) {
+    /* The whole row opens the full application (applications.js). */
     .application-row {
         cursor: pointer;
     }
@@ -2931,8 +2893,7 @@ kbd {
     font-size: 1.125rem;
 }
 
-.modal,
-.drawer {
+.modal {
     background: var(--color-surface);
 }
 
@@ -3342,8 +3303,7 @@ html:has(dialog[open]) {
 }
 
 /* Welfare and credential screens have no glass, including behind their dialogs. */
-html.no-glass .modal::backdrop,
-html.no-glass .drawer::backdrop {
+html.no-glass .modal::backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
