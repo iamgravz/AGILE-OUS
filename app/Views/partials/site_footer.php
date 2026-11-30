@@ -22,6 +22,14 @@
                     </div>
                 </div>
                 <div>
+                    <h2 class="site-footer__heading">Explore</h2>
+                    <ul class="site-footer__links">
+                        <?php foreach (config('menu.footer', []) as $item) : ?>
+                            <li><a href="<?= e($item['url']) ?>"><?= e($item['label']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <div>
                     <h2 class="site-footer__heading">Legal</h2>
                     <p><a href="/privacy">Privacy Notice</a></p>
                     <p class="site-footer__legal">&copy; <?= e(date('Y')) ?> AGILE-OUS</p>

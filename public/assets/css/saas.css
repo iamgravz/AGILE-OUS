@@ -1,0 +1,854 @@
+/*
+ * Enterprise SaaS look for the signed-in area (Nov 30, 2026): dense, flat and calm, in the manner of Linear, Vercel and
+ * Stripe dashboards. Neutral greys carry the page; maroon is kept for the main action and the current page.
+ * Everything is scoped to .app-shell, so the public site is untouched. Loaded after clean.css (partials/head.php);
+ * remove that one link to go back.
+ */
+
+.app-shell {
+    /* Every colour comes from tokens.css; these names only say where it is used. */
+    --saas-bg: var(--color-page);
+    --saas-surface: var(--color-surface);
+    --saas-line: var(--color-border);
+    --saas-line-strong: #d0d5dd;
+    --saas-text: var(--color-text);
+    --saas-muted: var(--color-text-muted);
+    --saas-subtle: var(--color-subtle);
+    --saas-hover: #eef0f4;
+    --saas-radius: 8px;
+    --saas-radius-sm: 6px;
+
+    --sidebar-width: 14.5rem;
+    --topbar-height: 3.25rem;
+
+    background: var(--saas-bg);
+    color: var(--saas-text);
+}
+
+/* ---------- Sidebar: compact, grey, a thin maroon mark on the current page ---------- */
+
+.app-shell .sidebar {
+    --ink: #fcfcfd;
+    --ink-2: var(--saas-hover);
+    --ink-3: var(--saas-hover);
+    --ink-text: #344054;
+    --ink-muted: var(--saas-muted);
+    --ink-strong: var(--saas-text);
+    --ink-border: var(--saas-line);
+
+    border-right: 1px solid var(--saas-line);
+    font-size: 0.875rem;
+}
+
+.app-shell .sidebar__top {
+    min-height: var(--topbar-height);
+}
+
+.app-shell .sidebar__brand .brand__logo {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.app-shell .sidebar__brand .brand__name {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+}
+
+.app-shell .sidebar__nav {
+    padding: var(--space-2) var(--space-2) var(--space-4);
+}
+
+.app-shell .sidebar__heading {
+    margin: var(--space-4) var(--space-3) var(--space-1);
+    color: var(--saas-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+/* Group headings fold their group (app.js). Without JavaScript the button is plain text and every group stays open. */
+.app-shell .sidebar__group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.app-shell .sidebar__group-toggle:hover {
+    color: var(--saas-text);
+}
+
+.app-shell .sidebar__group-toggle .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform 0.18s ease;
+}
+
+.app-shell .sidebar__group-toggle[aria-expanded="false"] .icon {
+    transform: rotate(-90deg);
+}
+
+html:not(.js) .app-shell .sidebar__group-toggle {
+    pointer-events: none;
+}
+
+html:not(.js) .app-shell .sidebar__group-toggle .icon {
+    display: none;
+}
+
+.app-shell .sidebar__list.is-folded {
+    display: none;
+}
+
+/* On the icon rail the headings are hidden, so every group shows. */
+[data-sidebar="rail"] .app-shell .sidebar__list.is-folded {
+    display: block;
+}
+
+/* The name of a link beside the icon rail, on hover or keyboard focus (app.js places it). */
+.rail-tooltip {
+    position: fixed;
+    z-index: 70;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: var(--ink);
+    box-shadow: var(--shadow-md);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.rail-tooltip[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-shell .sidebar__group-toggle .icon {
+        transition: none;
+    }
+}
+
+.app-shell .sidebar__link {
+    gap: var(--space-2);
+    min-height: 2rem;
+    margin-block: 1px;
+    padding: 0.3125rem var(--space-3);
+    border-radius: var(--saas-radius-sm);
+    font-weight: 500;
+}
+
+.app-shell .sidebar__link .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--saas-muted);
+}
+
+.app-shell .sidebar__link[aria-current="page"] {
+    background: var(--saas-surface);
+    box-shadow: 0 0 0 1px var(--saas-line), 0 1px 2px rgb(0 0 0 / 4%), inset 2px 0 0 var(--primary);
+    color: var(--saas-text);
+    font-weight: 600;
+}
+
+.app-shell .sidebar__link[aria-current="page"] .icon {
+    color: var(--primary);
+}
+
+.app-shell .sidebar__badge {
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: var(--saas-radius-sm);
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+}
+
+.app-shell .sidebar__user {
+    min-height: 3rem;
+    font-size: 0.8125rem;
+}
+
+/* ---------- Top bar ---------- */
+
+.app-shell .topbar {
+    border-bottom: 1px solid var(--saas-line);
+    background: rgb(255 255 255 / 90%);
+    box-shadow: none;
+}
+
+.app-shell .topbar .breadcrumb__list {
+    font-size: 0.8125rem;
+}
+
+.app-shell .topbar__search .input {
+    min-height: 2.125rem;
+    border-color: var(--saas-line);
+    background-color: var(--saas-subtle);
+    font-size: 0.875rem;
+}
+
+.app-shell .topbar .icon-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--saas-radius-sm);
+}
+
+/* ---------- Page ---------- */
+
+.app-shell .app-main {
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 1200px) {
+    .app-shell .app-main {
+        padding-top: var(--space-5);
+    }
+}
+
+.app-shell .app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header {
+    align-items: center;
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--saas-line);
+}
+
+.app-shell .app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header h1 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.app-shell .app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header .eyebrow {
+    margin-bottom: 2px;
+    color: var(--saas-muted);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.app-shell .dashboard-intro {
+    color: var(--saas-muted);
+    font-size: 0.875rem;
+}
+
+/* ---------- Cards: flat, hairline, a header strip ---------- */
+
+.app-shell :is(.card, .stat-card, .post-card, .document-card, .table-wrap) {
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius);
+    background: var(--saas-surface);
+    box-shadow: none;
+}
+
+.app-shell .card .table-wrap,
+.app-shell .card .card {
+    border-radius: var(--saas-radius-sm);
+}
+
+.app-shell .card > .card__header {
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--saas-line);
+}
+
+.app-shell .card__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.app-shell .card > .card__body {
+    padding: var(--space-4);
+}
+
+.app-shell .card > .card__header + .card__body {
+    padding-top: var(--space-3);
+}
+
+/* Section titles drop the gold underline: the card header already marks them. */
+.app-shell .plain-section > .card__header .card__title::after {
+    display: none;
+}
+
+.app-shell .plain-section > .card__header .card__title {
+    font-size: 1rem;
+}
+
+.app-shell .member-section {
+    font-size: 1rem;
+}
+
+/* ---------- Number cards ---------- */
+
+.app-shell .stat-card {
+    gap: var(--space-1);
+    padding: var(--space-4);
+}
+
+.app-shell .stat-card__label {
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.app-shell .stat-card__value {
+    font-family: var(--font-body);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.app-shell .stat-card--waiting .stat-card__value {
+    color: var(--saas-text);
+}
+
+.app-shell .stat-card__state {
+    top: var(--space-3);
+    right: var(--space-3);
+    padding: 0 0.4375rem;
+    border-radius: var(--saas-radius-sm);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+}
+
+/* Figures after the main four: one card, a row per figure. */
+.app-shell .stat-more__list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+}
+
+.app-shell .stat-more__list > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--saas-line);
+}
+
+.app-shell .stat-more__list > div:last-child {
+    border-bottom: 0;
+}
+
+.app-shell .stat-more__list dt {
+    color: var(--saas-muted);
+    font-size: 0.875rem;
+}
+
+.app-shell .stat-more__list dt a {
+    color: var(--saas-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .stat-more__list dt a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.app-shell .stat-more__list dd {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+    .app-main:has(> .dashboard-intro) > .stat-grid > .stat-more {
+        grid-column: span 2;
+    }
+}
+
+/* Links that stand alone in a card's list read like the table names: dark, maroon and underlined on hover.
+   Links inside a sentence (a paragraph) keep their underline. */
+.app-shell .card :is(.case-list, .activity, .member-details, .detail-list) a:not(.btn),
+.app-shell .card .member-section > a {
+    color: var(--saas-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .card :is(.case-list, .activity, .member-details, .detail-list) a:not(.btn):hover,
+.app-shell .card .member-section > a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* "Needs your action" is the one list where every line is a task: those keep the maroon, as actions. */
+.app-shell section:has(#dashboard-tasks) .case-list a {
+    color: var(--primary);
+}
+
+.app-shell .card__link {
+    color: var(--saas-muted);
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+
+.app-shell .card__link:hover {
+    color: var(--primary);
+}
+
+/* ---------- Dashboard: Stripe-style pieces ---------- */
+
+/* Cards keep their own height, so a short card is not stretched into an empty panel beside a tall chart. */
+@media (min-width: 768px) {
+    .app-main:has(> .dashboard-intro) {
+        align-items: start;
+    }
+}
+
+/* The action center: what waits, how long, and one button to open it. */
+.app-shell .action-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-shell .action-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--saas-line);
+}
+
+.app-shell .action-list__item:last-child {
+    border-bottom: 0;
+}
+
+.app-shell .action-list__text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.app-shell .action-list__title {
+    color: var(--saas-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.app-shell .action-list__age {
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+}
+
+/* A figure compared with the month before. */
+.app-shell .stat-card__compare {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+}
+
+/* Breakdowns: one bar split by share, then a row per part. */
+.app-shell .breakdown__bar {
+    display: block;
+    width: 100%;
+    height: 0.625rem;
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--saas-subtle);
+}
+
+.app-shell .breakdown__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-shell .breakdown__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 3rem;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: 0.4375rem;
+    border-bottom: 1px solid var(--saas-line);
+    font-size: 0.875rem;
+}
+
+.app-shell .breakdown__row:last-child {
+    border-bottom: 0;
+}
+
+.app-shell .breakdown__swatch {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+}
+
+.app-shell .breakdown__label a {
+    color: var(--saas-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .breakdown__label a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.app-shell .breakdown__count {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.app-shell .breakdown__share {
+    color: var(--saas-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.app-shell .breakdown__note {
+    margin: var(--space-3) 0 0;
+    color: var(--saas-muted);
+    font-size: 0.8125rem;
+}
+
+.app-shell .breakdown__note--alert {
+    color: var(--danger-fg);
+    font-weight: 500;
+}
+
+/* The status colours as fills (bar) and backgrounds (swatches). Colour is never the only cue: each row has its name. */
+.breakdown--info { background: var(--info-fg); fill: var(--info-fg); }
+.breakdown--gold { background: var(--gold); fill: var(--gold); }
+.breakdown--warning { background: var(--warning); fill: var(--warning); }
+.breakdown--slate { background: #98a2b3; fill: #98a2b3; }
+.breakdown--success { background: var(--success); fill: var(--success); }
+.breakdown--danger { background: var(--danger); fill: var(--danger); }
+.breakdown--neutral { background: #d0d5dd; fill: #d0d5dd; }
+
+/* A card's footer link, like "View all payments". */
+.app-shell .card__foot {
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--saas-line);
+    font-size: 0.8125rem;
+}
+
+.app-shell .card__foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .card__foot a:hover {
+    text-decoration: underline;
+}
+
+.app-shell .card__foot .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* "Next application": how many are waiting, as a small count inside the button. */
+.next-count {
+    padding: 0 0.375rem;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 8%);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.btn--primary .next-count {
+    background: rgb(255 255 255 / 20%);
+}
+
+/* Upcoming events on a dashboard: a small date block and the title. */
+.app-shell .event-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-shell .event-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.app-shell .event-list__item a {
+    color: var(--saas-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .event-list__item a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.app-shell .event-list__item .timeline__meta {
+    display: block;
+}
+
+.app-shell .event-list__date {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius-sm);
+    line-height: 1.1;
+}
+
+.app-shell .event-list__date small {
+    color: var(--primary);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.app-shell .event-list__date b {
+    font-size: 1rem;
+}
+
+.app-shell .stat-card .card__link {
+    font-size: 0.8125rem;
+}
+
+.app-shell .progress {
+    height: 0.25rem;
+}
+
+/* ---------- Tables: compact rows, quiet header ---------- */
+
+.app-shell .table {
+    font-size: 0.875rem;
+}
+
+.app-shell .table th,
+.app-shell .table td {
+    padding: 0.625rem var(--space-4);
+    border-bottom-color: var(--saas-line);
+}
+
+.app-shell .table thead th {
+    padding-block: var(--space-2);
+    background: #f9fafb;
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.app-shell .table tbody tr:hover > * {
+    background: #f9fafb;
+}
+
+/* ---------- Controls ---------- */
+
+.app-shell .btn {
+    min-height: 2.125rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--saas-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.app-shell .btn--sm {
+    min-height: 1.875rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.app-shell .btn--secondary {
+    border-color: var(--saas-line-strong);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
+}
+
+.app-shell .btn--secondary:hover {
+    background: var(--saas-subtle);
+}
+
+.app-shell :is(.input, .select, .textarea) {
+    border-color: var(--saas-line-strong);
+    border-radius: var(--saas-radius-sm);
+    font-size: 0.9375rem;
+}
+
+.app-shell :is(.input, .select) {
+    min-height: 2.375rem;
+}
+
+.app-shell .field__label {
+    font-size: 0.875rem;
+}
+
+.app-shell .badge {
+    gap: 0.3125rem;
+    padding: 0 0.5rem;
+    border-radius: var(--saas-radius-sm);
+    font-size: 0.75rem;
+    line-height: 1.375rem;
+}
+
+.app-shell .chip {
+    border-radius: var(--saas-radius-sm);
+}
+
+.app-shell .tabs__list {
+    gap: var(--space-4);
+    padding-inline: 0;
+    border-bottom-color: var(--saas-line);
+}
+
+.app-shell .tabs__tab {
+    min-height: 2.5rem;
+    padding: var(--space-2) 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.app-shell .tabs__tab[aria-selected="true"],
+.app-shell .tabs__tab[aria-current="page"] {
+    border-bottom-width: 2px;
+    border-bottom-color: var(--saas-text);
+    color: var(--saas-text);
+}
+
+.app-shell .segmented {
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius-sm);
+    background: var(--saas-subtle);
+}
+
+.app-shell .alert {
+    border-radius: var(--saas-radius);
+    font-size: 0.875rem;
+}
+
+.app-shell .empty-state {
+    border-style: dashed;
+    border-color: var(--saas-line-strong);
+    border-radius: var(--saas-radius);
+    background: transparent;
+}
+
+/* Codes and numbers in a table (member, student, serial, tracking) stay on one line. */
+.app-shell .table code,
+.app-shell .table td[data-label="Student number"] {
+    white-space: nowrap;
+}
+
+/* Sortable column headings: no underline, like the rest of the header row. */
+.app-shell .table thead a,
+.app-shell .table thead .sort-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-shell .table thead a:hover {
+    color: var(--saas-text);
+}
+
+/* The record's name in a list reads as text; it turns maroon on hover. */
+.app-shell .table td a:not(.btn) {
+    color: var(--saas-text);
+    font-weight: 500;
+}
+
+.app-shell .table td a:not(.btn):hover {
+    color: var(--primary);
+}
+
+/* The notice bar on dashboards: a quiet white strip, links without underlines until hover. */
+.app-shell .rolling-notice {
+    border: 1px solid var(--saas-line);
+    border-left: 3px solid var(--info-fg);
+    border-radius: var(--saas-radius);
+    background: var(--saas-surface);
+    color: var(--saas-text);
+    font-size: 0.875rem;
+}
+
+.app-shell .rolling-notice--warning {
+    border-left-color: var(--warning-fg);
+}
+
+.app-shell .rolling-notice--danger {
+    border-left-color: var(--danger-fg);
+}
+
+.app-shell .rolling-notice a {
+    color: var(--saas-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-shell .rolling-notice a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.app-shell .rolling-notice .rolling-notice__aside {
+    color: var(--saas-muted);
+    font-weight: 500;
+}
+
+/* ---------- Pieces from earlier passes, toned to match ---------- */
+
+.app-shell .account-hero {
+    padding: var(--space-4) var(--space-5);
+}
+
+.app-shell .account-hero__avatar,
+.app-shell .account-hero__avatar .avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+.app-shell .account-hero__name h2 {
+    font-size: 1.125rem;
+}
+
+.app-shell .credential-card__thumb {
+    border-color: var(--saas-line);
+    border-radius: var(--saas-radius-sm);
+}
+
+.app-shell .app-footer {
+    border-top-color: var(--saas-line);
+    font-size: 0.8125rem;
+}

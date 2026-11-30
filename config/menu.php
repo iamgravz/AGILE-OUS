@@ -5,16 +5,21 @@ declare(strict_types=1);
 // Paths are plain strings because most of these routes arrive in later steps, and error pages must render
 // even when the router failed to load. A null permission means any signed-in user.
 return [
+    // Six links keep the bar readable (owner's choice, Nov 30, 2026). The logo goes home; Publications and Track Status
+    // are in the footer (partials/site_footer.php), and News, Apply and Ask for Help link to them where they are needed.
     'public' => [
-        ['label' => 'Home', 'url' => '/'],
         ['label' => 'About', 'url' => '/about'],
         ['label' => 'Committees', 'url' => '/committees'],
         ['label' => 'News', 'url' => '/news'],
         ['label' => 'Events', 'url' => '/events'],
-        ['label' => 'Publications', 'url' => '/publications'],
         ['label' => 'Open Positions', 'url' => '/positions'],
-        ['label' => 'Track Status', 'url' => '/track'],
         ['label' => 'Ask for Help', 'url' => '/ask-for-help'],
+    ],
+    // The footer's "Explore" column: what left the top bar, plus the other public pages.
+    'footer' => [
+        ['label' => 'Track Status', 'url' => '/track'],
+        ['label' => 'Publications', 'url' => '/publications'],
+        ['label' => 'Apply for membership', 'url' => '/apply'],
     ],
     'dashboard' => [
         [

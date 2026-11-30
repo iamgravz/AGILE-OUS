@@ -28,6 +28,11 @@ $venue = static fn (array $post): string => preg_match('#^https?://#i', (string)
 
 $extra = '';
 
+// Publications left the top bar, so News points to it.
+if ($type === 'news') {
+    $extra = '<p class="px-note">Looking for The Source Code, the student publication of AGILE? <a href="/publications">Read the publications</a></p>';
+}
+
 if ($type === 'event' && $lead !== null) {
     $start = (int) strtotime((string) $lead['event_start']);
     $extra = '<div class="px-next">'

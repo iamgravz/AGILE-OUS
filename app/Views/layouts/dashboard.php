@@ -59,9 +59,18 @@ $avatar = static function () use ($user, $account): string {
                 <button type="button" class="icon-btn sidebar__close" data-sidebar-close aria-label="Close menu"><?= icon('close') ?></button>
             </div>
             <nav class="sidebar__nav" aria-label="Dashboard">
-                <?php foreach ($menu as $group) : ?>
-                    <h2 class="sidebar__heading"><?= e($group['heading']) ?></h2>
-                    <ul class="sidebar__list">
+                <?php foreach ($menu as $groupIndex => $group) : ?>
+                    <?php
+                    // A group can be folded away (app.js remembers it); the one holding the current page always stays open.
+                    $groupId = 'nav-group-' . $groupIndex;
+                    $hasCurrent = array_filter($group['items'], static fn (array $item): bool => is_current_path($item['url'])) !== [];
+                    ?>
+                    <h2 class="sidebar__heading">
+                        <button type="button" class="sidebar__group-toggle" aria-expanded="true" aria-controls="<?= e($groupId) ?>" data-nav-group="<?= e($group['heading']) ?>"<?= $hasCurrent ? ' data-nav-current' : '' ?>>
+                            <span><?= e($group['heading']) ?></span><?= icon('chevron-down') ?>
+                        </button>
+                    </h2>
+                    <ul class="sidebar__list" id="<?= e($groupId) ?>">
                         <?php foreach ($group['items'] as $item) : ?>
                             <li>
                                 <a class="sidebar__link" href="<?= e($item['url']) ?>" title="<?= e($item['label']) ?>"<?= is_current_path($item['url']) ? ' aria-current="page"' : '' ?>>

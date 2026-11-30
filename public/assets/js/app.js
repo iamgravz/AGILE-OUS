@@ -135,6 +135,85 @@
         });
     }
 
+    /* ---------- Sidebar groups that fold, and tooltips on the icon rail ---------- */
+
+    function initSidebarGroups() {
+        const toggles = [...document.querySelectorAll('[data-nav-group]')];
+        let folded = [];
+
+        try {
+            folded = JSON.parse(localStorage.getItem('agile-nav-folded') || '[]');
+        } catch (error) {
+            folded = [];
+        }
+
+        const show = (toggle, open) => {
+            toggle.setAttribute('aria-expanded', String(open));
+            document.getElementById(toggle.getAttribute('aria-controls')).classList.toggle('is-folded', !open);
+        };
+
+        toggles.forEach((toggle) => {
+            // The group with the current page stays open, so the highlighted link is always in view.
+            show(toggle, toggle.hasAttribute('data-nav-current') || !folded.includes(toggle.dataset.navGroup));
+
+            toggle.addEventListener('click', () => {
+                const open = toggle.getAttribute('aria-expanded') !== 'true';
+                const name = toggle.dataset.navGroup;
+
+                show(toggle, open);
+                folded = open ? folded.filter((item) => item !== name) : [...new Set([...folded, name])];
+                remember('agile-nav-folded', JSON.stringify(folded));
+            });
+        });
+    }
+
+    function initRailTooltips() {
+        const links = [...document.querySelectorAll('.sidebar__link[title]')];
+
+        if (links.length === 0) {
+            return;
+        }
+
+        const tip = document.createElement('div');
+        tip.className = 'rail-tooltip';
+        tip.setAttribute('role', 'tooltip');
+        tip.hidden = true;
+        document.body.appendChild(tip);
+
+        const isRail = () => document.documentElement.getAttribute('data-sidebar') === 'rail' && window.matchMedia(SIDEBAR_FIXED_FROM).matches;
+        const hide = () => {
+            tip.hidden = true;
+        };
+        const showFor = (link) => {
+            if (!isRail()) {
+                return;
+            }
+
+            const box = link.getBoundingClientRect();
+            tip.textContent = link.dataset.tooltip;
+            tip.hidden = false;
+            tip.style.top = `${box.top + box.height / 2}px`;
+            tip.style.left = `${box.right + 10}px`;
+        };
+
+        links.forEach((link) => {
+            // The label is in the link already (hidden visually on the rail), so the native title is not needed.
+            link.dataset.tooltip = link.getAttribute('title');
+            link.removeAttribute('title');
+            link.addEventListener('mouseenter', () => showFor(link));
+            link.addEventListener('focus', () => showFor(link));
+            link.addEventListener('mouseleave', hide);
+            link.addEventListener('blur', hide);
+        });
+
+        document.querySelector('.sidebar__nav')?.addEventListener('scroll', hide, { passive: true });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                hide();
+            }
+        });
+    }
+
     /* ---------- Dropdowns: notifications and user menu ---------- */
 
     function closeDropdown(toggle, returnFocus) {
@@ -395,6 +474,22 @@
                 }
             });
 
+            // A link to something inside a tab (#notifications, a redirect after saving) opens that tab first.
+            const openFromHash = () => {
+                const id = decodeURIComponent(window.location.hash.slice(1));
+                const target = id === '' ? null : document.getElementById(id);
+                const panel = target === null ? null : target.closest('[role="tabpanel"]');
+                const tab = panel === null ? undefined : tabs.find((item) => item.getAttribute('aria-controls') === panel.id);
+
+                if (tab !== undefined && container.contains(panel)) {
+                    select(tab, false);
+                    target.scrollIntoView();
+                }
+            };
+
+            openFromHash();
+            window.addEventListener('hashchange', openFromHash);
+
             container.addEventListener('keydown', (event) => {
                 const index = tabs.indexOf(event.target);
                 const moves = {
@@ -619,6 +714,54 @@
         }
     }
 
+    /*
+     * Print buttons ([data-print-url]): the file loads in a hidden frame and the browser's print dialog opens for it,
+     * so the page itself is not printed. Phones and tablets cannot print a frame, so there (and if anything fails)
+     * the link opens the file in a new tab, where the browser's own print is one tap away.
+     */
+    function initPrintButtons() {
+        const touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-print-url]');
+
+            if (!button || touchOnly) {
+                return;
+            }
+
+            event.preventDefault();
+            document.querySelector('iframe[data-print-frame]')?.remove();
+
+            const frame = document.createElement('iframe');
+            frame.dataset.printFrame = '';
+            frame.title = 'Print';
+            frame.tabIndex = -1;
+            frame.setAttribute('aria-hidden', 'true');
+            frame.className = 'print-frame';
+            frame.src = button.dataset.printUrl;
+
+            const openInstead = () => {
+                frame.remove();
+                window.open(button.dataset.printUrl, '_blank', 'noopener');
+            };
+
+            frame.addEventListener('load', () => {
+                // The PDF viewer needs a moment after load before it can print.
+                window.setTimeout(() => {
+                    try {
+                        frame.contentWindow.focus();
+                        frame.contentWindow.print();
+                    } catch {
+                        openInstead();
+                    }
+                }, 400);
+            }, { once: true });
+            frame.addEventListener('error', openInstead, { once: true });
+
+            document.body.appendChild(frame);
+        });
+    }
+
     function initFileInputs() {
         document.querySelectorAll('input[type="file"][data-file-preview]').forEach((input) => {
             const list = document.getElementById(input.dataset.filePreview);
@@ -646,6 +789,8 @@
 
         initMobileNav();
     initSidebar();
+    initSidebarGroups();
+    initRailTooltips();
     initDropdowns();
     initForms();
     initDismiss();
@@ -655,6 +800,7 @@
     initNotifications();
     initStackedTables();
     initFileInputs();
+    initPrintButtons();
 
     window.AGILE = { request, toast, confirm: confirmDialog };
 })();
