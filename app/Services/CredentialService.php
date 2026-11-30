@@ -74,7 +74,8 @@ final class CredentialService
      */
     public function issueFor(int $memberId): void
     {
-        authorize_any('application.decide', 'account.approve', 'credential.reissue');
+        // admin.users: the Administrator records elected officers (ElectedOfficerService, CandidacyService), which makes members.
+        authorize_any('application.decide', 'account.approve', 'credential.reissue', 'admin.users');
 
         if (self::manual()) {
             return;

@@ -10,7 +10,7 @@
 <?php $this->start('title') ?>Roles and permissions<?php $this->end() ?>
 <?php $this->start('page_title') ?>Roles and permissions<?php $this->end() ?>
 
-<p class="text-muted">Gray boxes are the MSW Committee Head's admin permissions, which always stay on. Hover over a permission to read what it allows. Every change goes in the audit log with before and after.</p>
+<p class="text-muted">Gray boxes are the Administrator's admin permissions, which always stay on. Hover over a permission to read what it allows. Every change goes in the audit log with before and after.</p>
 <form method="post" action="<?= e(route('admin.roles')) ?>" data-confirm="This changes what everyone with these roles can see and do right away." data-confirm-title="Save these permissions?" data-confirm-action="Save permissions">
     <?= csrf_field() ?>
     <div class="table-wrap matrix-wrap">
@@ -32,7 +32,7 @@
                             <?php
                             $roleId = (int) $role['role_id'];
                             $on = in_array($permission['code'], $granted[$roleId], true);
-                            $isLocked = $role['slug'] === 'msw_head' && in_array($permission['code'], $locked, true);
+                            $isLocked = $role['slug'] === 'admin' && in_array($permission['code'], $locked, true);
                             ?>
                             <td class="matrix__cell">
                                 <input type="checkbox" name="granted[<?= e($roleId) ?>][]" value="<?= e($permission['code']) ?>" aria-label="<?= e($permission['code'] . ' for ' . $role['role_name']) ?>"<?= $on ? ' checked' : '' ?><?= $isLocked ? ' disabled' : '' ?>>

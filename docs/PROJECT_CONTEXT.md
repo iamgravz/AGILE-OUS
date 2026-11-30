@@ -95,7 +95,8 @@ Seven modules:
 | `committee_head` | Committee Head | Files HR requests (own committee), reads the Applicant profile (answers, interview, assessment) and decides applications to their committee (BR-20), takes event attendance, drafts content. |
 | `execomm` | Executive Committee | View-only dashboards. |
 | `msw_member` | MSW Deputy Head / MSW Member | Read/write applications, status, document verification, interviews and the applicant assessment, appointment prep, event attendance, service requests. **Cannot** approve/reject applications, approve appointments, or see welfare cases. |
-| `msw_head` | MSW Committee Head | **System administrator.** Only role that sees all data. Final decisions on applications, HR requests, vacancies, appointments, welfare, eligibility, content publishing. Manages users/roles/settings. |
+| `msw_head` | MSW Committee Head | Runs the organization's work. Final decisions on applications, HR requests, vacancies, appointments, welfare, eligibility, content publishing. Approves new accounts (BR-21), reads the audit log. Since Dec 1, 2026 no longer manages users, settings, elections, the archive or system health (moved to `admin`). |
+| `admin` | Administrator | **System administrator** *(addition, Dec 1, 2026, owner's decision)*. Users and roles, settings, committees and positions, elections (candidacies, elected officers), document archive, system health and the audit log. No member record, and **no welfare, member-record or application access**. The last active Administrator cannot be disabled or demoted, and nobody removes their own admin access. |
 | `president` | President | View-only dashboards + full access to welfare cases (view, notes, referrals, follow-ups). Cannot assign/reassign/close cases. |
 
 Notes:
@@ -110,39 +111,42 @@ Notes:
 
 Codes (stored in `permissions.code`; mapped to roles in `role_permissions`; extra grants in `user_permissions`). Default deny.
 
-| Code | general_member | committee_head | execomm | msw_member | msw_head | president |
-|---|---|---|---|---|---|---|
-| `account.approve` *(addition, BR-21)* | | | | | ✔ | |
-| `application.submit` (vacancy applications while logged in) | ✔ | | | | | |
-| `service_request.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `service_request.manage` | | | | ✔ | ✔ | |
-| `candidacy.file` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `welfare.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `profile.manage_own` (profile, ID, certificate) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `hr_request.submit` (own committee) | | ✔ | | | ✔ | |
-| `hr_request.approve` / `vacancy.manage` | | | | | ✔ | |
-| `document.verify` / `application.update_status` | | | | ✔ | ✔ | |
-| `application.view` (read applications and their assessment) | | ✔ (read) | | ✔ | ✔ | |
-| `event.attendance` | | ✔ | | ✔ | ✔ | |
-| `interview.manage` | | | | ✔ | ✔ | |
-| `application.decide` (approve/reject; committee heads: own committee only, BR-20) | | ✔ | | | ✔ | |
-| `application.return` (return for revision) | | | | ✔ | ✔ | |
-| `appointment.prepare` | | | | ✔ | ✔ | |
-| `appointment.approve` | | | | | ✔ | |
-| `member.view` | | | | ✔ | ✔ | |
-| `credential.reissue` *(addition)* | | | | | ✔ | |
-| `credential.approve` *(addition, BR-19)* | | | | | ✔ | |
-| `welfare.view` / `welfare.handle` (notes, referrals, follow-ups) | | | | | ✔ | ✔ |
-| `welfare.assign_close` | | | | | ✔ | |
-| `content.draft` | | ✔ | | ✔ | ✔ | |
-| `content.publish` | | | | | ✔ | |
-| `email.compose` | | | | ✔ | ✔ | |
-| `email_template.manage` | | | | | ✔ | |
-| `eligibility.manage` (terms, verify, decide, AI) | | | | | ✔ | |
-| `eligibility.decide_msw_head` *(addition)* (verify and decide the MSW Head's own screening only) | | | | | | ✔ |
-| `dashboard.view_all` (read-only, all modules) | | | ✔ | | ✔ | ✔ |
-| `report.export` | | | | | ✔ | |
-| `admin.users` / `admin.settings` / `audit.view` / `backup.manage` | | | | | ✔ | |
+| Code | general_member | committee_head | execomm | msw_member | msw_head | president | admin |
+|---|---|---|---|---|---|---|---|
+| `account.approve` *(addition, BR-21)* | | | | | ✔ | | |
+| `application.submit` (vacancy applications while logged in) | ✔ | | | | | | |
+| `service_request.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `service_request.manage` | | | | ✔ | ✔ | | |
+| `candidacy.file` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `welfare.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `profile.manage_own` (profile, ID, certificate) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `hr_request.submit` (own committee) | | ✔ | | | ✔ | | |
+| `hr_request.approve` / `vacancy.manage` | | | | | ✔ | | |
+| `document.verify` / `application.update_status` | | | | ✔ | ✔ | | |
+| `application.view` (read applications and their assessment) | | ✔ (read) | | ✔ | ✔ | | |
+| `event.attendance` | | ✔ | | ✔ | ✔ | | |
+| `interview.manage` | | | | ✔ | ✔ | | |
+| `application.decide` (approve/reject; committee heads: own committee only, BR-20) | | ✔ | | | ✔ | | |
+| `application.return` (return for revision) | | | | ✔ | ✔ | | |
+| `appointment.prepare` | | | | ✔ | ✔ | | |
+| `appointment.approve` | | | | | ✔ | | |
+| `member.view` | | | | ✔ | ✔ | | |
+| `credential.reissue` *(addition)* | | | | | ✔ | | |
+| `credential.approve` *(addition, BR-19)* | | | | | ✔ | | |
+| `welfare.view` / `welfare.handle` (notes, referrals, follow-ups) | | | | | ✔ | ✔ | |
+| `welfare.assign_close` | | | | | ✔ | | |
+| `content.draft` | | ✔ | | ✔ | ✔ | | |
+| `content.publish` | | | | | ✔ | | |
+| `email.compose` | | | | ✔ | ✔ | | |
+| `email_template.manage` | | | | | ✔ | | |
+| `eligibility.manage` (terms, verify, decide, AI) | | | | | ✔ | | |
+| `eligibility.decide_msw_head` *(addition)* (verify and decide the MSW Head's own screening only) | | | | | | ✔ | |
+| `dashboard.view_all` (read-only, all modules) | | | ✔ | | ✔ | ✔ | |
+| `report.export` | | | | | ✔ | | |
+| `admin.users` / `admin.settings` / `backup.manage` *(Administrator, Dec 1, 2026)* | | | | | | | ✔ |
+| `audit.view` | | | | | ✔ | | ✔ |
+| `member.manage` *(addition)* (second committees, resend registration instructions) | | | | | ✔ | | |
+| `recruitment.open_positions` *(addition)* (choose positions open for application) | | | | | ✔ | | |
 
 Guest / Applicant access (no account, no permission rows; public routes with rate limits):
 - **Apply for membership** via `/apply` — the public application wizard. Email verified with a 6-digit one-time code at the start; drafts are saved and resumed through a secure link emailed to them.

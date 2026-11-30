@@ -18,14 +18,14 @@ final class UserDetailsTest extends TestCase
         RbacService::clearCache();
     }
 
-    public function testTheMswHeadCorrectsDetailsAndEmailsStayUnique(): void
+    public function testTheAdministratorCorrectsDetailsAndEmailsStayUnique(): void
     {
         $sentinel = new RuntimeException('Roll back the test.');
 
         try {
             Database::transaction(function () use ($sentinel): void {
                 $users = new UserRepository();
-                $_SESSION['user_id'] = (int) $users->findByEmail('mswhead@agile.test')['user_id'];
+                $_SESSION['user_id'] = (int) $users->findByEmail('admin@agile.test')['user_id'];
                 RbacService::clearCache();
                 $target = $users->findByEmail('member@agile.test');
                 $id = (int) $target['user_id'];

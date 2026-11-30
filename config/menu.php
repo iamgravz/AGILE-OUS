@@ -55,7 +55,7 @@ return [
                 ['label' => 'Appointments', 'url' => '/recruitment/appointments', 'icon' => 'badge-check', 'permission' => 'appointment.prepare'],
                 ['label' => 'HR Requests', 'url' => '/recruitment/hr-requests', 'icon' => 'file', 'permission' => 'hr_request.submit'],
                 ['label' => 'Vacancies', 'url' => '/recruitment/vacancies', 'icon' => 'briefcase', 'permission' => 'vacancy.manage'],
-                ['label' => 'Open for application', 'url' => '/admin/open-positions', 'icon' => 'list-checks', 'permission' => 'admin.settings'],
+                ['label' => 'Open for application', 'url' => '/admin/open-positions', 'icon' => 'list-checks', 'permission' => 'recruitment.open_positions'],
                 ['label' => 'My Committee', 'url' => '/recruitment/committee', 'icon' => 'users-round', 'permission' => 'hr_request.submit'],
             ],
         ],

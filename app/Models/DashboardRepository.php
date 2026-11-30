@@ -236,6 +236,18 @@ final class DashboardRepository
         return $this->count("SELECT COUNT(*) FROM content_posts WHERE status = 'for_approval'");
     }
 
+    /** Accounts that can log in now, for the Administrator's dashboard. */
+    public function activeUserCount(): int
+    {
+        return $this->count("SELECT COUNT(*) FROM users WHERE status = 'active'");
+    }
+
+    /** Accounts locked after too many wrong passwords, until the lock runs out or an Administrator unlocks them. */
+    public function lockedUserCount(): int
+    {
+        return $this->count('SELECT COUNT(*) FROM users WHERE locked_until IS NOT NULL AND locked_until > NOW()');
+    }
+
     public function failedEmails(): int
     {
         return $this->count("SELECT COUNT(*) FROM notifications WHERE channel = 'email' AND status = 'failed'");

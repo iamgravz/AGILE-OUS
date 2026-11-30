@@ -17,7 +17,9 @@ final class Iso25010Test extends TestCase
     /** Pages a visitor or a member opens most, for the time and usability checks. */
     private const PUBLIC_PAGES = ['/', '/about', '/committees', '/news', '/events', '/publications', '/positions', '/track', '/login', '/apply', '/welfare/guest', '/register', '/forgot-password', '/privacy'];
     private const MEMBER_PAGES = ['/dashboard', '/account', '/my-submissions', '/welfare/new', '/elections/candidacy', '/my-applications'];
-    private const STAFF_PAGES = ['/dashboard', '/applications', '/members', '/welfare', '/admin/users', '/credentials/requests', '/admin/candidacies', '/reports'];
+    private const STAFF_PAGES = ['/dashboard', '/applications', '/members', '/welfare', '/credentials/requests', '/reports'];
+
+    private const ADMIN_PAGES = ['/dashboard', '/admin/users', '/admin/settings', '/admin/candidacies', '/admin/system-health', '/admin/audit-logs'];
 
     /** Time behaviour target per page on the local PHP server, in seconds. */
     private const MAX_SECONDS = 2.0;
@@ -41,6 +43,12 @@ final class Iso25010Test extends TestCase
 
         foreach (self::STAFF_PAGES as $path) {
             $this->assertSame(200, $staff->get($path)['status'], "MSW Committee Head: {$path}");
+        }
+
+        $admin = TestServer::loggedIn('admin@agile.test');
+
+        foreach (self::ADMIN_PAGES as $path) {
+            $this->assertSame(200, $admin->get($path)['status'], "Administrator: {$path}");
         }
 
         foreach (self::PUBLIC_PAGES as $path) {

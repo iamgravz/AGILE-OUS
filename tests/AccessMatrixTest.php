@@ -26,6 +26,7 @@ final class AccessMatrixTest extends TestCase
         'mswdeputy@agile.test' => 'msw_member',
         'mswhead@agile.test' => 'msw_head',
         'president@agile.test' => 'president',
+        'admin@agile.test' => 'admin',
     ];
 
     protected function setUp(): void
@@ -73,7 +74,7 @@ final class AccessMatrixTest extends TestCase
         sort($table);
         sort($stored);
 
-        $this->assertCount(37, $table);
+        $this->assertCount(39, $table);
         $this->assertSame($table, $stored);
     }
 

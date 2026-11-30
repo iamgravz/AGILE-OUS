@@ -93,8 +93,8 @@ return static function (Router $router): void {
     $router->get('/members', 'MembersController@index', 'members')->middleware('perm:member.view');
     $router->get('/members/export', 'MembersController@export', 'members.export')->middleware('perm:report.export');
     $router->get('/members/{id}', 'MembersController@show', 'members.show')->middleware('perm:member.view');
-    $router->post('/members/{id}/resend-registration', 'MembersController@resendRegistration', 'members.resend_registration')->middleware('perm:admin.users');
-    $router->post('/members/{id}/committee', 'MembersController@committee', 'members.committee')->middleware('perm:admin.settings');
+    $router->post('/members/{id}/resend-registration', 'MembersController@resendRegistration', 'members.resend_registration')->middleware('perm:member.manage');
+    $router->post('/members/{id}/committee', 'MembersController@committee', 'members.committee')->middleware('perm:member.manage');
     $router->post('/members/{id}/reissue', 'MembersController@reissue', 'members.reissue')->middleware('perm:credential.reissue');
 
     $router->get('/recruitment/hr-requests', 'HrRequestsController@index', 'hr_requests')->middleware('perm:hr_request.submit');
@@ -175,8 +175,8 @@ return static function (Router $router): void {
     $router->post('/admin/candidacies/{id}/elected', 'CandidaciesController@elected', 'admin.candidacies.elected')->middleware('perm:admin.users');
     $router->get('/admin/elected-officers', 'ElectedOfficersController@index', 'admin.elected_officers')->middleware('perm:admin.users');
     $router->post('/admin/elected-officers', 'ElectedOfficersController@store')->middleware('perm:admin.users');
-    $router->get('/admin/open-positions', 'OpenPositionsController@index', 'admin.open_positions')->middleware('perm:admin.settings');
-    $router->post('/admin/open-positions', 'OpenPositionsController@save')->middleware('perm:admin.settings');
+    $router->get('/admin/open-positions', 'OpenPositionsController@index', 'admin.open_positions')->middleware('perm:recruitment.open_positions');
+    $router->post('/admin/open-positions', 'OpenPositionsController@save')->middleware('perm:recruitment.open_positions');
 
     $router->get('/admin/committees', 'AdminCommitteesController@index', 'admin.committees')->middleware('perm:admin.settings');
     $router->post('/admin/committees', 'AdminCommitteesController@store')->middleware('perm:admin.settings');

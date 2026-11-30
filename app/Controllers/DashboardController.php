@@ -19,6 +19,7 @@ final class DashboardController
         'msw_member' => 'dashboard/msw_member',
         'msw_head' => 'dashboard/msw_head',
         'president' => 'dashboard/president',
+        'admin' => 'dashboard/admin',
     ];
 
     public function index(Request $request): Response

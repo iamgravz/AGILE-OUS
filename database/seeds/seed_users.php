@@ -27,6 +27,8 @@ return static function (PDO $db): void {
         ['mswdeputy@agile.test', 'msw_member', 'Dennis', 'Torres', '2022-00106-OU-0', $msw, 'Deputy Committee Head'],
         ['mswhead@agile.test', 'msw_head', 'Elena', 'Ramos', '2021-00107-OU-0', $msw, 'Committee Head'],
         ['president@agile.test', 'president', 'Rafael', 'Navarro', '2021-00108-OU-0', null, 'President'],
+        // System administration (users, settings, archive, system health). Not a student, so no member record.
+        ['admin@agile.test', 'admin', 'System', 'Administrator', null, null, null],
     ];
 
     $now = date('Y-m-d H:i:s');
@@ -47,7 +49,7 @@ return static function (PDO $db): void {
             'email_verified_at' => $now,
         ]);
 
-        if ($role === 'guest' || $email === 'nomember@agile.test') {
+        if ($role === 'guest' || $role === 'admin' || $email === 'nomember@agile.test') {
             continue;
         }
 

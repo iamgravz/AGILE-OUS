@@ -136,20 +136,31 @@ return [
         'description' => 'Generate and export reports',
         'roles' => ['msw_head'],
     ],
+    // Membership and recruitment work that used to ride on admin.users / admin.settings, kept by the MSW Committee Head.
+    'member.manage' => [
+        'description' => 'Manage member records: second committees, registration instructions',
+        'roles' => ['msw_head'],
+    ],
+    'recruitment.open_positions' => [
+        'description' => 'Choose which positions are open for application',
+        'roles' => ['msw_head'],
+    ],
+    // System administration belongs to the Administrator (Dec 1, 2026, owner's decision); the MSW Committee Head keeps the
+    // membership and welfare work, account approval (BR-21) and the audit log.
     'admin.users' => [
         'description' => 'Manage users and roles',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
     'admin.settings' => [
         'description' => 'Manage system settings',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
     'audit.view' => [
         'description' => 'View audit logs',
-        'roles' => ['msw_head'],
+        'roles' => ['msw_head', 'admin'],
     ],
     'backup.manage' => [
         'description' => 'Manage database backups',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
 ];

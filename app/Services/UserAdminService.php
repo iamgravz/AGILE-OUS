@@ -13,7 +13,8 @@ use App\Models\UserRepository;
 use DomainException;
 
 /**
- * Users, for admin.users. The system always keeps at least one active MSW Committee Head, and an MSW Committee Head
+ * Users, for admin.users. The system always keeps at least one active Administrator (nobody else manages users and
+ * settings) and one active MSW Committee Head (BR-10: only that role approves appointments), and an Administrator
  * cannot take away their own admin access.
  */
 final class UserAdminService
@@ -85,7 +86,11 @@ final class UserAdminService
 
             if ($user['role_slug'] === 'msw_head') {
                 $this->assertKeepsAnMswHead($userId, 'change this role');
-                $this->assertNotSelf($userId, 'You cannot remove your own admin access. Ask another MSW Committee Head to change your role.');
+            }
+
+            if ($user['role_slug'] === 'admin') {
+                $this->assertKeepsAnAdmin($userId, 'change this role');
+                $this->assertNotSelf($userId, 'You cannot remove your own admin access. Ask another Administrator to change your role.');
             }
 
             if (in_array($user['role_slug'], ['committee_head', 'msw_head'], true)) {
@@ -172,6 +177,10 @@ final class UserAdminService
                 if ($user['role_slug'] === 'msw_head') {
                     $this->assertKeepsAnMswHead($userId, 'disable this account');
                 }
+
+                if ($user['role_slug'] === 'admin') {
+                    $this->assertKeepsAnAdmin($userId, 'disable this account');
+                }
             }
 
             $this->users->update($userId, ['status' => $enabled ? 'active' : 'disabled']);
@@ -218,6 +227,13 @@ final class UserAdminService
     {
         if (array_diff($this->users->activeIdsByRole('msw_head'), [$userId]) === []) {
             throw new DomainException("This is the only active MSW Committee Head, so you cannot {$action}. Please appoint another MSW Committee Head first.");
+        }
+    }
+
+    private function assertKeepsAnAdmin(int $userId, string $action): void
+    {
+        if (array_diff($this->users->activeIdsByRole('admin'), [$userId]) === []) {
+            throw new DomainException("This is the only active Administrator, so you cannot {$action}. Please make someone else an Administrator first.");
         }
     }
 

@@ -21,6 +21,7 @@ final class HttpAccessTest extends TestCase
         'msw_member' => 'mswmember@agile.test',
         'msw_head' => 'mswhead@agile.test',
         'president' => 'president@agile.test',
+        'admin' => 'admin@agile.test',
     ];
 
     // Reached by a role allowed in section 6, these would change what the rest of this test relies on: an empty form

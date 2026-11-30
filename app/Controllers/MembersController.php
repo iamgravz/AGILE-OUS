@@ -93,7 +93,7 @@ final class MembersController
 
         return Response::html(View::render('members/show', $profile + [
             'extraCommittees' => $committees->extras((int) $id),
-            'committeeOptions' => can('admin.settings') ? $committees->options((int) $id) : [],
+            'committeeOptions' => can('member.manage') ? $committees->options((int) $id) : [],
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('dashboard')],
                 ['label' => 'Members', 'url' => route('members')],

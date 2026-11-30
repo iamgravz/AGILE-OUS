@@ -18,7 +18,7 @@ final class CandidaciesTest extends TestCase
         TestServer::db()->exec('DELETE FROM rate_limits');
     }
 
-    public function testAMemberFilesAndTheMswHeadDecidesAndMarksElected(): void
+    public function testAMemberFilesAndTheAdministratorDecidesAndMarksElected(): void
     {
         $this->setFiling(false);
         $email = $this->makeMember();
@@ -54,11 +54,11 @@ final class CandidaciesTest extends TestCase
         $again = $candidate->uploadFiles('/elections/candidacy', ['position_id' => (string) $president] + $form, $files);
         $this->assertStringContainsString('already filed', $again['body']);
 
-        // Only the candidate and the MSW Committee Head open the documents.
+        // Only the candidate and the Administrator (who runs elections) open the documents.
         $this->assertSame(200, $candidate->get('/elections/candidacy/' . $row['candidacy_id'] . '/files/cor')['status']);
         $this->assertSame(404, TestServer::loggedIn('member@agile.test')->get('/elections/candidacy/' . $row['candidacy_id'] . '/files/cor')['status']);
 
-        $head = TestServer::loggedIn('mswhead@agile.test');
+        $head = TestServer::loggedIn('admin@agile.test');
         $this->assertStringContainsString($email, $head->get('/admin/candidacies')['body']);
         $head->post('/admin/candidacies/' . $row['candidacy_id'] . '/decide', ['decision' => 'disqualified', 'remarks' => '']);
         $this->assertSame('filed', $this->candidacy($email)['status'], 'Disqualifying needs the reason.');
@@ -75,7 +75,7 @@ final class CandidaciesTest extends TestCase
         $this->setFiling(false);
     }
 
-    public function testOnlyMembersFileAndOnlyTheMswHeadDecides(): void
+    public function testOnlyMembersFileAndOnlyTheAdministratorDecides(): void
     {
         $this->setFiling(true);
         $this->assertStringContainsString('Only AGILE members can run', TestServer::loggedIn('nomember@agile.test')->get('/elections/candidacy')['body']);

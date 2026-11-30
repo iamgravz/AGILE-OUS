@@ -151,7 +151,7 @@ final class AdminUsersController
     public function roles(Request $request): Response
     {
         return $this->page('admin/roles', (new RoleMatrixService())->matrix() + [
-            'locked' => RoleMatrixService::LOCKED_FOR_MSW_HEAD,
+            'locked' => RoleMatrixService::LOCKED_FOR_ADMIN,
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Roles and permissions']],
         ]);
     }

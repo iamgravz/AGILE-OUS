@@ -87,7 +87,7 @@ final class LandingPageTest extends TestCase
         $db->beginTransaction();
 
         try {
-            $_SESSION['user_id'] = (int) (new UserRepository())->findBy(['email' => 'mswhead@agile.test'])[0]['user_id'];
+            $_SESSION['user_id'] = (int) (new UserRepository())->findBy(['email' => 'admin@agile.test'])[0]['user_id'];
             RbacService::clearCache();
             $service = new SettingsService();
             $input = $this->validSettings($service);

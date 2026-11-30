@@ -32,7 +32,7 @@ final class DocumentArchiveTest extends TestCase
 
         try {
             Database::transaction(function () use ($sentinel): void {
-                $_SESSION['user_id'] = (int) (new UserRepository())->findByEmail('mswhead@agile.test')['user_id'];
+                $_SESSION['user_id'] = (int) (new UserRepository())->findByEmail('admin@agile.test')['user_id'];
                 RbacService::clearCache();
                 $db = Database::connection();
                 $storage = new FileStorageService();
@@ -73,9 +73,10 @@ final class DocumentArchiveTest extends TestCase
         }
     }
 
-    public function testOnlyTheMswHeadArchives(): void
+    public function testOnlyTheAdministratorArchives(): void
     {
-        $_SESSION['user_id'] = (int) (new UserRepository())->findByEmail('mswmember@agile.test')['user_id'];
+        // Not even the MSW Committee Head: the archive moved to the Administrator (Dec 1, 2026).
+        $_SESSION['user_id'] = (int) (new UserRepository())->findByEmail('mswhead@agile.test')['user_id'];
         RbacService::clearCache();
         $this->expectException(ForbiddenException::class);
         (new DocumentArchiveService())->archive();

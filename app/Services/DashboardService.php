@@ -49,6 +49,7 @@ final class DashboardService
             'msw_member' => $this->mswMember(),
             'msw_head' => $this->mswHead(),
             'president' => $this->president(),
+            'admin' => $this->admin(),
             'execomm' => $this->overview(),
             default => [],
         };
@@ -241,6 +242,32 @@ final class DashboardService
             'welfareQueue' => $welfareQueue,
             'eligibility' => $overview['eligibility'],
             'charts' => $overview['charts'],
+        ];
+    }
+
+    /**
+     * The Administrator: accounts and the system's health. No membership or welfare figures, which are not theirs.
+     *
+     * @return array<string, mixed>
+     */
+    private function admin(): array
+    {
+        $health = (new SystemHealthService())->overview();
+        $late = count(array_filter($health['jobs'], static fn (array $job): bool => $job['late']));
+        $locked = $this->data->lockedUserCount();
+
+        return [
+            'cards' => [
+                ['label' => 'Active accounts', 'value' => $this->data->activeUserCount()],
+                ['label' => 'Locked accounts', 'value' => $locked, 'url' => route('admin.users')],
+                ['label' => 'Scheduled jobs late', 'value' => $late, 'url' => route('admin.system_health')],
+                ['label' => 'Emails that failed', 'value' => (int) $health['failed'], 'url' => route('admin.system_health')],
+            ],
+            'tasks' => $this->oldestFirst([
+                $this->countTask($late, 'scheduled job is late', 'scheduled jobs are late', null, route('admin.system_health')),
+                $this->countTask((int) $health['failed'], 'email failed to send', 'emails failed to send', null, route('admin.system_health')),
+                $this->countTask($locked, 'account is locked', 'accounts are locked', null, route('admin.users')),
+            ]),
         ];
     }
 

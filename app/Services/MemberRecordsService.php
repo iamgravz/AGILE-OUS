@@ -117,7 +117,7 @@ final class MemberRecordsService
      */
     public function resendRegistration(int $memberId): void
     {
-        authorize('admin.users');
+        authorize('member.manage');
 
         Database::transaction(function () use ($memberId): void {
             $member = $this->members->findDetailed($memberId);

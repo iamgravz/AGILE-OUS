@@ -64,7 +64,7 @@ final class MemberCommitteeService
     /** The MSW Committee Head adds a second committee from the member record. */
     public function add(int $memberId, int $committeeId, string $reason): void
     {
-        authorize('admin.settings');
+        authorize('member.manage');
 
         if (trim($reason) === '') {
             throw new DomainException('Please write the reason, for example the approved application.');
@@ -97,7 +97,7 @@ final class MemberCommitteeService
 
     public function remove(int $memberId, int $committeeId, string $reason): void
     {
-        authorize('admin.settings');
+        authorize('member.manage');
 
         if (trim($reason) === '') {
             throw new DomainException('Please write the reason.');

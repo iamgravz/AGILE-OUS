@@ -186,8 +186,14 @@ final class HttpFlowsTest extends TestCase
     {
         $browser = TestServer::loggedIn('mswhead@agile.test');
 
-        foreach (['/admin/users/999999', '/admin/committees/999999', '/admin/positions/999999', '/email-templates/999999', '/emails/999999', '/applications/999999', '/welfare/999999'] as $path) {
+        foreach (['/email-templates/999999', '/emails/999999', '/applications/999999', '/welfare/999999'] as $path) {
             $this->assertSame(404, $browser->get($path)['status'], $path);
+        }
+
+        $admin = TestServer::loggedIn('admin@agile.test');
+
+        foreach (['/admin/users/999999', '/admin/committees/999999', '/admin/positions/999999'] as $path) {
+            $this->assertSame(404, $admin->get($path)['status'], $path);
         }
     }
 

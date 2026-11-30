@@ -22,7 +22,7 @@ final class ElectedOfficersTest extends TestCase
 
     public function testSeatsAreTheExecutiveBoardAndTheYearLevelCouncil(): void
     {
-        $this->signIn('mswhead@agile.test');
+        $this->signIn('admin@agile.test');
         $seats = (new ElectedOfficerService())->seats();
         $titles = array_column($seats, 'title');
 
@@ -38,7 +38,7 @@ final class ElectedOfficersTest extends TestCase
     public function testRecordingCreatesTheAccountMemberAndRole(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $president = $this->vacate('', 'President');
             $rep = $this->vacate('Year-Level Council', '4th Year Representative');
             $service = new ElectedOfficerService();
@@ -66,7 +66,7 @@ final class ElectedOfficersTest extends TestCase
     public function testAnExistingMemberKeepsTheirAccount(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $seat = $this->vacate('Year-Level Council', '1st Year Representative');
             $before = (new UserRepository())->findByEmail('member@agile.test');
 
@@ -79,7 +79,7 @@ final class ElectedOfficersTest extends TestCase
     public function testOtherPositionsAndOtherRolesAreRefused(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $head = (int) Database::connection()->query("SELECT position_id FROM positions WHERE role_type = 'committee_head' LIMIT 1")->fetchColumn();
 
             try {
@@ -98,7 +98,7 @@ final class ElectedOfficersTest extends TestCase
     public function testArticleSixQualificationsAreChecked(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $president = $this->vacate('', 'President');
             $secretary = $this->vacate('', 'General Secretary');
             $rep = $this->vacate('Year-Level Council', '2nd Year Representative');
@@ -116,7 +116,7 @@ final class ElectedOfficersTest extends TestCase
     public function testReElectionUpToTheTermLimit(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $seat = $this->vacate('', 'Treasurer');
             $service = new ElectedOfficerService();
             $term = fn (string $year): array => ['academic_year' => $year] + $this->person('treasurer@agile.test', '2023-99021-OU-0', '3rd Year');

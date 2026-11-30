@@ -19,6 +19,19 @@ if (can('vacancy.manage')) {
     $actions[] = ['New HR request', route('hr_requests.create'), 'plus'];
 }
 
+// The Administrator: the system's own pages.
+if (can('admin.users')) {
+    $actions[] = ['Users', route('admin.users'), null];
+}
+
+if (can('admin.settings')) {
+    $actions[] = ['Settings', route('admin.settings'), null];
+}
+
+if (can('backup.manage')) {
+    $actions[] = ['System health', route('admin.system_health'), null];
+}
+
 // A member with no staff tools: their ID, and help.
 if ($actions === []) {
     $actions[] = ['My ID and certificate', route('account'), null];
