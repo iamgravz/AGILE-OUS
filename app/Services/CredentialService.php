@@ -510,6 +510,47 @@ final class CredentialService
         return $filePath;
     }
 
+    /**
+     * A credential as a PDF, for "Download PDF" and "Print" on My Account. A PDF is returned as it is. An uploaded
+     * picture (manual mode) is put on one page at its real size: the long side is 85.6 mm for an ID card and A4 for
+     * a certificate, and the short side follows the picture, so nothing is stretched or cropped.
+     */
+    public function asPdf(string $absolutePath, string $type): string
+    {
+        if (strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION)) === 'pdf') {
+            return (string) file_get_contents($absolutePath);
+        }
+
+        $size = getimagesize($absolutePath);
+
+        if ($size === false || $size[0] < 1 || $size[1] < 1) {
+            throw new RuntimeException('The credential picture could not be read.');
+        }
+
+        [$width, $height] = $size;
+        $long = max(self::PAPER[$type][2], self::PAPER[$type][3]);
+        $page = $width >= $height ? [$long, $long * $height / $width] : [$long * $width / $height, $long];
+
+        $html = '<!doctype html><html><head><meta charset="utf-8"><style>@page{margin:0}html,body{margin:0;padding:0}'
+            . 'img{display:block;width:' . $page[0] . 'pt;height:' . $page[1] . 'pt}</style></head><body>'
+            . '<img src="' . $this->imageData($absolutePath) . '" alt=""></body></html>';
+
+        $options = new Options();
+        $options->setIsRemoteEnabled(false);
+        $options->setIsPhpEnabled(false);
+        $options->setIsJavascriptEnabled(false);
+        $options->setChroot(Config::basePath('storage/cache'));
+        $options->setTempDir(Config::basePath('storage/cache'));
+        $options->setFontCache(Config::basePath('storage/cache'));
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper([0, 0, $page[0], $page[1]]);
+        $dompdf->render();
+
+        return (string) $dompdf->output();
+    }
+
     private function imageData(string $path): ?string
     {
         if (!is_file($path)) {

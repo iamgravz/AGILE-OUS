@@ -176,6 +176,17 @@ final class FileStorageService
         return Response::file($path, $this->downloadHeaders($mimeType, (int) filesize($path), $disposition, $downloadName) + $frameHeaders);
     }
 
+    /** For a PDF made on the spot (a credential's PDF copy). Inline and framable only when the caller allows it. */
+    public function streamPdf(string $contents, string $downloadName, bool $inline = false, bool $framable = false): Response
+    {
+        $frameHeaders = !$framable ? [] : [
+            'X-Frame-Options' => 'SAMEORIGIN',
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'self'; frame-ancestors 'self'",
+        ];
+
+        return new Response($contents, Response::HTTP_OK, $this->downloadHeaders('application/pdf', strlen($contents), $inline ? 'inline' : 'attachment', $downloadName) + $frameHeaders);
+    }
+
     /** For a file decrypted in memory. It always downloads. */
     public function streamContents(string $contents, string $mimeType, string $downloadName): Response
     {

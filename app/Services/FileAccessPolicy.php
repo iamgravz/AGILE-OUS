@@ -136,7 +136,7 @@ final class FileAccessPolicy
      * The owner only, and only the current copy, because a revoked PDF still says it is valid.
      * Anyone else gets a 403 whether or not it exists.
      *
-     * @return array{absolute_path: string, download_name: string, inline: bool, log: bool}|null
+     * @return array{previewable: bool, absolute_path: string, download_name: string, inline: bool, log: bool}|null
      */
     public function credential(int $id): ?array
     {

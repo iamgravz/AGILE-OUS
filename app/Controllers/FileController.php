@@ -22,6 +22,32 @@ final class FileController
         return $this->send($request, $type, (int) $id, (new FileAccessPolicy())->$type((int) $id));
     }
 
+    /**
+     * A credential as a PDF, for "Download PDF" and "Print". The same people as the file itself (FileAccessPolicy::credential):
+     * the owner of an approved copy, and the MSW Committee Head. ?inline=1 opens it in the page, for printing.
+     */
+    public function credentialPdf(Request $request, string $id): Response
+    {
+        if (!ctype_digit($id)) {
+            return Response::error(Response::HTTP_NOT_FOUND);
+        }
+
+        $record = (new FileAccessPolicy())->credential((int) $id);
+
+        if ($record === null || !is_file($record['absolute_path'])) {
+            return Response::error(Response::HTTP_NOT_FOUND);
+        }
+
+        AuditService::log('file.accessed', 'credential', (int) $id);
+
+        $type = (new \App\Models\CredentialRepository())->findWithOwner((int) $id)['type'] ?? 'certificate';
+        $pdf = (new \App\Services\CredentialService())->asPdf($record['absolute_path'], (string) $type);
+        $name = pathinfo($record['download_name'], PATHINFO_FILENAME) . '.pdf';
+        $inline = $request->queryText('inline') === '1' && $record['previewable'];
+
+        return (new FileStorageService())->streamPdf($pdf, $name, $inline, $inline);
+    }
+
     /** An applicant without an account opening their own upload from the wizard (BR-18). */
     public function applicantDocument(Request $request, string $id): Response
     {

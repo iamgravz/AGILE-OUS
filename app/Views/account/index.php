@@ -5,7 +5,13 @@
  * @var array<string, mixed>|null $membership
  * @var array<string, array<string, bool>> $notificationChoices category => channel => on
  */
-$tabs = $membership === null ? ['details' => 'Details'] : ['details' => 'Details', 'history' => 'Membership history', 'applications' => 'Applications'];
+// One subject per tab. A member opens on their ID and certificate; anyone else on their profile.
+$tabs = array_merge(
+    $membership === null ? [] : ['credentials' => 'ID and certificate'],
+    ['profile' => 'Profile', 'notifications' => 'Notifications', 'password' => 'Password'],
+    $membership === null ? [] : ['history' => 'Membership history', 'applications' => 'Applications'],
+);
+$firstTab = array_key_first($tabs);
 $memberPart = static fn (array $parts): array => $membership + ['withDownloads' => true, 'headingLevel' => 2, 'parts' => $parts];
 ?>
 <?php $this->start('title') ?>My account<?php $this->end() ?>
@@ -38,26 +44,27 @@ $member = $membership['member'] ?? null;
         'note' => 'To correct your name, email or student number, ask the MSW Committee Head (Administration, Users).',
     ]) ?>
 
-    <?php if ($membership !== null) : ?>
-        <section class="card" id="membership" aria-label="Digital ID and certificate">
-            <div class="card__body">
-                <?= $this->partial('members/_profile', $memberPart(['credentials'])) ?>
-            </div>
-        </section>
-        <?php if (\App\Services\CredentialService::manual()) : ?>
-            <?= $this->partial('account/_credential_requests', ['requests' => $credentialRequests]) ?>
-        <?php endif; ?>
-    <?php endif; ?>
-
-    <div data-tabs>
+    <div data-tabs class="account-tabs">
         <div class="tabs__list" role="tablist" aria-label="Account sections">
             <?php foreach ($tabs as $key => $label) : ?>
-                <button type="button" class="tabs__tab" role="tab" id="tab-<?= e($key) ?>" aria-selected="<?= $key === 'details' ? 'true' : 'false' ?>" aria-controls="panel-<?= e($key) ?>"<?= $key === 'details' ? '' : ' tabindex="-1"' ?>><?= e($label) ?></button>
+                <button type="button" class="tabs__tab" role="tab" id="tab-<?= e($key) ?>" aria-selected="<?= $key === $firstTab ? 'true' : 'false' ?>" aria-controls="panel-<?= e($key) ?>"<?= $key === $firstTab ? '' : ' tabindex="-1"' ?>><?= e($label) ?></button>
             <?php endforeach; ?>
         </div>
-        <div class="tabs__panel" role="tabpanel" id="panel-details" aria-labelledby="tab-details">
-            <div class="profile-forms">
-    <section class="plain-section" aria-labelledby="account-photo">
+        <?php if ($membership !== null) : ?>
+        <div class="tabs__panel" role="tabpanel" id="panel-credentials" aria-labelledby="tab-credentials"<?= $firstTab === 'credentials' ? '' : ' hidden' ?>>
+            <section class="card" id="membership" aria-label="Digital ID and certificate">
+                <div class="card__body">
+                    <?= $this->partial('members/_profile', $memberPart(['credentials'])) ?>
+                </div>
+            </section>
+            <?php if (\App\Services\CredentialService::manual()) : ?>
+                <?= $this->partial('account/_credential_requests', ['requests' => $credentialRequests]) ?>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+        <div class="tabs__panel" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile"<?= $firstTab === 'profile' ? '' : ' hidden' ?>>
+            <div class="account-columns">
+    <section class="card" aria-labelledby="account-photo">
         <div class="card__header"><h2 class="card__title" id="account-photo">Profile photo</h2></div>
         <div class="card__body">
             <form method="post" action="<?= e(route('account.photo')) ?>" enctype="multipart/form-data">
@@ -73,8 +80,7 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
-
-    <section class="plain-section" aria-labelledby="account-contact">
+    <section class="card" aria-labelledby="account-contact">
         <div class="card__header"><h2 class="card__title" id="account-contact">Year, section and contact number</h2></div>
         <div class="card__body">
             <form method="post" action="<?= e(route('account.contact')) ?>">
@@ -84,8 +90,10 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
-
-    <section class="plain-section" aria-labelledby="account-notifications" id="notifications">
+            </div>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="panel-notifications" aria-labelledby="tab-notifications"<?= $firstTab === 'notifications' ? '' : ' hidden' ?>>
+    <section class="card account-narrow" aria-labelledby="account-notifications" id="notifications">
         <div class="card__header"><h2 class="card__title" id="account-notifications">Notifications</h2></div>
         <div class="card__body">
             <p class="field__help">Choose which optional notices you get. Sign-in codes, passwords, decisions on your application, your welfare concerns and your ID or certificate always reach you.</p>
@@ -117,8 +125,9 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
-
-    <section class="plain-section" aria-labelledby="account-password">
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="panel-password" aria-labelledby="tab-password"<?= $firstTab === 'password' ? '' : ' hidden' ?>>
+    <section class="card account-narrow" aria-labelledby="account-password">
         <div class="card__header"><h2 class="card__title" id="account-password">Change password</h2></div>
         <div class="card__body">
             <form method="post" action="<?= e(route('account.password')) ?>">
@@ -130,14 +139,13 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
-            </div>
         </div>
         <?php if ($membership !== null) : ?>
             <div class="tabs__panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
-                <?= $this->partial('members/_profile', $memberPart(['history'])) ?>
+                <section class="card"><div class="card__body"><?= $this->partial('members/_profile', $memberPart(['history'])) ?></div></section>
             </div>
             <div class="tabs__panel" role="tabpanel" id="panel-applications" aria-labelledby="tab-applications" hidden>
-                <?= $this->partial('members/_profile', $memberPart(['applications'])) ?>
+                <section class="card"><div class="card__body"><?= $this->partial('members/_profile', $memberPart(['applications'])) ?></div></section>
             </div>
         <?php endif; ?>
     </div>

@@ -287,6 +287,7 @@ return static function (Router $router): void {
         $router->post('/account/credential-requests/{id}/cancel', 'CredentialRequestsController@cancel', 'account.credential_request.cancel');
         $router->post('/account/photo', 'AccountController@updatePhoto', 'account.photo');
         $router->post('/account/password', 'AccountController@changePassword', 'account.password');
+        $router->get('/files/credential/{id}/pdf', 'FileController@credentialPdf', 'files.credential_pdf');
         $router->get('/files/{type}/{id}', 'FileController@show', 'files.show');
         $router->get('/my-submissions', 'MySubmissionsController@index', 'my_submissions');
     });
