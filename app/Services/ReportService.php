@@ -155,8 +155,12 @@ final class ReportService
         return (new AcademicTermRepository())->allNewestFirst();
     }
 
-    /** @param array{title: string, subtitle: string, columns: list<string>, rows: list<list<string>>} $report */
-    private function toPdf(array $report): string
+    /**
+     * The AGILE report PDF (letterhead, table, generated date). Also used by the Members list export.
+     *
+     * @param array{title: string, subtitle: string, columns: list<string>, rows: list<list<string>>} $report
+     */
+    public function toPdf(array $report): string
     {
         $logo = Config::basePath('public/assets/img/logo.png');
         $options = new Options();

@@ -92,6 +92,7 @@ return static function (Router $router): void {
     $router->post('/accounts/approvals/{id}/reject', 'AccountApprovalsController@reject', 'accounts.reject')->middleware('perm:account.approve');
 
     $router->get('/members', 'MembersController@index', 'members')->middleware('perm:member.view');
+    $router->get('/members/export', 'MembersController@export', 'members.export')->middleware('perm:report.export');
     $router->get('/members/{id}', 'MembersController@show', 'members.show')->middleware('perm:member.view');
     $router->post('/members/{id}/resend-registration', 'MembersController@resendRegistration', 'members.resend_registration')->middleware('perm:admin.users');
     $router->post('/members/{id}/committee', 'MembersController@committee', 'members.committee')->middleware('perm:admin.settings');

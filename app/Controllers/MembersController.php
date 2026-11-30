@@ -8,6 +8,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
+use App\Services\FileStorageService;
 use App\Services\MemberRecordsService;
 use DomainException;
 
@@ -19,6 +20,47 @@ final class MembersController
     }
 
     public function index(Request $request): Response
+    {
+        [$form, $filters] = $this->filters($request);
+
+        return Response::html(View::render('members/index', [
+            'result' => $this->records->list($filters, max(1, (int) $request->queryText('page'))),
+            'filters' => $form,
+            'committees' => $this->records->committeeOptions(),
+            'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Members']],
+        ], 'layouts/dashboard'));
+    }
+
+    /**
+     * The list as CSV or PDF (format=csv|pdf), with the same filters as the page. ?inline=1 opens the PDF in the page,
+     * for the Print button. Only for those who may export reports (MemberRecordsService::export).
+     */
+    public function export(Request $request): Response
+    {
+        [, $filters] = $this->filters($request);
+        $format = $request->queryText('format');
+
+        try {
+            $file = $this->records->export($filters, $format);
+        } catch (DomainException $exception) {
+            flash('error', $exception->getMessage());
+
+            return redirect(route('members'));
+        }
+
+        if ($format === 'pdf' && $request->queryText('inline') === '1') {
+            return (new FileStorageService())->streamPdf($file['contents'], $file['filename'], true, true);
+        }
+
+        return (new FileStorageService())->streamContents($file['contents'], $file['mime'], $file['filename']);
+    }
+
+    /**
+     * The list's filters, read the same way for the page and the export.
+     *
+     * @return array{0: array<string, string>, 1: array<string, string|int>}
+     */
+    private function filters(Request $request): array
     {
         $type = $request->queryText('type');
         $committee = $request->queryText('committee');
@@ -36,12 +78,7 @@ final class MembersController
             $filters['committee_id'] = (int) $form['committee'];
         }
 
-        return Response::html(View::render('members/index', [
-            'result' => $this->records->list($filters, max(1, (int) $request->queryText('page'))),
-            'filters' => $form,
-            'committees' => $this->records->committeeOptions(),
-            'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Members']],
-        ], 'layouts/dashboard'));
+        return [$form, $filters];
     }
 
     public function show(Request $request, string $id): Response

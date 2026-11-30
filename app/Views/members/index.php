@@ -9,6 +9,17 @@ $query = array_filter($filters, static fn (string $value): bool => $value !== ''
 ?>
 <?php $this->start('title') ?>Members<?php $this->end() ?>
 <?php $this->start('page_title') ?>Member records<?php $this->end() ?>
+<?php if (can('report.export')) : ?>
+    <?php
+    // Every matching member, with the filters on this page, not just the 20 shown.
+    $exportUrl = static fn (array $extra): string => route('members.export') . '?' . http_build_query($query + $extra);
+    ?>
+    <?php $this->start('page_actions') ?>
+        <a class="btn btn--secondary" href="<?= e($exportUrl(['format' => 'csv'])) ?>"><?= icon('file') ?> Download CSV</a>
+        <a class="btn btn--secondary" href="<?= e($exportUrl(['format' => 'pdf'])) ?>"><?= icon('file') ?> Download PDF</a>
+        <a class="btn btn--primary" href="<?= e($exportUrl(['format' => 'pdf', 'inline' => '1'])) ?>" target="_blank" rel="noopener" data-print-url="<?= e($exportUrl(['format' => 'pdf', 'inline' => '1'])) ?>">Print</a>
+    <?php $this->end() ?>
+<?php endif; ?>
 
 <form class="applications-filters" method="get" action="<?= e(route('members')) ?>" data-no-guard>
     <div class="field applications-filters__search">
