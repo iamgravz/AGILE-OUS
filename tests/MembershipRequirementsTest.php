@@ -31,7 +31,7 @@ final class MembershipRequirementsTest extends TestCase
             $application = $this->detailed($this->application(null));
 
             $this->assertSame(['cor'], $service->requiredDocuments($application));
-            $this->assertSame(['cor', 'certificate'], $service->documentsToAsk($application));
+            $this->assertSame(['cor'], $service->documentsToAsk($application), 'No optional certificates slot.');
         });
     }
 

@@ -336,9 +336,7 @@ final class MembershipService
             throw new DomainException('This document is not asked for in your application.');
         }
 
-        return $docType === 'certificate'
-            ? $this->documentFiles()->add($application, $docType, $file)
-            : $this->documentFiles()->replace($application, $docType, $file);
+        return $this->documentFiles()->replace($application, $docType, $file);
     }
 
     public function removeDocument(int $id, int $documentId): void

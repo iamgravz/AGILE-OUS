@@ -16,8 +16,8 @@ use App\Models\ApplicationQuestionRepository;
 final class ApplicationRequirements
 {
     /**
-     * Every document type an application can hold. doc_type => label. School ID is not asked for;
-     * it stays here so documents uploaded before then still show their name.
+     * Every document type an application can hold. doc_type => label. School ID and certificates are no longer asked
+     * for; they stay here so documents uploaded before then still show their name.
      */
     public const DOCUMENT_TYPES = [
         'cor' => 'Current COR (Certificate of Registration)',
@@ -65,14 +65,14 @@ final class ApplicationRequirements
     }
 
     /**
-     * The upload slots on the documents step: the required ones, then optional certificates.
+     * The upload slots on the documents step: the required documents only.
      *
      * @param array<string, mixed> $application
      * @return list<string>
      */
     public function documentsToAsk(array $application): array
     {
-        return [...$this->requiredDocuments($application), 'certificate'];
+        return $this->requiredDocuments($application);
     }
 
     /** @param array<string, mixed> $application */

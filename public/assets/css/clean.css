@@ -163,6 +163,15 @@ a.px-card:hover,
     border-radius: var(--radius-md);
 }
 
+/* A message is as wide as a readable line, not the whole page, and its close button sits at the box's right edge. */
+.alert {
+    max-width: 48rem;
+}
+
+.alert .alert__text {
+    max-width: none;
+}
+
 .dropdown__menu {
     border-color: var(--color-border);
     box-shadow: var(--shadow-md);
