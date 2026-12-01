@@ -38,6 +38,19 @@ final class MemberRecordsService
         return $this->members->search($filters, $page);
     }
 
+    /**
+     * The lifecycle strip above the list: members per stage, with the list's search and committee filters.
+     *
+     * @param array{q?: string, committee_id?: int} $filters
+     * @return array{all: int, general: int, officer: int, active: int, expired: int, unregistered: int}
+     */
+    public function lifecycleCounts(array $filters): array
+    {
+        authorize('member.view');
+
+        return $this->members->lifecycleCounts($filters);
+    }
+
     /** The most rows one export holds. AGILE has a few hundred members, so a filter is only needed far beyond that. */
     public const EXPORT_LIMIT = 5000;
 

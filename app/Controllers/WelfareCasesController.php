@@ -46,6 +46,7 @@ final class WelfareCasesController
 
         return $this->page('welfare/cases/index', [
             'result' => $this->welfare->queue($filters, max(1, (int) $request->queryText('page'))),
+            'summary' => $this->welfare->queueSummary(),
             'filters' => $form,
             'categories' => $this->welfare->categories(),
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Welfare Queue']],

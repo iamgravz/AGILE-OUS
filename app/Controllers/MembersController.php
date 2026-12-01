@@ -25,6 +25,7 @@ final class MembersController
 
         return Response::html(View::render('members/index', [
             'result' => $this->records->list($filters, max(1, (int) $request->queryText('page'))),
+            'stages' => $this->records->lifecycleCounts($filters),
             'filters' => $form,
             'committees' => $this->records->committeeOptions(),
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Members']],

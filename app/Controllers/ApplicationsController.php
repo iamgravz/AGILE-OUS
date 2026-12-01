@@ -32,6 +32,7 @@ final class ApplicationsController
 
         return Response::html(View::render('applications/index', [
             'result' => $this->membership->listForStaff($filters['service'], $sort, $direction, max(1, (int) $request->queryText('page'))),
+            'stages' => $this->membership->stageCountsForStaff($filters['service']),
             'filters' => $filters['form'],
             'sort' => $sort,
             'direction' => $direction,

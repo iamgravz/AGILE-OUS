@@ -23,13 +23,19 @@ $menu = $sidebarMenu ?? sidebar_menu();
 // The sidebar link for this page (a record's page counts as its list's), and the group it is in names the eyebrow.
 $activeUrl = sidebar_active_url($menu);
 $eyebrow = $this->section('page_eyebrow');
+$activeGroup = null;
 foreach ($menu as $group) {
     foreach ($group['items'] as $item) {
-        if ($eyebrow === '' && $item['url'] === $activeUrl) {
-            $eyebrow = e($group['heading']);
+        if ($activeGroup === null && $item['url'] === $activeUrl) {
+            $activeGroup = $group;
         }
     }
 }
+if ($eyebrow === '' && $activeGroup !== null) {
+    $eyebrow = e($activeGroup['heading']);
+}
+// Each module gets its own treatment in saas.css (app-main--student-welfare, app-main--administration, ...).
+$module = $activeGroup === null ? 'none' : trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($activeGroup['heading'])), '-');
 // Workspace and System scroll in the middle; Account sits at the bottom.
 $sections = ['workspace' => [], 'system' => [], 'account' => []];
 foreach ($menu as $groupIndex => $group) {
@@ -132,7 +138,7 @@ $avatar = static function () use ($user, $account): string {
                 </div>
             </header>
 
-            <main id="main" class="app-main" tabindex="-1">
+            <main id="main" class="app-main app-main--<?= e($module) ?>" tabindex="-1">
                 <?php if ($pageTitle !== '') : ?>
                     <div class="page-header">
                         <div>

@@ -268,7 +268,7 @@ return static function (PDO $db): void {
             // [email, committee ('' = Executive Board), title, year, section, status, remarks]
             ['rosa.garcia@agile.test', 'Year-Level Council', '2nd Year Representative', '2nd Year', 'BSITOUMN 2-2', 'qualified', 'Documents complete.'],
             ['trisha.olivares@agile.test', '', 'Vice President for Internal Affairs', '3rd Year', 'BSITOUMN 3-2', 'filed', null],
-            ['vince.panganiban@agile.test', '', 'Treasurer', '2nd Year', 'BSITOUMN 2-1', 'disqualified', 'The copy of grades shows a W in one subject (Article VI, Section 2).'],
+            ['vince.panganiban@agile.test', '', 'Treasurer', '2nd Year', 'BSITOUMN 2-1', 'disqualified', 'The copy of grades shows a W in one subject.'],
             ['aaron.quiambao@agile.test', 'Year-Level Council', '1st Year Representative', '1st Year', 'BSITOUMN 1-2', 'filed', null],
             ['bella.rosales@agile.test', '', 'General Secretary', '3rd Year', 'BSITOUMN 3-1', 'withdrawn', 'Withdrawn by the candidate.'],
             ['member@agile.test', '', 'Auditor', '3rd Year', 'BSITOUMN 3-3', 'qualified', 'Documents complete.'],

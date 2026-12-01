@@ -58,6 +58,8 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 | Quick actions | `dashboard/_actions.php` | Up to three, each shown only with the permission its page needs. |
 | Profile card | `partials/profile_hero.php` | My Account, a member's record, a user account. |
 | Credential cards | `members/_credential_cards.php` | Preview, Download PDF, Print. |
+| Module identity | `app-main--<module>` on `<main>` (layout, from the sidebar group) | Each module's list shows what its work is. **Membership:** a lifecycle bar (All, General, Officers, Role active, Role expired, Not yet registered) and rows with initials and member number. **Recruitment:** a pipeline (Submitted › Under review › For revision › Waitlisted, then Decided) and "Waiting N days". **Student Welfare:** a confidentiality note, four quiet counts, high and urgent as the only coloured priorities, rarer filters folded. **Administration:** Settings in sections with an "On this page" menu. |
+| View tabs | `partials/view_tabs.php` | One list, several views, each a link with its count. The counts come from the same service and scope as the list (a committee head counts only what they may review). |
 | Status badges | `status_badge()` in `app/helpers.php` | Colour plus text, never colour alone. |
 | Tables | `.table`, `.table-wrap`, `.table--stack` | Stack into cards on phones (`app.js`). Codes stay on one line. |
 | Dialogs | `partials/overlays.php`, `data-confirm` | Custom confirm dialog for every destructive action. |
@@ -70,3 +72,5 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 3. Numbers on a dashboard come from `DashboardService`. Never a sample or a made-up trend.
 4. Welfare details stay on welfare screens. Dashboards show counts only, and only to roles with `welfare.view`.
 5. New CSS goes in the layer it belongs to, uses tokens, and is scoped (`.app-shell …` for signed-in pages).
+6. Signed-in pages use the whole width (owner's request, Dec 1, 2026): no width caps on forms or sections, two short fields per row on wide screens, number cards stretch, dashboard rows pack at the top and a card left alone takes the whole row. Only paragraph text (80ch) and filter fields (24rem) keep a width.
+7. Pages do not cite the Constitution and By-Laws ("Article VI, Section 2"); they state the rule itself. Citations stay in code comments and `config/` for maintainers.

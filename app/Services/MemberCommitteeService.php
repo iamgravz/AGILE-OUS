@@ -162,7 +162,7 @@ final class MemberCommitteeService
         $member = $members->findDetailed($memberId) ?? throw new DomainException('This member no longer exists.');
 
         if (!$this->mayHaveSecond($member)) {
-            throw new DomainException('Only a Committee Member or a Year-Level Representative may join a second committee. The Executive Board, Committee Heads and Deputies hold one office (Article VI, Section 4-A).');
+            throw new DomainException('Only a Committee Member or a Year-Level Representative may join a second committee. The Executive Board, Committee Heads and Deputies hold one office.');
         }
 
         $allowed = array_column($this->options($memberId), 'name', 'committee_id');

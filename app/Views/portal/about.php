@@ -39,7 +39,7 @@ $person = static function (array $officer, bool $lead = false) use ($initials): 
 <?php $this->end() ?>
 
 <section class="px-section" aria-labelledby="who-we-are">
-    <header><div><p class="px-eyebrow">article ii</p><h2 id="who-we-are">What we stand for</h2></div></header>
+    <header><div><p class="px-eyebrow">who we are</p><h2 id="who-we-are">What we stand for</h2></div></header>
     <div class="px-bento">
         <article class="px-card px-tile--vision">
             <p class="px-eyebrow">vision</p>
@@ -66,7 +66,7 @@ $person = static function (array $officer, bool $lead = false) use ($initials): 
     </div>
 
     <?php if ($objectiveLines !== []) : ?>
-        <h3 class="px-subhead">objectives, article ii section 3</h3>
+        <h3 class="px-subhead">objectives</h3>
         <ul class="px-objectives" role="list">
             <?php foreach ($objectiveLines as $index => $line) : ?>
                 <li class="px-card px-card--lift"><p class="px-eyebrow">(<?= e(chr(97 + $index % 26)) ?>)</p><p><?= e($line) ?></p></li>

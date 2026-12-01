@@ -85,7 +85,7 @@ foreach ($open as $position) {
 
 <section class="px-section">
     <div class="px-callout">
-        <p><b>The Executive Board and the Year-Level Representatives are elected, not applied for</b> (Constitution and By-Laws, Article VI). Members file a candidacy when the election opens.</p>
+        <p><b>The Executive Board and the Year-Level Representatives are elected, not applied for</b>. Members file a candidacy when the election opens.</p>
         <a class="btn btn--secondary" href="<?= e(route('candidacy')) ?>">Run for office</a>
     </div>
 </section>

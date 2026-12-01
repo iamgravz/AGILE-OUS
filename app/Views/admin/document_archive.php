@@ -11,7 +11,7 @@ $size = static fn (int $bytes): string => $bytes >= 1048576 ? number_format($byt
 <?php $this->start('title') ?>Document archive<?php $this->end() ?>
 <?php $this->start('page_title') ?>Document archive<?php $this->end() ?>
 
-<p class="text-muted">Once a semester, move the COR and copy of grades of decided applications and closed candidacies into the archive, <?= e($days) ?> days after the decision (Constitution and By-Laws, Article III, Section 6). Member records stay as they are, the files still open from the same pages, and nothing is deleted.</p>
+<p class="text-muted">Once a semester, move the COR and copy of grades of decided applications and closed candidacies into the archive, <?= e($days) ?> days after the decision. Member records stay as they are, the files still open from the same pages, and nothing is deleted.</p>
 
 <div class="stat-grid">
     <div class="stat-card"><p class="stat-card__label">Ready for the archive</p><p class="stat-card__value"><?= e($summary['total']) ?></p></div>

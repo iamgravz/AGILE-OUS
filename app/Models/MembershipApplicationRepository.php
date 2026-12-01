@@ -252,6 +252,62 @@ final class MembershipApplicationRepository extends BaseRepository
             'tracking_code' => 'a.tracking_code',
             'applicant' => 'COALESCE(u.last_name, ap.last_name)',
         ];
+        [$conditions, $params] = $this->staffConditions($filters);
+
+        $where = implode(' AND ', $conditions);
+        $from = self::STAFF_FROM;
+        $count = $this->pdo()->prepare("SELECT COUNT(*) {$from} WHERE {$where}");
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min($page, $lastPage));
+        $offset = ($page - 1) * $perPage;
+        $order = ($columns[$sort] ?? 'a.submitted_at') . ($direction === 'asc' ? ' ASC' : ' DESC');
+
+        // $order comes only from the fixed list above. $perPage and $offset are integers.
+        $rows = $this->pdo()->prepare(
+            "SELECT a.application_id, a.tracking_code, a.status, a.submitted_at, a.vacancy_id, a.position_id, " . self::APPLIED_FOR . " AS vacancy_title,
+                    COALESCE(u.first_name, ap.first_name) AS first_name, COALESCE(u.last_name, ap.last_name) AS last_name, COALESCE(u.email, ap.email) AS email
+             {$from} WHERE {$where} ORDER BY {$order}, a.application_id DESC LIMIT {$perPage} OFFSET {$offset}"
+        );
+        $rows->execute($params);
+
+        return ['data' => $rows->fetchAll(), 'page' => $page, 'perPage' => $perPage, 'lastPage' => $lastPage, 'total' => $total];
+    }
+
+    /** The tables the staff list reads from. */
+    private const STAFF_FROM = 'FROM membership_applications a LEFT JOIN applicants ap ON ap.applicant_id = a.applicant_id LEFT JOIN users u ON u.user_id = COALESCE(a.user_id, ap.user_id) LEFT JOIN vacancies v ON v.vacancy_id = a.vacancy_id ' . self::JOIN_CHOSEN;
+
+    /**
+     * How many applications are at each status, with the list's other filters and the same scope (reviewed_only).
+     *
+     * @param array<string, mixed> $filters
+     * @return array<string, int> status => count, statuses with none left out
+     */
+    public function statusCountsForStaff(array $filters): array
+    {
+        unset($filters['status']);
+        [$conditions, $params] = $this->staffConditions($filters);
+        $statement = $this->pdo()->prepare('SELECT a.status, COUNT(*) AS total ' . self::STAFF_FROM . ' WHERE ' . implode(' AND ', $conditions) . ' GROUP BY a.status');
+        $statement->execute($params);
+        $counts = [];
+
+        foreach ($statement->fetchAll() as $row) {
+            $counts[(string) $row['status']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The WHERE conditions of searchForStaff(), shared with statusCountsForStaff().
+     *
+     * @param array<string, mixed> $filters
+     * @return array{0: list<string>, 1: list<mixed>}
+     */
+    private function staffConditions(array $filters): array
+    {
         $conditions = ["a.status <> 'draft'"];
         $params = [];
 
@@ -292,26 +348,7 @@ final class MembershipApplicationRepository extends BaseRepository
                 OR EXISTS (SELECT 1 FROM evaluations e WHERE e.application_id = a.application_id))";
         }
 
-        $where = implode(' AND ', $conditions);
-        $from = 'FROM membership_applications a LEFT JOIN applicants ap ON ap.applicant_id = a.applicant_id LEFT JOIN users u ON u.user_id = COALESCE(a.user_id, ap.user_id) LEFT JOIN vacancies v ON v.vacancy_id = a.vacancy_id ' . self::JOIN_CHOSEN;
-        $count = $this->pdo()->prepare("SELECT COUNT(*) {$from} WHERE {$where}");
-        $count->execute($params);
-        $total = (int) $count->fetchColumn();
-
-        $lastPage = max(1, (int) ceil($total / $perPage));
-        $page = max(1, min($page, $lastPage));
-        $offset = ($page - 1) * $perPage;
-        $order = ($columns[$sort] ?? 'a.submitted_at') . ($direction === 'asc' ? ' ASC' : ' DESC');
-
-        // $order comes only from the fixed list above. $perPage and $offset are integers.
-        $rows = $this->pdo()->prepare(
-            "SELECT a.application_id, a.tracking_code, a.status, a.submitted_at, a.vacancy_id, a.position_id, " . self::APPLIED_FOR . " AS vacancy_title,
-                    COALESCE(u.first_name, ap.first_name) AS first_name, COALESCE(u.last_name, ap.last_name) AS last_name, COALESCE(u.email, ap.email) AS email
-             {$from} WHERE {$where} ORDER BY {$order}, a.application_id DESC LIMIT {$perPage} OFFSET {$offset}"
-        );
-        $rows->execute($params);
-
-        return ['data' => $rows->fetchAll(), 'page' => $page, 'perPage' => $perPage, 'lastPage' => $lastPage, 'total' => $total];
+        return [$conditions, $params];
     }
 
     /** @return list<array<string, mixed>> Vacancies that have applications, for the list filter. */

@@ -511,6 +511,24 @@ final class MembershipService
     }
 
     /**
+     * The pipeline strip above the staff list: how many applications are at each status, with the same scope as the
+     * list (committee heads see only what they may review) and its other filters.
+     *
+     * @param array{type?: string, vacancy_id?: int, from?: string, to?: string, q?: string} $filters
+     * @return array<string, int>
+     */
+    public function stageCountsForStaff(array $filters): array
+    {
+        authorize('application.view');
+
+        if (!can('application.update_status')) {
+            $filters['reviewed_only'] = true;
+        }
+
+        return $this->applications->statusCountsForStaff($filters);
+    }
+
+    /**
      * "Next application" on the detail page, for those who act on applications (application.update_status), so it never
      * leads anyone to an application outside what they may open. Null for everyone else.
      *

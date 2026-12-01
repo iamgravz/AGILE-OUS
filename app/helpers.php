@@ -190,6 +190,24 @@ function datetime_ph(string $value): string
     return date_ph($value) . ', ' . time_ph($value);
 }
 
+/** Whole days since a date, for "waiting 12 days" on lists of work in progress. Never negative. */
+function days_since(string $value): int
+{
+    return max(0, (int) floor((time() - (int) strtotime($value)) / 86400));
+}
+
+/** "Waiting today", "Waiting 1 day", "Waiting 12 days". */
+function waiting_label(string $since): string
+{
+    $days = days_since($since);
+
+    return match ($days) {
+        0 => 'Waiting since today',
+        1 => 'Waiting 1 day',
+        default => "Waiting {$days} days",
+    };
+}
+
 /** How long ago, such as "2 min ago". Falls back to the date after a week. */
 function time_ago(string $value): string
 {

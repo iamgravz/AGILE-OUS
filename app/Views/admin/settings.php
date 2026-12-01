@@ -10,10 +10,21 @@ use App\Services\SettingsService;
 <?php $this->start('title') ?>Settings<?php $this->end() ?>
 <?php $this->start('page_title') ?>Settings<?php $this->end() ?>
 
-<form class="admin-form" method="post" action="<?= e(route('admin.settings')) ?>" enctype="multipart/form-data">
+<?php $sectionId = static fn (string $heading): string => 'settings-' . trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($heading)), '-'); ?>
+<div class="settings-layout">
+<nav class="settings-layout__nav" aria-label="Settings sections">
+    <p class="settings-layout__nav-title">On this page</p>
+    <ul>
+        <?php foreach (array_keys($groups) as $heading) : ?>
+            <li><a href="#<?= e($sectionId($heading)) ?>"><?= e($heading) ?></a></li>
+        <?php endforeach; ?>
+    </ul>
+</nav>
+<form class="admin-form settings-layout__form" method="post" action="<?= e(route('admin.settings')) ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <?php foreach ($groups as $heading => $fields) : ?>
-        <h2><?= e($heading) ?></h2>
+        <section class="settings-section" id="<?= e($sectionId($heading)) ?>" aria-labelledby="<?= e($sectionId($heading)) ?>-title">
+        <h2 id="<?= e($sectionId($heading)) ?>-title"><?= e($heading) ?></h2>
         <?php foreach ($fields as $key => $field) : ?>
             <?php
             $name = SettingsService::fieldName($key);
@@ -65,7 +76,9 @@ use App\Services\SettingsService;
                 ]) ?>
             <?php endif; ?>
         <?php endforeach; ?>
+        </section>
     <?php endforeach; ?>
 
     <p class="admin-actions"><button type="submit" class="btn btn--primary">Save settings</button></p>
 </form>
+</div>

@@ -48,7 +48,7 @@ if ($member['user_id'] === null && can('member.manage')) {
         <section class="plain-section" aria-labelledby="member-second-committee">
             <div class="card__header"><h2 class="card__title" id="member-second-committee">Second committee</h2></div>
             <div class="card__body">
-                <p class="text-muted">A Committee Member or Year-Level Representative may also be a Committee Member of one other standing committee (Article VI, Section 4-A).</p>
+                <p class="text-muted">A Committee Member or Year-Level Representative may also be a Committee Member of one other standing committee.</p>
                 <?php foreach ($extraCommittees as $extra) : ?>
                     <form class="cluster" method="post" action="<?= e(route('members.committee', ['id' => (int) $member['member_id']])) ?>" data-confirm="They stop being a member of this committee. Their main position stays." data-confirm-title="Remove the second committee?" data-confirm-action="Remove">
                         <?= csrf_field() ?>

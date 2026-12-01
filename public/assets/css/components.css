@@ -1892,7 +1892,7 @@ a.tabs__tab {
     margin-bottom: var(--space-4);
 }
 
-/* A wide page in the middle, with its heading over it: Ask for Help, Run for office. Fields sit side by side so the
+/* A wide page in the middle, with its heading over it: Ask for Help. Fields sit side by side so the
    page stays short. */
 .welfare-page.centered-page,
 .centered-page {

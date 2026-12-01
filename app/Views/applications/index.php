@@ -6,8 +6,22 @@
  * @var string $sort
  * @var string $direction
  * @var list<array<string, mixed>> $vacancies
+ * @var array<string, int> $stages status => count, with this list's scope and other filters
  */
 $query = array_filter($filters, static fn (string $value): bool => $value !== '');
+
+// The recruitment pipeline: each step is a status filter, kept with the other filters.
+$base = array_diff_key($query, ['status' => true]);
+$stageUrl = static fn (array $extra): string => route('applications') . ($base + $extra === [] ? '' : '?' . http_build_query($base + $extra));
+$tabs = [['label' => 'All', 'url' => $stageUrl([]), 'count' => array_sum($stages), 'current' => $filters['status'] === '', 'group' => '']];
+
+foreach (['submitted', 'under_review', 'for_revision', 'waitlisted'] as $status) {
+    $tabs[] = ['label' => status_label($status), 'url' => $stageUrl(['status' => $status]), 'count' => $stages[$status] ?? 0, 'current' => $filters['status'] === $status, 'group' => 'In progress'];
+}
+
+foreach (['approved', 'rejected', 'withdrawn'] as $status) {
+    $tabs[] = ['label' => status_label($status), 'url' => $stageUrl(['status' => $status]), 'count' => $stages[$status] ?? 0, 'current' => $filters['status'] === $status, 'group' => 'Decided'];
+}
 $sortLink = static function (string $column, string $label) use ($query, $sort, $direction): string {
     $isCurrent = $sort === $column;
     $next = $isCurrent && $direction === 'asc' ? 'desc' : 'asc';
@@ -26,22 +40,16 @@ $ariaSort = static fn (string $column): string => $sort === $column ? ' aria-sor
     <p class="text-muted">You can review applications that are approved or already evaluated. This list is read-only.</p>
 <?php endif; ?>
 
-<form class="applications-filters" method="get" action="<?= e(route('applications')) ?>" data-no-guard>
-    <div class="field applications-filters__search">
+<?= $this->partial('partials/view_tabs', ['label' => 'Recruitment pipeline', 'variant' => 'pipeline', 'tabs' => $tabs]) ?>
+
+<form class="list-toolbar" method="get" action="<?= e(route('applications')) ?>" data-no-guard>
+    <div class="field list-toolbar__search">
         <label class="field__label" for="q">Name, email or code</label>
         <input class="input" id="q" name="q" type="search" value="<?= e($filters['q']) ?>">
     </div>
-    <div class="field">
-        <label class="field__label" for="status">Status</label>
-        <select class="select" id="status" name="status">
-            <option value="">All statuses</option>
-            <?php foreach (\App\Services\ApplicationStatus::ALL as $status) : ?>
-                <?php if ($status !== 'draft') : ?>
-                    <option value="<?= e($status) ?>"<?= $filters['status'] === $status ? ' selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $status))) ?></option>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </select>
-    </div>
+    <?php if ($filters['status'] !== '') : ?>
+        <input type="hidden" name="status" value="<?= e($filters['status']) ?>">
+    <?php endif; ?>
     <div class="field">
         <label class="field__label" for="type">Applying for</label>
         <select class="select" id="type" name="type">
@@ -61,9 +69,11 @@ $ariaSort = static fn (string $column): string => $sort === $column ? ' aria-sor
         <label class="field__label" for="to">Submitted to</label>
         <input class="input" id="to" name="to" type="date" value="<?= e($filters['to']) ?>">
     </div>
-    <div class="applications-filters__actions">
+    <div class="list-toolbar__actions">
         <button type="submit" class="btn btn--secondary">Apply filters</button>
-        <a class="btn btn--ghost" href="<?= e(route('applications')) ?>">Clear</a>
+        <?php if ($query !== []) : ?>
+            <a class="btn btn--ghost" href="<?= e(route('applications')) ?>">Clear</a>
+        <?php endif; ?>
     </div>
 </form>
 
@@ -97,7 +107,14 @@ $ariaSort = static fn (string $column): string => $sort === $column ? ' aria-sor
                         <td data-label="Applying for"><span class="truncate" title="<?= e($application['vacancy_title'] ?? 'General Membership') ?>"><?= e($application['vacancy_title'] ?? 'General Membership') ?></span></td>
                         <td data-label="Tracking code"><code><?= e($application['tracking_code']) ?></code></td>
                         <td data-label="Status"><?= status_badge($application['status']) ?></td>
-                        <td data-label="Submitted"><?= $application['submitted_at'] === null ? '' : e(date_ph($application['submitted_at'])) ?></td>
+                        <td data-label="Submitted">
+                            <?php if ($application['submitted_at'] !== null) : ?>
+                                <?= e(date_ph($application['submitted_at'])) ?>
+                                <?php if (in_array($application['status'], ['submitted', 'under_review', 'for_revision', 'waitlisted'], true)) : ?>
+                                    <span class="cell-meta"><?= e(waiting_label($application['submitted_at'])) ?></span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

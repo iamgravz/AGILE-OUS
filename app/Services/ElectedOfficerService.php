@@ -152,7 +152,7 @@ final class ElectedOfficerService
                 $current = $this->members->findByUser($userId);
 
                 if ($current !== null && $current['position_id'] !== null) {
-                    throw new DomainException('This person already holds a position. One office per person (Article VI, Section 4-A): end that role first.');
+                    throw new DomainException('This person already holds a position. One office per person: end that role first.');
                 }
             }
 
@@ -210,7 +210,7 @@ final class ElectedOfficerService
         $missing = array_diff(array_keys(config('elections.confirmations')), $person['confirmations']);
 
         if ($missing !== []) {
-            throw new DomainException('Please confirm the Article VI requirements: ' . implode(' ', array_map(static fn (string $key): string => config('elections.confirmations')[$key], $missing)));
+            throw new DomainException('Please confirm the requirements: ' . implode(' ', array_map(static fn (string $key): string => config('elections.confirmations')[$key], $missing)));
         }
     }
 
@@ -229,7 +229,7 @@ final class ElectedOfficerService
         }
 
         if ($year < self::minimumYear($seat)) {
-            throw new DomainException(sprintf('%s needs a student in at least %s year (Article VI, Section 2).', $seat['title'], self::ordinal(self::minimumYear($seat))));
+            throw new DomainException(sprintf('%s needs a student in at least %s year.', $seat['title'], self::ordinal(self::minimumYear($seat))));
         }
 
         if ($seat['group'] !== 'Executive Board' && config('elections.representative_same_year') && (int) $seat['title'] !== $year) {
@@ -271,7 +271,7 @@ final class ElectedOfficerService
         }
 
         if ($consecutive >= $limit) {
-            throw new DomainException(sprintf('This person has served %d consecutive terms as %s, the most Article VI, Section 4 allows.', $consecutive, $seat['title']));
+            throw new DomainException(sprintf('This person has served %d consecutive terms as %s, the most allowed.', $consecutive, $seat['title']));
         }
     }
 

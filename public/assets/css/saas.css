@@ -902,3 +902,556 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
     border-top-color: var(--saas-line);
     font-size: 0.8125rem;
 }
+
+/* ==========================================================================
+   Module identities (Dec 1, 2026). One shell, but each module's list says what its work is:
+   Membership a lifecycle, Recruitment a pipeline, Student Welfare a calm and confidential queue,
+   Administration a technical console. Classes come from views and from app-main--<module> (layout).
+   ========================================================================== */
+
+/* ---------- View tabs: one list, several views, each with its count ---------- */
+
+.app-shell .view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.app-shell .view-tabs__group {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.app-shell .view-tabs__heading {
+    margin: 0 0 var(--space-1);
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.app-shell .view-tabs__list {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+
+.app-shell .view-tabs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.25rem;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--saas-radius-sm);
+    color: var(--saas-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.app-shell .view-tabs__link:hover {
+    background: var(--saas-hover);
+    color: var(--saas-text);
+}
+
+.app-shell .view-tabs__link[aria-current="page"] {
+    border-color: var(--saas-line);
+    background: var(--color-surface);
+    color: var(--saas-text);
+    box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.app-shell .view-tabs__count {
+    min-width: 1.5rem;
+    padding: 0 var(--space-1);
+    border-radius: 999px;
+    background: var(--saas-subtle);
+    color: var(--saas-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/* Membership: the lifecycle reads as one segmented bar. */
+.app-shell .view-tabs--stages .view-tabs__list {
+    padding: var(--space-1);
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius);
+    background: var(--saas-subtle);
+}
+
+.app-shell .view-tabs--stages .view-tabs__link[aria-current="page"] .view-tabs__count {
+    background: var(--primary-soft);
+    color: var(--color-link);
+}
+
+/* Recruitment: the steps in order, joined by arrows; the decided ones apart. Tighter, so it stays on one line. */
+.app-shell .view-tabs--pipeline {
+    gap: var(--space-3);
+}
+
+.app-shell .view-tabs--pipeline .view-tabs__link {
+    padding-inline: var(--space-2);
+}
+
+.app-shell .view-tabs--pipeline .view-tabs__item {
+    display: flex;
+    align-items: center;
+}
+
+.app-shell .view-tabs--pipeline .view-tabs__group:nth-child(2) .view-tabs__item + .view-tabs__item::before {
+    content: "";
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: var(--space-1);
+    border-top: 1.5px solid var(--saas-line-strong);
+    border-right: 1.5px solid var(--saas-line-strong);
+    transform: rotate(45deg);
+}
+
+.app-shell .view-tabs--pipeline .view-tabs__group:first-child {
+    align-self: end;
+}
+
+/* ---------- Toolbar: search first, the rest after ---------- */
+
+.app-shell .list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.app-shell .list-toolbar .field {
+    flex: 1 1 10rem;
+    min-width: 10rem;
+    margin: 0;
+}
+
+.app-shell .list-toolbar__search {
+    flex: 1 1 16rem;
+}
+
+.app-shell .list-toolbar__actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.app-shell .list-toolbar__more {
+    flex-basis: 100%;
+    order: 2;
+}
+
+.app-shell .list-toolbar__more > summary {
+    width: fit-content;
+    color: var(--saas-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.app-shell .list-toolbar__more-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+/* ---------- Cells ---------- */
+
+.app-shell .person-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.app-shell .person-cell__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-shell .person-cell__name {
+    font-weight: 500;
+}
+
+.app-shell .person-cell__meta,
+.app-shell .cell-meta {
+    display: block;
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+}
+
+.app-shell .cell-meta {
+    font-family: var(--font-body);
+    white-space: nowrap;
+}
+
+/* Dates in the module lists stay on one line. */
+.app-shell .table td[data-label="Submitted"],
+.app-shell .table td[data-label="Joined"] {
+    white-space: nowrap;
+}
+
+.app-shell .person-cell__meta {
+    padding: 0;
+    background: none;
+    font-family: var(--font-mono);
+}
+
+/* ---------- Student Welfare: calm and confidential ---------- */
+
+.app-shell .welfare-confidential {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius);
+    background: var(--info-bg);
+    color: var(--saas-text);
+    font-size: 0.875rem;
+}
+
+.app-shell .welfare-confidential .icon {
+    flex: none;
+    margin-top: 0.125rem;
+    color: var(--info-fg);
+}
+
+.app-shell .welfare-confidential p {
+    margin: 0;
+}
+
+.app-shell .welfare-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0 0 var(--space-4);
+    overflow: hidden;
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius);
+    background: var(--saas-line);
+}
+
+.app-shell .welfare-summary__item {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+}
+
+.app-shell .welfare-summary dt {
+    color: var(--saas-muted);
+    font-size: 0.8125rem;
+}
+
+.app-shell .welfare-summary dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.app-shell .welfare-summary__item--attention dd {
+    color: var(--warning-fg);
+}
+
+.app-shell .welfare-summary__item--alert dd {
+    color: var(--danger-fg);
+}
+
+@media (min-width: 768px) {
+    .app-shell .welfare-summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Quieter rows: no uppercase header band, more air. */
+.app-shell .table--quiet thead th {
+    background: var(--color-surface);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.app-shell .table--quiet td {
+    padding-block: var(--space-3);
+}
+
+.app-shell .app-main--student-welfare .eyebrow {
+    color: var(--info-fg);
+}
+
+/* ---------- Administration: a technical console ---------- */
+
+.app-shell .app-main--administration .eyebrow {
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.app-shell .settings-layout {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.app-shell .settings-layout__nav-title {
+    margin: 0 0 var(--space-2);
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.app-shell .settings-layout__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.app-shell .settings-layout__nav a {
+    color: var(--saas-muted);
+    text-decoration: none;
+}
+
+.app-shell .settings-layout__nav a:hover {
+    color: var(--saas-text);
+}
+
+.app-shell .settings-section {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--saas-line);
+    border-radius: var(--saas-radius);
+    background: var(--color-surface);
+    scroll-margin-top: 5rem;
+}
+
+.app-shell .settings-section + .settings-section {
+    margin-top: var(--space-4);
+}
+
+.app-shell .settings-section h2 {
+    margin-top: 0;
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 960px) {
+    .app-shell .settings-layout {
+        grid-template-columns: 12rem minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .app-shell .settings-layout__nav {
+        position: sticky;
+        top: 5rem;
+    }
+
+    .app-shell .settings-layout__nav ul {
+        flex-direction: column;
+    }
+}
+
+/* ---------- Run for office: a bento grid (Dec 1, 2026) ----------
+   The form is the big tile; who can run and what happens next sit beside it; my candidacies take the whole row.
+   Phones keep one column. */
+
+.app-shell .candidacy-lead {
+    max-width: 60rem;
+    margin-bottom: var(--space-4);
+}
+
+.app-shell .candidacy-bento {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.app-shell .candidacy-bento > .card {
+    margin: 0;
+    min-width: 0;
+}
+
+/* Inside the tile, fields fill it: the card already limits the width (components.css caps .field at 45rem). */
+.app-shell .candidacy-bento__main .field {
+    max-width: none;
+}
+
+.app-shell .candidacy-seats {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.app-shell .candidacy-seats__group {
+    margin-top: var(--space-3);
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.app-shell .candidacy-seats__group:first-child {
+    margin-top: 0;
+}
+
+.app-shell .candidacy-seats__seat {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--saas-line);
+}
+
+.app-shell .candidacy-seats__seat span:last-child {
+    white-space: nowrap;
+}
+
+.app-shell .candidacy-steps {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+    .app-shell .candidacy-bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .app-shell .candidacy-bento__main,
+    .app-shell .candidacy-bento__wide {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1200px) {
+    .app-shell .candidacy-bento {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .app-shell .candidacy-bento__main {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .app-shell .candidacy-bento__tile {
+        grid-column: 2;
+    }
+}
+
+/* ==========================================================================
+   Use the whole width (Dec 1, 2026, owner's request: "maximize the space").
+   Signed-in pages drop the reading-width caps on forms and page sections (components.css). Kept on purpose:
+   paragraph text (80ch, readable lines), filter fields (24rem), number inputs (10rem).
+   ========================================================================== */
+
+.app-shell :is(
+    .field,
+    form .grid--2,
+    .admin-form,
+    .admin-preview,
+    .account-narrow,
+    .applications-actions,
+    .case-sections,
+    .centered-page,
+    .cms-form,
+    .cms-remarks,
+    .document-card,
+    .empty-state__text,
+    .form-layout__main,
+    .welfare-page,
+    .wizard-form,
+    .candidacy-lead
+) {
+    max-width: none;
+}
+
+.app-shell .app-main:has(.centered-page) .page-header {
+    max-width: none;
+}
+
+/* Filter fields keep their own width; they share one row. */
+.app-shell :is(.applications-filters, .table-toolbar) .field {
+    max-width: 24rem;
+}
+
+/* Number cards stretch to fill their row instead of leaving a gap at the end. */
+.app-shell .stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+/* The empty-state line sits in a card, so an empty list still looks like a list. */
+.app-shell .app-main > .empty-state,
+.app-shell .app-main > .page-content > .empty-state {
+    padding: var(--space-6) var(--space-4);
+    border: 1px dashed var(--saas-line-strong);
+    border-radius: var(--saas-radius);
+    background: var(--color-surface);
+    text-align: center;
+}
+
+/*
+ * Wide forms pack two short fields per row, like a bento: a text, email, date or select field takes one cell;
+ * everything else (headings, notes, text areas, uploads, checkboxes, choice cards, buttons) takes the whole row.
+ * Phones and tablets keep one column.
+ */
+@media (min-width: 1200px) {
+    .app-shell :is(.admin-form:not(:has(.settings-section)), .settings-section, .cms-form, .welfare-page form, .plain-section form, .card__body > form) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--space-4);
+        align-content: start;
+    }
+
+    .app-shell :is(.admin-form:not(:has(.settings-section)), .settings-section, .cms-form, .welfare-page form, .plain-section form, .card__body > form) > * {
+        grid-column: 1 / -1;
+    }
+
+    /* Buttons keep their own size; only fields stretch. */
+    .app-shell :is(.admin-form:not(:has(.settings-section)), .settings-section, .cms-form, .welfare-page form, .plain-section form, .card__body > form) > :is(button, .btn) {
+        justify-self: start;
+    }
+
+    .app-shell :is(.admin-form:not(:has(.settings-section)), .settings-section, .cms-form, .welfare-page form, .plain-section form, .card__body > form) > .field:has(> :is(.input:not([type="file"]), .select)):not(:has(.check, textarea)) {
+        grid-column: auto;
+    }
+}
+
+/* ---------- Dashboards: no empty bands (Dec 1, 2026) ----------
+   Rows pack at the top instead of stretching to the window height; tiles in one row share its height; and when
+   only one number card sits beside "Needs your action", the action tile takes the rest of the row. */
+@media (min-width: 768px) {
+    .app-shell .app-main:has(> .dashboard-intro) {
+        align-content: start;
+    }
+
+    .app-shell .app-main:has(> .dashboard-intro) > .stat-grid > .stat-card,
+    .app-shell .app-main:has(> .dashboard-intro) :is(.grid, .chart-grid) > .card,
+    .app-shell .app-main:has(> .dashboard-intro) > .card {
+        align-self: stretch;
+    }
+}
+
+@media (min-width: 768px) {
+    /* A card left alone at the end takes the whole row instead of half of it. */
+    .app-shell .app-main:has(> .dashboard-intro) > section.card:not(:has(~ :is(section, div))),
+    .app-shell .app-main:has(> .dashboard-intro) > :is(.grid, .chart-grid) > .card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1200px) {
+    .app-shell .app-main:has(> .dashboard-intro):not(:has(> .stat-grid > .stat-card:nth-child(2))) > section:has(#dashboard-tasks) {
+        grid-column: span 3;
+    }
+}

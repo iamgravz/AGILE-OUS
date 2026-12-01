@@ -107,7 +107,7 @@ final class ElectedOfficersTest extends TestCase
             $this->assertRefused('at least 3rd year', fn () => $service->record($president, $this->person('a@agile.test', '2023-99011-OU-0', '2nd Year')));
             $this->assertRefused('at least 2nd year', fn () => $service->record($secretary, $this->person('b@agile.test', '2023-99012-OU-0', '1st Year')));
             $this->assertRefused('must be in 2nd year', fn () => $service->record($rep, $this->person('c@agile.test', '2023-99013-OU-0', '3rd Year')));
-            $this->assertRefused('confirm the Article VI', fn () => $service->record($secretary, ['confirmations' => ['full_load']] + $this->person('d@agile.test', '2023-99014-OU-0', '2nd Year')));
+            $this->assertRefused('confirm the requirements', fn () => $service->record($secretary, ['confirmations' => ['full_load']] + $this->person('d@agile.test', '2023-99014-OU-0', '2nd Year')));
 
             $this->assertGreaterThan(0, $service->record($secretary, $this->person('e@agile.test', '2023-99015-OU-0', '2nd Year')));
         });

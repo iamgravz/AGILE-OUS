@@ -415,6 +415,38 @@ final class WelfareService
 
     /* ---------- The handlers' side (BR-06). Every method re-checks permission on top of the route. ---------- */
 
+    /** Urgent by priority, by the student's own mark, or by category (harassment, BR-07). @param array<string, mixed> $case */
+    public static function isUrgent(array $case): bool
+    {
+        return $case['priority'] === 'urgent' || (int) $case['student_marked_urgent'] === 1 || (int) $case['category_id'] === self::HARASSMENT_CATEGORY;
+    }
+
+    /**
+     * The calm summary above the queue: open cases, urgent ones, unassigned ones and overdue ones. Counts only, no case
+     * details, for those who may see the queue (BR-06).
+     *
+     * @return array{open: int, urgent: int, unassigned: int, overdue: int}
+     */
+    public function queueSummary(): array
+    {
+        authorize('welfare.view');
+
+        $summary = ['open' => 0, 'urgent' => 0, 'unassigned' => 0, 'overdue' => 0];
+
+        foreach ($this->cases->forQueue([]) as $case) {
+            if (in_array($case['status'], ['resolved', 'closed'], true)) {
+                continue;
+            }
+
+            $summary['open']++;
+            $summary['urgent'] += self::isUrgent($case) ? 1 : 0;
+            $summary['unassigned'] += $case['handler_name'] === null ? 1 : 0;
+            $summary['overdue'] += self::isOverdue($case) ? 1 : 0;
+        }
+
+        return $summary;
+    }
+
     /**
      * The queue. The subject is encrypted, so a search decrypts it in memory for those allowed to read it.
      *
@@ -456,9 +488,7 @@ final class WelfareService
     /** BR-07. */
     public static function isOverdue(array $case): bool
     {
-        $isUrgent = $case['priority'] === 'urgent' || (int) $case['student_marked_urgent'] === 1 || (int) $case['category_id'] === self::HARASSMENT_CATEGORY;
-
-        return $isUrgent
+        return self::isUrgent($case)
             && $case['acknowledged_at'] === null
             && $case['status'] !== 'closed'
             && strtotime($case['submitted_at']) <= time() - self::ACKNOWLEDGE_HOURS * 3600;
