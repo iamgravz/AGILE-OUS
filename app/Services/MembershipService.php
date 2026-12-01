@@ -457,10 +457,21 @@ final class MembershipService
     {
         $id = (int) $application['application_id'];
 
+        $answers = $this->answers->forApplication($id);
+        $questions = $this->stepFourQuestions($application);
+
+        // A General Membership application from before the questions were dropped keeps showing what it answered.
+        if ($questions === [] && $answers !== []) {
+            $questions = array_values(array_filter(
+                $this->questions->forRoleTypes(['general']),
+                static fn (array $question): bool => trim((string) ($answers[(int) $question['question_id']] ?? '')) !== '',
+            ));
+        }
+
         return [
             'academicQuestions' => $this->questions->forRoleTypes(['academic']),
-            'questions' => $this->stepFourQuestions($application),
-            'answers' => $this->answers->forApplication($id),
+            'questions' => $questions,
+            'answers' => $answers,
             'documents' => $this->documents->forApplication($id),
             'documentVersions' => $this->documents->versionsForApplication($id),
             'requiredDocuments' => $this->requiredDocuments($application),
@@ -1358,20 +1369,47 @@ final class MembershipService
      */
     private function stepFourQuestions(array $application): array
     {
+        if ($application['vacancy_id'] === null && ($application['position_id'] ?? null) === null) {
+            return [];
+        }
+
         $roleType = $application['role_type'] ?? null;
 
         return $this->questions->forRoleTypes([is_string($roleType) && $roleType !== '' ? $roleType : 'general']);
     }
 
-    /** The step after or before $step. */
-    public static function nextStep(int $step): int
+    /**
+     * General Membership asks no written questions: the applicant gives their details and the current COR, and the MSW
+     * Committee Head verifies it and decides. Its wizard goes from the membership type straight to the documents.
+     *
+     * @param array<string, mixed>|null $application
+     */
+    public static function skipsQuestions(?array $application): bool
     {
-        return $step + 1;
+        return $application !== null
+            && (int) $application['wizard_step'] >= 4
+            && $application['vacancy_id'] === null
+            && ($application['position_id'] ?? null) === null;
     }
 
-    public static function previousStep(int $step): int
+    /**
+     * The step after or before $step, passing over the questions for General Membership.
+     *
+     * @param array<string, mixed>|null $application
+     */
+    public static function nextStep(int $step, ?array $application = null): int
     {
-        return $step - 1;
+        $next = $step + 1;
+
+        return $next === 4 && self::skipsQuestions($application) ? 5 : $next;
+    }
+
+    /** @param array<string, mixed>|null $application */
+    public static function previousStep(int $step, ?array $application = null): int
+    {
+        $previous = $step - 1;
+
+        return $previous === 4 && self::skipsQuestions($application) ? 3 : $previous;
     }
 
     /**

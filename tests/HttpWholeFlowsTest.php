@@ -50,8 +50,13 @@ final class HttpWholeFlowsTest extends TestCase
 
         $browser->follow($browser->post("/apply/{$id}/step/2", $this->answers('academic', '2nd Year') + ['enrolled' => '1', 'intent' => 'next']));
         $this->assertStringContainsString('value="general" checked', $browser->get("/apply/{$id}/step/3")['body'], 'The first page\'s choice is already selected.');
-        $browser->follow($browser->post("/apply/{$id}/step/3", ['membership_type' => 'general', 'intent' => 'next']));
-        $browser->follow($browser->post("/apply/{$id}/step/4", $this->answers('general', 'Yes') + ['intent' => 'next']));
+        // General Membership asks no questions: the membership type goes straight to the documents.
+        $typeChosen = $browser->post("/apply/{$id}/step/3", ['membership_type' => 'general', 'intent' => 'next']);
+        $this->assertStringEndsWith("/apply/{$id}/step/5", $typeChosen['location']);
+        $this->assertStringEndsWith("/apply/{$id}/step/5", $browser->get("/apply/{$id}/step/4")['location'], 'The questions step is skipped.');
+        $documentsPage = $browser->follow($typeChosen)['body'];
+        $this->assertStringNotContainsString('>Questions<', $documentsPage, 'The stepper has no questions step.');
+        $this->assertStringContainsString("/apply/{$id}/step/3", $documentsPage, 'Back goes to the membership type.');
 
         // General Membership: the current COR only. A School ID is no longer asked for, so its upload is refused; a new
         // COR replaces the one from the first page, which is still pending.
@@ -101,8 +106,8 @@ final class HttpWholeFlowsTest extends TestCase
         $head = TestServer::loggedIn('mswhead@agile.test');
         $page = $head->get("/applications/{$id}")['body'];
         $this->assertStringContainsString('Applicant profile', $page);
-        $this->assertStringContainsString('Answers to the registration form', $page);
-        $this->assertStringContainsString('Why do you want to join AGILE?', $page, 'The answers from step 4 are on the profile.');
+        $this->assertStringNotContainsString('Answers to the registration form', $page, 'General Membership has no written answers.');
+        $this->assertStringNotContainsString('Why do you want to join AGILE?', $page);
         $head->follow($head->post("/applications/{$id}/approve", ['remarks' => 'Welcome to AGILE']));
 
         $this->assertSame('approved', $this->application($id)['status']);

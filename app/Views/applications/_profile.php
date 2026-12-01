@@ -40,12 +40,11 @@ $section = (string) ($applicant['section'] ?? '');
         </div>
     </section>
 
-    <section class="plain-section" aria-labelledby="profile-answers">
-        <div class="card__header"><h2 class="card__title" id="profile-answers">Answers to the registration form</h2></div>
-        <div class="card__body">
-            <?php if ($questions === []) : ?>
-                <p class="text-muted">No questions for this application.</p>
-            <?php else : ?>
+    <?php // General Membership asks no written questions: the COR and the MSW Committee Head's decision are enough. ?>
+    <?php if ($questions !== []) : ?>
+        <section class="plain-section" aria-labelledby="profile-answers">
+            <div class="card__header"><h2 class="card__title" id="profile-answers">Answers to the registration form</h2></div>
+            <div class="card__body">
                 <dl class="detail-list detail-list--stacked">
                     <?php foreach ($questions as $question) : ?>
                         <?php $answer = $answers[(int) $question['question_id']] ?? ''; ?>
@@ -55,9 +54,9 @@ $section = (string) ($applicant['section'] ?? '');
                         </div>
                     <?php endforeach; ?>
                 </dl>
-            <?php endif; ?>
-        </div>
-    </section>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <section class="plain-section" aria-labelledby="profile-interview">
         <div class="card__header"><h2 class="card__title" id="profile-interview">Interview</h2></div>
