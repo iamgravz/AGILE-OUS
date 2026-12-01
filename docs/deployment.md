@@ -86,4 +86,3 @@ Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Tas
 - [ ] Log in as the Administrator: the sign-in code email must arrive within a minute. If it does not, fix SMTP before anyone else logs in.
 - [ ] Apply once as a guest and track it with the code, then reject that test application.
 - [ ] Ask AGILE's adviser to review the Privacy Notice, and replace the seeded mission and vision in Settings.
-- [ ] Remove `jobs/test_notify.php` from the server (it already refuses to run in production).

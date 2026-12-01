@@ -3386,50 +3386,6 @@ html:not(.no-glass) body:has(.topbar .dropdown:not(.dropdown--static) > .dropdow
 }
 
 /* Registration: the same stage around the auth card. */
-.auth-page--glass {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background-color: var(--ink);
-    background-image: url("../img/grid.svg");
-    color: var(--ink-text);
-}
-
-.auth-page--glass > * {
-    position: relative;
-    z-index: 1;
-}
-
-.auth-page--glass .brand,
-.auth-page--glass .brand:hover,
-.auth-page--glass .auth-page__links a {
-    color: var(--ink-strong);
-}
-
-.auth-page--glass::before,
-.auth-page--glass::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    width: 1px;
-    height: 1px;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.auth-page--glass::before {
-    top: 20%;
-    left: 22%;
-    background: var(--glow-maroon);
-    box-shadow: 0 0 110px 110px var(--glow-maroon);
-}
-
-.auth-page--glass::after {
-    right: 22%;
-    bottom: 15%;
-    background: var(--glow-gold);
-    box-shadow: 0 0 110px 90px var(--glow-gold);
-}
 
 /* ---------- Fluid pages: nothing is centered, and only text and inputs are capped ---------- */
 

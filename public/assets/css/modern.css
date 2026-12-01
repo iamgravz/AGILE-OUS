@@ -107,8 +107,6 @@
     overflow: hidden;
 }
 
-
-
 .app-main .card__title,
 .docs__main h2 {
     letter-spacing: -0.01em;
@@ -216,7 +214,6 @@
  * Login, registration, apply, Track Status and Ask for Help keep their card and Iskobot as designed; only the ground
  * behind them changes from near-black ink to the same navy as the bands. The grid and the maroon and gold glows stay.
  */
-.glass-stage,
-.auth-page--glass {
+.glass-stage {
     background-color: #12223a;
 }

@@ -161,7 +161,7 @@ final class AuthController
 
     public function showLogin(Request $request): Response
     {
-        // The site's own layout, so login looks like the other public pages. The registration steps keep layouts/auth.
+        // The site's own layout, so login looks like the other public pages, as do the password and registration steps.
         return Response::html(View::render('auth/login', [], 'layouts/public'));
     }
 

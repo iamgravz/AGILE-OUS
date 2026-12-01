@@ -731,8 +731,7 @@ a.px-card:hover,
 
 /* ---------- Login, registration, Track Status, Ask for Help: a light stage ---------- */
 
-.glass-stage,
-.auth-page--glass {
+.glass-stage {
     --color-focus-inner: #fff;
     --glow-maroon: rgb(139 30 36 / 10%);
     --glow-gold: rgb(212 167 44 / 16%);
@@ -742,26 +741,22 @@ a.px-card:hover,
     color: var(--color-text);
 }
 
-.glass-stage h1,
-.auth-page--glass h1 {
+.glass-stage h1 {
     color: var(--color-text);
 }
 
-.glass-stage .portal-lead,
-.auth-page--glass .portal-lead {
+.glass-stage .portal-lead {
     color: var(--color-text-muted);
 }
 
-.glass-stage .glass,
-.auth-page--glass .glass {
+.glass-stage .glass {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     box-shadow: var(--shadow-lg);
 }
 
-.glass-stage .alert,
-.auth-page--glass .alert {
+.glass-stage .alert {
     background: var(--color-surface);
 }
 

@@ -17,7 +17,7 @@ Every job refuses the web, holds a lock so runs cannot overlap, and is safe to r
 | `eligibility_reminders.php` | Daily 09:00 during screening | Officers who have not submitted, and marks incomplete after the deadline and grace days |
 | `application_reminders.php` | Daily 09:00 | One daily digest to MSW staff about applications waiting over 3 days; a reminder with a fresh edit link every 3 days for applications For Revision; a reminder to create an account 7 and 14 days after approval |
 
-Not scheduled: `create_user.php`, `generate_key.php` and `test_notify.php` are run by hand.
+Not scheduled: `create_user.php`, `generate_key.php` and `preflight.php` are run by hand.
 
 ## Running jobs by hand
 
