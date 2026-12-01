@@ -1,7 +1,7 @@
 /*
  * One look for every page, after the public pages (portal.css): the sidebar pages and the long public pages take the
  * same flat navy band with a gold rule, small uppercase mono eyebrows and mono table headings. Corners stay at the 8px
- * token and nothing lifts on hover (docs/PROJECT_CONTEXT.md §12.1). Loaded on every page after layout.css.
+ * token and nothing lifts on hover (docs/project-context.md §12.1). Loaded on every page after layout.css.
  */
 
 :root {

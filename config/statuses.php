@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Every status in PROJECT_CONTEXT.md section 8: code => [label, badge tone]. Used by status_badge().
+// Every status in project-context.md section 8: code => [label, badge tone]. Used by status_badge().
 return [
     'draft' => ['Draft', 'neutral'],
     'submitted' => ['Submitted', 'info'],

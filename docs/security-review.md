@@ -1,6 +1,6 @@
 # Security and privacy review
 
-Step 22, November 1, 2026. Reviewed against `docs/PROJECT_CONTEXT.md` §6, §7, §11, §13 and the OWASP Top 10 (2021).
+Step 22, November 1, 2026. Reviewed against `docs/project-context.md` §6, §7, §11, §13 and the OWASP Top 10 (2021).
 
 **Result:** 7 High or Medium findings, all fixed. 12 Low findings: 4 fixed, 8 open and accepted, with the reason beside each. One of the 8, the retention schedule (L-05), needs a decision from AGILE.
 
@@ -57,7 +57,7 @@ A lead that turned out fine: notifications do not poll the server, so they canno
 
 | What | How | Result |
 |---|---|---|
-| Existing and new tests | PHPUnit, HTTP and browser suites on a scratch database. See `docs/PROGRESS.md`. | Pass |
+| Existing and new tests | PHPUnit, HTTP and browser suites on a scratch database. See `docs/development-log.md`. | Pass |
 | Route rules, session rules, login limit, seeded login, encryption, migration | `tests/SecurityReviewTest.php` | Pass |
 | Other logins ending, disabled accounts on public routes, headers, encrypted file names | HTTP suite | Pass |
 | Error page with the database down | Three `APP_ENV` and `APP_DEBUG` combinations | Pass |

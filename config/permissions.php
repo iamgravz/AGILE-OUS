@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Default role-permission mapping from PROJECT_CONTEXT.md section 6. The guest role has no permissions.
+// Default role-permission mapping from project-context.md section 6. The guest role has no permissions.
 return [
     'application.submit' => [
         'description' => 'Submit a membership application',

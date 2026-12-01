@@ -33,14 +33,14 @@ Seven modules:
 ## §2 Development rules
 
 1. **Stack is locked** (§3). No Laravel/Symfony/React/Tailwind/jQuery. Plain PHP 8 custom MVC + vanilla JS + custom CSS.
-2. **One step at a time.** Each step builds only its own scope; anything found outside it goes under "Notes for later" in `docs/PROGRESS.md`.
+2. **One step at a time.** Each step builds only its own scope; anything found outside it goes under "Notes for later" in `docs/development-log.md`.
 3. **Small files, clear names.** PSR-12, `declare(strict_types=1);`, namespaces under `App\` (PSR-4 via Composer). One class per file.
 4. **Security is not optional** (§11): PDO prepared statements only, `e()` escaping in every view, CSRF token on every POST, RBAC check on every protected route **and** inside the service method.
 5. **Business rules live in `app/Services`**, never in controllers or views. Controllers: validate input → call service → render/redirect.
 6. **Every sensitive action is audit-logged** via `AuditService::log()`.
 7. **Every status change goes through the allowed transitions** in §8. Invalid transition = exception, not a silent update.
 8. **No fake data in production code.** Seeded data only in `database/seeds/`.
-9. **At the end of every step**, `docs/PROGRESS.md` records what was built, the files touched, how to test and known issues.
+9. **At the end of every step**, `docs/development-log.md` records what was built, the files touched, how to test and known issues.
 10. **Ambiguous requirements are confirmed with AGILE** before they are built.
 11. **Every screen follows §12.1** (design direction). Never use the patterns in its Avoid list, even if they seem "modern".
 
@@ -80,7 +80,7 @@ Seven modules:
 /storage             uploads/, credentials/, mail/, logs/, backups/, cache/   ← NOT web-accessible
 /database            schema.sql, migrations/, seeds/
 /tests               PHPUnit tests + docs/test-cases.md
-/docs                PROJECT_CONTEXT.md, PROGRESS.md
+/docs                project-context.md, development-log.md
 .env / .env.example  secrets (DB, APP_KEY, ENCRYPTION_KEY, MAIL_*), .env is git-ignored
 ```
 
@@ -343,7 +343,7 @@ APP_APPROVED for someone without an account says: "Create your AGILE account at 
 **Use**
 - Fonts (self-hosted woff2 in `public/assets/fonts/`, no CDN): **IBM Plex Sans** 400/500/600 and 400 italic for text, **IBM Plex Mono** 400/500 for codes, IDs, numbers, timestamps and eyebrows. Type scale: 12 (eyebrows and table headers only) / 14 / 16 / 18 / 22 / 28 / 36 px.
 - Colors: every color is a custom property in `public/assets/css/tokens.css`. The site is light only. Primary maroon `#8B1E24` (hover `#6E161B`, on dark surfaces `#E5676D`); gold `#D4A72C` for the active nav indicator, focus ring and current wizard step; sidebar ink `#0D1117` with `#C9D1D9` text; canvas `#F6F8FA`; muted semantic colors. Every text and background pair is at least 4.5:1.
-- No dark mode (removed Nov 19, 2026 at AGILE's request). `theme-init.js` only restores the sidebar state before paint; it is a file because the CSP blocks inline scripts.
+- No dark mode (removed Nov 19, 2026 at AGILE's request). `sidebar-state.js` only restores the sidebar state before paint; it is a file because the CSP blocks inline scripts.
 - Shell: dark sidebar of about 248px that collapses to a 64px icon rail (remembered), logo at the top, user at the bottom, mono uppercase group labels; active item = a lighter row with a gold icon *(update, Nov 23 2026, decided by the project owner: no gold side bars on cards, the sidebar, the table of contents or quotes)*. White top bar of about 56px: menu toggle, breadcrumb "Home › Page", search with a `/` hint (`/` or Ctrl+K), bell, inbox, avatar.
 - Page header: small uppercase eyebrow above a bold title, actions on the right (one outline + one solid primary).
 - Cards: white, 1px border, 8px radius, very soft shadow. Stat cards in a 3-column grid (stacks on mobile). Tables: uppercase gray header on a light band, roomy rows, status pills (color + text), numbers right-aligned, sticky header. Text left-aligned.

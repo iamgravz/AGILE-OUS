@@ -6,7 +6,7 @@ namespace App\Services;
 
 use DomainException;
 
-/** Allowed applicant document transitions from PROJECT_CONTEXT.md section 8. */
+/** Allowed applicant document transitions from project-context.md section 8. */
 final class DocumentStatus
 {
     private const TRANSITIONS = [

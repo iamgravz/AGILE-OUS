@@ -1,6 +1,6 @@
 # AGILE Membership and Student Welfare Management System
 
-Web application for the Academic Guild of IT Learners and Experts (AGILE), the BSIT student organization of the PUP Open University System. The full specification is in [docs/PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and build progress is in [docs/PROGRESS.md](PROGRESS.md).
+Web application for the Academic Guild of IT Learners and Experts (AGILE), the BSIT student organization of the PUP Open University System. The full specification is in [docs/project-context.md](project-context.md), and build progress is in [docs/development-log.md](development-log.md).
 
 ## What it does
 

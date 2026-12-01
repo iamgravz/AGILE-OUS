@@ -256,6 +256,6 @@ return static function (PDO $db): void {
     /* ---------- L8: what the guest role is for. ---------- */
 
     $db->exec("UPDATE roles SET role_name = 'Guest / Applicant (no account)',
-        description = 'The public in the role matrix: no account and no permissions. Also holds disabled accounts retired by migration 003, kept for the audit trail.'
+        description = 'The public in the role matrix: no account and no permissions. Also holds disabled accounts retired by the 2026_10_31_03 migration, kept for the audit trail.'
         WHERE slug = 'guest'");
 };

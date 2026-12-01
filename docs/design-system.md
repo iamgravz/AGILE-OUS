@@ -2,7 +2,7 @@
 
 The look of the signed-in area (the pages with the sidebar) is an enterprise SaaS one: dense, flat and calm, in the
 manner of Linear, Stripe and Vercel. The public site uses the same tokens with its own, roomier layout. Decided by the
-project owner on Nov 30, 2026; see the update note at the top of `PROJECT_CONTEXT.md`.
+project owner on Nov 30, 2026; see the update note at the top of `project-context.md`.
 
 No framework, build step or CDN: plain CSS files, PHP view partials and a little JavaScript, all served from this site
 (the Content Security Policy allows nothing else).
