@@ -1,5 +1,5 @@
 -- AGILE Membership and Student Welfare Management System
--- MySQL 8 / InnoDB / utf8mb4_unicode_ci. Tables are in foreign-key-safe order and follow PROJECT_CONTEXT.md section 9.
+-- MySQL 8 / InnoDB / utf8mb4_unicode_ci. Tables are in foreign-key-safe order and follow project-context.md section 9.
 -- Foreign keys are RESTRICT, except the two pure join tables (role_permissions, user_permissions), which CASCADE.
 -- Encrypted columns hold AES-256-GCM ciphertext encoded as base64.
 

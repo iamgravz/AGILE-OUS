@@ -1,6 +1,6 @@
 # Test cases
 
-TC-01 to TC-35 from `docs/PROJECT_CONTEXT.md` §13, and which test covers each business rule in §7.
+TC-01 to TC-35 from `docs/project-context.md` §13, and which test covers each business rule in §7.
 
 ## How to run them
 
@@ -100,4 +100,4 @@ Tests cannot judge these, so go through them once on your real site:
 
 **§8 status lifecycles:** `TransitionMapsTest::testOnlySectionEightMovesAreAllowed` checks every pair of statuses for all ten maps.
 
-**§6 permissions:** `HttpAccessTest::testEveryProtectedRouteFollowsSectionSix` checks every protected route for every seeded role over real HTTP, against the table in `docs/PROJECT_CONTEXT.md`.
+**§6 permissions:** `HttpAccessTest::testEveryProtectedRouteFollowsSectionSix` checks every protected route for every seeded role over real HTTP, against the table in `docs/project-context.md`.

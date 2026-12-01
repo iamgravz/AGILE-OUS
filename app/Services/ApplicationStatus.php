@@ -6,7 +6,7 @@ namespace App\Services;
 
 use DomainException;
 
-/** Allowed membership application transitions from PROJECT_CONTEXT.md section 8. */
+/** Allowed membership application transitions from project-context.md section 8. */
 final class ApplicationStatus
 {
     private const TRANSITIONS = [

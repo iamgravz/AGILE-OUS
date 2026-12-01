@@ -1,4 +1,4 @@
-# Alignment report: steps 1-19 and every update, against docs/PROJECT_CONTEXT.md
+# Alignment report: steps 1-19 and every update, against docs/project-context.md
 
 Audit date: October 31, 2026. Phase 1 only: apart from this report, no code, docs or real data were changed for this audit. It also covers UI G1 and EMAIL E1, which came after the plan's list. Where this plan and the master copy differ, the master copy wins.
 
@@ -186,14 +186,14 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 109 | §13 | TC-33 | Can pass now | Yes. `tests/CredentialApprovalTest.php`, Rework HTTP. | OK |  |  |
 | 110 | §13 | TC-34 | Can pass now | Yes. Rework HTTP. | OK |  |  |
 | 111 | §13 | TC-35 | Can pass now | Yes. Rework HTTP. | OK |  |  |
-| 112 | Docs | PROGRESS.md | Steps 1-19 and every update | Steps 1-19, Rework, R1, R3, R2, R4, P1, G1, E1 are all listed. | OK |  |  |
+| 112 | Docs | development-log.md | Steps 1-19 and every update | Steps 1-19, Rework, R1, R3, R2, R4, P1, G1, E1 are all listed. | OK |  |  |
 | 113 | Docs | README.md | Matches the code | Install, setup and job commands match. | OK |  |  |
 
 ---
 
 # Earlier report (first alignment check, kept for history)
 
-# Alignment report: steps 1-19 and the rework, against docs/PROJECT_CONTEXT.md
+# Alignment report: steps 1-19 and the rework, against docs/project-context.md
 
 Audit date: October 31, 2026. Phase 1 only: no code, docs (other than this file) or real data were changed to make this report.
 

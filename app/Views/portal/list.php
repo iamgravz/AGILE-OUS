@@ -129,7 +129,7 @@ if ($type === 'event' && $lead !== null) {
 <?php elseif ($type === 'publication') : ?>
     <?php if ($lead !== null) : ?>
         <section class="px-section" aria-label="Latest">
-            <?= $this->partial('portal/_px_post', ['post' => $lead, 'feature' => true]) ?>
+            <?= $this->partial('portal/_post_list_item', ['post' => $lead, 'feature' => true]) ?>
         </section>
     <?php endif; ?>
     <?php if ($posts !== []) : ?>
@@ -153,13 +153,13 @@ if ($type === 'event' && $lead !== null) {
 <?php else : ?>
     <?php if ($lead !== null) : ?>
         <section class="px-section" aria-label="Lead story">
-            <?= $this->partial('portal/_px_post', ['post' => $lead, 'feature' => true]) ?>
+            <?= $this->partial('portal/_post_list_item', ['post' => $lead, 'feature' => true]) ?>
         </section>
     <?php endif; ?>
     <?php if ($posts !== []) : ?>
         <ul class="px-grid" role="list">
             <?php foreach ($posts as $post) : ?>
-                <li><?= $this->partial('portal/_px_post', ['post' => $post]) ?></li>
+                <li><?= $this->partial('portal/_post_list_item', ['post' => $post]) ?></li>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>

@@ -72,7 +72,7 @@ The full §9 schema (41 tables, 68 foreign keys), a shared PDO layer with transa
 ### Test results
 These ran on a temporary MySQL 8.0.45 server, not the real one, because the root password was not available on this computer:
 - `setup.php --fresh` runs without errors. Running without `--fresh` afterward changes nothing. `--fresh` is refused in production.
-- `role_permissions` matches the §6 table parsed directly from `PROJECT_CONTEXT.md`: 30 codes, 60 rows.
+- `role_permissions` matches the §6 table parsed directly from `project-context.md`: 30 codes, 60 rows.
 - Tables and columns match §9. All 31 additions are in `docs/database.md`.
 - Foreign key rules and indexes were checked through `information_schema`.
 - `Database::transaction` and `BaseRepository` were exercised by a throwaway script, including rejected `orderBy` values. No PHPUnit tests exist yet.
@@ -90,7 +90,7 @@ These ran on a temporary MySQL 8.0.45 server, not the real one, because the root
 - `org.mission` and `org.vision` are seeded wording.
 
 ### Notes for later
-- Still undecided: encryption coverage of welfare data (`subject`, remarks, attachment files), who decides the MSW Head's own eligibility, and an account permission so applicants can edit their profile (FR-MEM-11). The schema and §6 mapping follow `PROJECT_CONTEXT.md` as written until these are decided.
+- Still undecided: encryption coverage of welfare data (`subject`, remarks, attachment files), who decides the MSW Head's own eligibility, and an account permission so applicants can edit their profile (FR-MEM-11). The schema and §6 mapping follow `project-context.md` as written until these are decided.
 - A later step should fill in `users.contact_no` handling: §9 makes it required, so registration must collect it.
 
 ## Step 3 of 24: Design system and page layouts (Oct 30, 2026)
@@ -286,7 +286,7 @@ Open http://localhost:8000/login and use the "Log in as..." buttons.
 
 ### Test results
 HTTP and browser checks ran on a throwaway database, which was then dropped. PHPUnit also ran on the real database, whose row counts stayed the same.
-- `AccessMatrixTest`: 15 tests and 295 assertions pass. It reads the §6 table directly from `PROJECT_CONTEXT.md`.
+- `AccessMatrixTest`: 15 tests and 295 assertions pass. It reads the §6 table directly from `project-context.md`.
 - 467 HTTP checks pass, covering every seeded user's sidebar and every sidebar URL, 403 pages and audit rows, TC-20, notifications, and the switcher in local and production.
 - 98 browser checks pass at 360, 768 and 1366px, including the live bell.
 - The Step 5 suite still passes: 134 HTTP and 91 browser checks.
@@ -482,7 +482,7 @@ These ran on throwaway databases, which were then dropped. No PHPUnit tests were
 - **Apply buttons are hidden** for logged-in roles without `application.submit`.
 
 ### Known issues
-- The Privacy Notice is a draft written from `PROJECT_CONTEXT.md`. It needs review by AGILE's adviser or data privacy officer, and its retention wording has no fixed period.
+- The Privacy Notice is a draft written from `project-context.md`. It needs review by AGILE's adviser or data privacy officer, and its retention wording has no fixed period.
 - Mission, vision and committee descriptions are seeded wording, and the contact email is a placeholder.
 - `/application` and `/welfare/new` are placeholders until their steps.
 - Open Graph images use `APP_URL`, so they only work for outside sites once the system is hosted.
@@ -503,7 +503,7 @@ A six-step application wizard with server-side drafts, full validation at submit
 - `app/Models/`: `ApplicationQuestionRepository`, `ApplicationAnswerRepository`, `ApplicationDocumentRepository`
 - `app/Views/membership/`: `index`, `show`, `_summary`
 - `app/Views/membership/apply/`: `step1` to `step6`, `success`, `_stepper`, `_actions`, `_question`, `_doc_upload`
-- `database/migrations/001_application_wizard_columns.php`, `tests/ApplicationRulesTest.php`
+- `database/migrations/2026_10_31_01_application_wizard_columns.php`, `tests/ApplicationRulesTest.php`
 
 ### Files changed
 - `database/schema.sql`, `database/setup.php` (runs migrations), `database/seeds/application_questions.php`, `docs/database.md`
@@ -529,7 +529,7 @@ These ran on throwaway databases, which were then dropped.
 - The revision flow and Under Review states were tested by setting statuses directly, because reviewers arrive in step 11.
 
 ### Decisions made
-- **Two columns were added to `membership_applications`:** `wizard_step` and `enrollment_confirmed_at`. §9 had nowhere to keep the resume point or the BR-01 confirmation. They are in `docs/database.md`, but `PROJECT_CONTEXT.md` §9 still needs them.
+- **Two columns were added to `membership_applications`:** `wizard_step` and `enrollment_confirmed_at`. §9 had nowhere to keep the resume point or the BR-01 confirmation. They are in `docs/database.md`, but `project-context.md` §9 still needs them.
 - **Year level moved from `common` to a new `academic` role type,** because step 2 asks it. The seeder moves the existing row.
 - **The tracking code is created with the draft,** because the column is `NOT NULL`. It is only shown after submitting and drafts cannot be tracked. A resubmission keeps the same code.
 - **BR-02 counts submitted, under review, for revision and approved as active.** Rejected and withdrawn applications do not block a new one.
@@ -611,9 +611,9 @@ These ran on throwaway databases, which were then dropped.
 - Step 14 replaces the Evaluations and Interviews placeholders and handles approved vacancy applications.
 
 ### After step 11
-- `PROJECT_CONTEXT.md` §9 now lists `wizard_step` and `enrollment_confirmed_at`.
+- `project-context.md` §9 now lists `wizard_step` and `enrollment_confirmed_at`.
 - `ENCRYPTION_KEY` is set in `.env` (not committed). Welfare data cannot be read without it, so it needs a safe copy outside the project.
-- **Welfare encryption decided:** subject, closing remarks, referral and follow-up remarks, and attachment files are encrypted, along with the fields already listed. `welfare_cases.subject` is now `TEXT` (`database/migrations/002_encrypted_welfare_subject.php`). The service must limit it to 150 characters before encrypting. Staff cannot search by subject.
+- **Welfare encryption decided:** subject, closing remarks, referral and follow-up remarks, and attachment files are encrypted, along with the fields already listed. `welfare_cases.subject` is now `TEXT` (`database/migrations/2026_10_31_02_encrypted_welfare_subject.php`). The service must limit it to 150 characters before encrypting. Staff cannot search by subject.
 - **MSW Head eligibility decided:** the President verifies and decides the MSW Head's own screening only, through the new `eligibility.decide_msw_head` permission. The MSW Head must be blocked from their own screening. The eligibility step builds this.
 - `welfare_attachments.original_name`, `referrals.referred_to` and `welfare_case_history` values stay plain text. The welfare step must not copy encrypted content into the history.
 - The welfare step needs a way to encrypt files: `EncryptionService` handles strings, and `FileStorageService` stores files as they are.
@@ -638,7 +638,7 @@ Digital ID and certificate PDFs with QR codes, issued on approval; reissue and r
 - `app/Core/Database.php` (`onRollback`), `app/Models/MemberRepository.php`, `app/Models/CommitteeRepository.php`
 - `app/Controllers/`: `FileController`, `AccountController`; `app/Views/account/index.php`
 - `config/routes.php`, `config/permissions.php`, `config/statuses.php`
-- `docs/PROJECT_CONTEXT.md` (§6), `tests/AccessMatrixTest.php`, `public/assets/css/app.css`
+- `docs/project-context.md` (§6), `tests/AccessMatrixTest.php`, `public/assets/css/app.css`
 
 ### How to test
 ```
@@ -762,7 +762,7 @@ The Evaluations tab with the rubric from settings, a server-calculated weighted 
 - `app/Controllers/ApplicationsController.php`
 - `app/Views/applications/show.php`, `app/Views/recruitment/_history.php`
 - `config/routes.php`, `config/menu.php`, `config/statuses.php`
-- `docs/PROJECT_CONTEXT.md` (§8), `tests/RecruitmentTest.php`, `public/assets/css/app.css`
+- `docs/project-context.md` (§8), `tests/RecruitmentTest.php`, `public/assets/css/app.css`
 
 ### How to test
 ```
@@ -888,7 +888,7 @@ The confidential workspace for the MSW Committee Head and the President: a queue
 - `app/Core/Router.php`, `app/Services/WelfareService.php`
 - `app/Models/`: `WelfareCaseRepository`, `WelfareAttachmentRepository`, `UserRepository`
 - `config/routes.php`, `config/statuses.php`
-- `docs/PROJECT_CONTEXT.md` (§9, §11), `public/assets/css/app.css`
+- `docs/project-context.md` (§9, §11), `public/assets/css/app.css`
 
 ### How to test
 ```
@@ -942,7 +942,7 @@ Academic terms with one current term; Start Screening, which shows the covered o
 - `jobs/eligibility_reminders.php`, `jobs/role_expiration_reminders.php`, `tests/EligibilityTest.php`
 
 ### Files changed
-- `database/schema.sql` (new `eligibility_documents` table), `docs/database.md`, `docs/PROJECT_CONTEXT.md` (§9)
+- `database/schema.sql` (new `eligibility_documents` table), `docs/database.md`, `docs/project-context.md` (§9)
 - `app/Services/`: `MembershipService`, `MemberRecordsService`, `FileAccessPolicy`
 - `app/Models/NotificationRepository.php`
 - `app/Controllers/`: `DashboardController`, `FileController`
@@ -1050,7 +1050,7 @@ These ran on throwaway databases, which were then dropped.
 
 ## Rework before Step 20: applying without an account, who decides, account approval, and the look (Oct 31, 2026)
 
-The owner uploaded a new PROJECT_CONTEXT and then added rules for who decides and for account approval. The new file is merged into `docs/PROJECT_CONTEXT.md`; everything built earlier stays, as marked additions.
+A new project context was uploaded and then added rules for who decides and for account approval. The new file is merged into `docs/project-context.md`; everything built earlier stays, as marked additions.
 
 ### What changed
 - **Apply without an account (BR-18).** `/apply` is public: name, email and student number, then a 6-digit code, then the same six steps. New tables `applicants` and `application_access_links`. `membership_applications.user_id` is now nullable, with `applicant_id` beside it. The `applicant` role and its dashboard are gone.
@@ -1058,7 +1058,7 @@ The owner uploaded a new PROJECT_CONTEXT and then added rules for who decides an
 - **Who decides (BR-20).** The head of the vacancy's committee decides its applications. The MSW Head decides general membership, executive and MSW positions, committees with no head, and heads applying to their own committee. Others see no buttons and a forced attempt returns 403 and is logged. The decider is emailed when the application is under review and every required document is verified. Accepting is not appointing: the MSW Head still approves the appointment.
 - **Account approval (BR-21).** `/register` is back, with an email code first. Every new account is pending, including those created when an application is approved. The MSW Head uses "New accounts for approval" at `/accounts/approvals`. A rejection needs a reason.
 - **Design (section 12.1).** Three self-hosted fonts in `public/assets/fonts/`, one type scale, PUP maroon with one gold rule, 4px corners, shadows only on dropdowns, modals and toasts. Sections are separated by rules and space, not cards. Dashboard tiles became one list of figures. No welcome card, no sidebar or button icons. Dense tables with sticky headers. PH date format. Page titles name the job. The login robot stays, as the owner decided.
-- **Migration.** `database/migrations/003_accounts_only_on_approval.php` moves people with the old applicant role to `applicants`. Their user rows stay, disabled, with a placeholder email and no student number, because the audit trail points at them and the real email must be free.
+- **Migration.** `database/migrations/2026_10_31_03_accounts_only_on_approval.php` moves people with the old applicant role to `applicants`. Their user rows stay, disabled, with a placeholder email and no student number, because the audit trail points at them and the real email must be free.
 
 ### Decisions made
 - **People without an account apply for general membership only.** Positions need a login, as section 6 says.
@@ -1092,8 +1092,8 @@ Full findings are in `docs/alignment-report.md`. Row numbers below refer to it.
 - **Row 16:** tests added for tokens, the limit, BR-02, the CHECK constraint, revoking, and guest cases joining an account. The suites that stopped early were updated.
 
 ### Files
-- **New:** `database/migrations/004_alignment_fixes.php`, `jobs/run.php`, `app/Views/membership/apply/withdraw.php`, `docs/alignment-report.md`.
-- **Changed:** `EmailQueueService`, `TrackingService`, `TrackController`, `MembershipApplicationRepository`, `MembershipService`, `ApplicantAccessService`, `ApplyController`, `FileController`, `FileAccessPolicy`, `AccountApprovalService`, `config/routes.php`, `app/helpers.php`, `database/schema.sql`, `portal/track`, `membership/apply/start`, `step5`, `_summary`, `tests/AccountsAndDecisionsTest.php`, `docs/PROJECT_CONTEXT.md`.
+- **New:** `database/migrations/2026_10_31_04_alignment_fixes.php`, `jobs/run.php`, `app/Views/membership/apply/withdraw.php`, `docs/alignment-report.md`.
+- **Changed:** `EmailQueueService`, `TrackingService`, `TrackController`, `MembershipApplicationRepository`, `MembershipService`, `ApplicantAccessService`, `ApplyController`, `FileController`, `FileAccessPolicy`, `AccountApprovalService`, `config/routes.php`, `app/helpers.php`, `database/schema.sql`, `portal/track`, `membership/apply/start`, `step5`, `_summary`, `tests/AccountsAndDecisionsTest.php`, `docs/project-context.md`.
 
 ### Test results
 PHPUnit 179 tests pass. Rework suite: HTTP 157 and browser 688 pass. Migrations 003 and 004 were tested on a copy of the real database. The earlier suites are summarized in the report.
@@ -1124,7 +1124,7 @@ Most of this was already built in the rework before Step 20: no applicant role, 
 
 ### Files
 - **New:** `app/Services/MemberRegistrationService.php`, `app/Views/auth/register_password.php`, `jobs/create_user.php`, the migration above.
-- **Changed:** `AuthController`, `AuthService`, `AccountApprovalService`, `GuestVerificationService`, `EmailQueueService`, `MembershipService`, `MemberRecordsService`, `TrackingService`, `PortalController`, `MemberRepository`, `MembershipApplicationRepository`, `ReportRepository`, `auth/register`, `auth/register_verify`, `auth/login`, `layouts/public`, `membership/apply/start`, `members/show`, `members/_profile`, `portal/track`, `config/routes.php`, `database/schema.sql`, `database/setup.php`, migration 003, `database/seeds/email_templates.php`, `jobs/run.php`, `tests/AccountsAndDecisionsTest.php`, `docs/PROJECT_CONTEXT.md`, `docs/database.md`, `README.md`.
+- **Changed:** `AuthController`, `AuthService`, `AccountApprovalService`, `GuestVerificationService`, `EmailQueueService`, `MembershipService`, `MemberRecordsService`, `TrackingService`, `PortalController`, `MemberRepository`, `MembershipApplicationRepository`, `ReportRepository`, `auth/register`, `auth/register_verify`, `auth/login`, `layouts/public`, `membership/apply/start`, `members/show`, `members/_profile`, `portal/track`, `config/routes.php`, `database/schema.sql`, `database/setup.php`, migration 2026_10_31_03, `database/seeds/email_templates.php`, `jobs/run.php`, `tests/AccountsAndDecisionsTest.php`, `docs/project-context.md`, `docs/database.md`, `README.md`.
 
 ### Decisions made
 - **Registered accounts wait for the MSW Head.** R1's DONE WHEN says "logged in as General Member", but BR-21 in the context file says the account is pending, and the context file wins. They log in once it is approved.
@@ -1174,7 +1174,7 @@ R1 already built approval with no account and the three-step `/register`. R3 add
 
 ### Files
 - **New:** `CredentialApprovalsController`, `app/Views/credentials/approvals.php`, `public/assets/js/credential-approvals.js`, `jobs/credential_digest.php`, `docs/scheduling.md`, `tests/CredentialApprovalTest.php`, the migration.
-- **Changed:** `CredentialService`, `CredentialRepository`, `FileAccessPolicy`, `FileController`, `MemberRecordsService`, `MembersController`, `DashboardService`, `MembershipService`, `config/routes.php`, `config/menu.php`, `config/permissions.php`, `database/schema.sql`, `database/seeds/email_templates.php`, `layouts/dashboard`, `members/_profile`, `members/show`, `portal/verify`, `credentials/id_card`, `credentials/certificate`, `app.css`, `tests/MemberRoleTest.php`, `tests/AccessMatrixTest.php`, `docs/PROJECT_CONTEXT.md`, `docs/database.md`.
+- **Changed:** `CredentialService`, `CredentialRepository`, `FileAccessPolicy`, `FileController`, `MemberRecordsService`, `MembersController`, `DashboardService`, `MembershipService`, `config/routes.php`, `config/menu.php`, `config/permissions.php`, `database/schema.sql`, `database/seeds/email_templates.php`, `layouts/dashboard`, `members/_profile`, `members/show`, `portal/verify`, `credentials/id_card`, `credentials/certificate`, `app.css`, `tests/MemberRoleTest.php`, `tests/AccessMatrixTest.php`, `docs/project-context.md`, `docs/database.md`.
 
 ### Decisions made
 - **Added `digital_credentials.reason`,** because the screen shows and filters by it and R2's column list had nowhere to keep it.
@@ -1220,7 +1220,7 @@ R1 already built approval with no account and the three-step `/register`. R3 add
 - **Layouts:** dark public header and home band with a line grid, footer with TODO markers, dark sidebar with small icons and a gold active bar, white top bar with mono path and search with the `/` shortcut.
 - **Helpers:** `date_ph()`, `time_ph()` and `datetime_ph()`, used in all views.
 - **`/styleguide`** shows the new type and ink colors.
-- **`docs/PROJECT_CONTEXT.md` §12.1** now records this direction, so the file and the code agree.
+- **`docs/project-context.md` §12.1** now records this direction, so the file and the code agree.
 
 ### Decisions made
 - **Followed P1 where it differed from §12.1,** because P1 is newer. The file had no ink, canvas or maroon-on-dark values, so these were chosen and written into §12.1. They all live in one `:root` block.
@@ -1243,10 +1243,10 @@ R1 already built approval with no account and the three-step `/register`. R3 add
 ### What changed
 - **CSS split:** `tokens.css` (fonts, all colors, light and dark), `components.css`, `layout.css`. `app.css` is gone, along with the rules these replace.
 - **Shell:** sidebar with a 64px icon rail (remembered), top bar with breadcrumb, search, dark-mode toggle, bell, inbox and avatar. Page header with eyebrow.
-- **JS:** `theme-init.js` (before paint), dark mode, sidebar rail, `/` and Ctrl+K in `app.js`, charts in theme colors in `dashboards.js`.
+- **JS:** `sidebar-state.js` (before paint), dark mode, sidebar rail, `/` and Ctrl+K in `app.js`, charts in theme colors in `dashboards.js`.
 - **Dashboards:** "Needs your action" first, stat cards, area chart with a real month-over-month chip, Recent activity from the user's own notifications.
 - **Helpers:** `time_ago()` and `initials_avatar()`.
-- **Docs:** §12 and §12.1 in `PROJECT_CONTEXT.md`; new `docs/sad-updates.md`.
+- **Docs:** §12 and §12.1 in `project-context.md`; new `docs/sad-updates.md`.
 
 ### Decisions made
 - **The theme script is a file, not inline.** The CSP blocks inline scripts, and loosening it for this would weaken §11. A blocking file does the same job.
@@ -1296,7 +1296,7 @@ The full report is in `docs/alignment-report.md`. Verdict: ready for step 20. Th
 
 ### What changed
 - **Lost files:** the eligibility PDF and credentials 3 and 4 are back. No database rows changed.
-- **BR-10:** the only active MSW Committee Head cannot lose the role, by ineligibility or by appointment. Recorded in `docs/PROJECT_CONTEXT.md`.
+- **BR-10:** the only active MSW Committee Head cannot lose the role, by ineligibility or by appointment. Recorded in `docs/project-context.md`.
 - **`jobs/application_reminders.php`:** now also reminds MSW staff about applications waiting over 3 days, and reminds people whose application is For Revision. Each at most once a day. Without an account, the person gets a fresh edit link, which replaces the old one.
 - **`authorize_any()` in `app/helpers.php`:** a permission check on `CredentialService::issueFor` and `reissue`, and `MembershipService::changeRole`, `expireRole` and `ensureMember`.
 - **Tests:** new `tests/RemindersAndGuardsTest.php`.
@@ -1385,7 +1385,7 @@ PHPUnit 227 tests and 2273 assertions, HTTP 277 passed, browser 1176 passed, all
 
 ### Files
 - **New:** `app/Services/BackupService.php`, `SystemHealthService.php`, `app/Models/JobRunRepository.php`, `app/Controllers/SystemHealthController.php`, `app/Views/admin/system_health.php`, `jobs/backup_database.php`, `docs/restore.md`, `tests/JobsAndBackupTest.php`.
-- **Changed:** all jobs, `jobs/_bootstrap.php`, `jobs/run.php`, `config/app.php`, `config/routes.php`, `config/menu.php`, `.env.example`, `database/schema.sql`, `NotificationRepository`, `MembershipService`, `docs/scheduling.md`, `docs/database.md`, `docs/PROJECT_CONTEXT.md`.
+- **Changed:** all jobs, `jobs/_bootstrap.php`, `jobs/run.php`, `config/app.php`, `config/routes.php`, `config/menu.php`, `.env.example`, `database/schema.sql`, `NotificationRepository`, `MembershipService`, `docs/scheduling.md`, `docs/database.md`, `docs/project-context.md`.
 
 ### How to test
 Run `php database/setup.php` to add `job_runs`, then `php jobs/run.php all` twice, then open System health.
@@ -1436,7 +1436,7 @@ Views, CSS, JS and visible text only. No routes, permissions or database changes
 
 ### Files
 - **New:** `.htaccess`, `app/Services/SessionGuard.php`, `database/migrations/2026_11_01_encrypt_welfare_names.php`, `tests/SecurityReviewTest.php`, `docs/security-review.md`.
-- **Changed:** `public/index.php`, `public/.htaccess`, `app/Core/Session.php`, `app/Core/ErrorHandler.php`, `app/Middleware/AuthMiddleware.php`, `CsrfMiddleware.php`, `app/helpers.php`, `AuthController`, `AuthService`, `ProfileService`, `WelfareService`, `app/Views/welfare/cases/_referrals.php`, `portal/privacy.php`, `eligibility/mine.php`, `database/schema.sql`, `.env.example`, `docs/database.md`, `docs/PROJECT_CONTEXT.md` §11.
+- **Changed:** `public/index.php`, `public/.htaccess`, `app/Core/Session.php`, `app/Core/ErrorHandler.php`, `app/Middleware/AuthMiddleware.php`, `CsrfMiddleware.php`, `app/helpers.php`, `AuthController`, `AuthService`, `ProfileService`, `WelfareService`, `app/Views/welfare/cases/_referrals.php`, `portal/privacy.php`, `eligibility/mine.php`, `database/schema.sql`, `.env.example`, `docs/database.md`, `docs/project-context.md` §11.
 
 ### How to test
 Run `php database/setup.php` first, because the two encrypted columns need widening. Then follow the checklist in the step's reply, and `docs/security-review.md` for what each fix does.
@@ -1455,7 +1455,7 @@ PHPUnit 241 tests, 2498 assertions; HTTP 303 passed; browser 1516 passed; all on
 - **`composer test`:** runs everything, with no time limit.
 - **`tests/TransitionMapsTest.php`:** every pair of statuses for all ten §8 maps, allowed and forbidden.
 - **`tests/BusinessRulesTest.php`:** the rules no test covered directly, plus TC-18 and TC-24.
-- **`tests/HttpAccessTest.php`:** every protected route for every seeded role over real HTTP, compared with the §6 table in `docs/PROJECT_CONTEXT.md`. Also: not logged in goes to login, and every POST route answers 419 without a valid token.
+- **`tests/HttpAccessTest.php`:** every protected route for every seeded role over real HTTP, compared with the §6 table in `docs/project-context.md`. Also: not logged in goes to login, and every POST route answers 419 without a valid token.
 - **`tests/HttpFlowsTest.php`, `HttpWholeFlowsTest.php`:** test cases that need real requests, including applying without an account and the guest welfare flow, start to finish. They use a second database, `agile_ams_test_http_test`.
 - **`docs/test-cases.md`:** TC-01 to TC-35 with steps, expected and actual results, and a table of which tests cover each business rule. `tests/TestCasesDocumentTest.php` fails if a case is missing or a named test does not exist.
 
@@ -1522,7 +1522,7 @@ Run `composer test`, then follow `docs/test-cases.md` for the parts marked Manua
 - **Removed after P7:** ticker, events carousel and countdown, canvas network, rotating tagline, orbit ring and float, button shine, the closing band's glow, and mission and vision on Home (About already shows them, and Home links to them).
 - **Motion:** the hero's grid drift is the only loop, with one still glow and a Pause animation button. Entrances take turns, so two never run at once. With reduced motion the page is static, and with JavaScript off all of it is visible.
 - **Settings > Landing page:** headline, sub-headline, taglines, hero image, join steps and sections to show. Values saved during P7 still work: a saved list containing `intro` loses Gallery, and the old default step wording counts as the new default. No database change.
-- **Files:** `LandingService.php`, `portal/home.php`, `portal/landing/*`, `css/landing.css`, `js/landing.js`, `img/logo-hero.webp`, `img/logo-small.png`, `tests/LandingPageTest.php`. `theme-init.js` adds a `js` class before paint. The header and post cards use the smaller logo.
+- **Files:** `LandingService.php`, `portal/home.php`, `portal/landing/*`, `css/landing.css`, `js/landing.js`, `img/logo-hero.webp`, `img/logo-small.png`, `tests/LandingPageTest.php`. `sidebar-state.js` adds a `js` class before paint. The header and post cards use the smaller logo.
 - **Results:** `composer test` OK, 314 tests, 3118 assertions. Landing browser checks 106 of 106. Regressions: glass 368 and cards 292 all pass, fluid 2025 passed and 4 failed, docs 376 passed and 1 failed.
 - **Those 5 failures are not page faults:** one fluid check measured the first "View all" link rather than the last, and the last one is on the gutter. The docs check wants the heading near the top, but with the thinner footer the page ends first, and the heading is in view at full scroll. The other three are in Known issues.
 - **Lighthouse mobile, home page:** on `php -S` without compression, 87 to 88, LCP 3.5 to 3.6s, CLS 0, TBT 0. Through a local gzip proxy, standing in for a compressing web server, 96, LCP 2.7s, CLS 0.
@@ -1565,8 +1565,8 @@ Re-audit 10/10 (was 7/10). Details and evidence in [database-audit.md](database-
 ### Change: dark mode removed (Nov 19, 2026)
 - Gravz asked to remove the dark theme. The site is light only.
 - Removed: the moon/sun button (`partials/theme_toggle.php`) from the public header and the dashboard top bar, the dark color block in `tokens.css`, the toggle code in `app.js`, the chart recolor in `dashboards.js`, the dark progress-bar and icon rules in `components.css`, and the dark seeded in the style guide.
-- `theme-init.js` now only restores the sidebar state, and deletes a dark choice saved earlier in `localStorage`.
-- Docs updated: `PROJECT_CONTEXT.md` §12, `sad-updates.md`, `test-cases.md`.
+- `sidebar-state.js` now only restores the sidebar state, and deletes a dark choice saved earlier in `localStorage`.
+- Docs updated: `project-context.md` §12, `sad-updates.md`, `test-cases.md`.
 
 ### Change: committees in the nav bar (Nov 19, 2026)
 - "Committees" is in the public nav bar after About, linking to About, "Our committees" (`config/menu.php`).
@@ -1702,7 +1702,7 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **Audit log:** `login.code_sent`, `login.code_failed`, `login.code_locked`, `login.code_limited`, `login.device_trusted`, `login.devices_forgotten`; `login.success` says whether the code or a trusted browser was used.
 - **Cleanup:** `jobs/cleanup_expired.php` deletes used and expired codes after a week, and expired trusted browsers.
 - **Setting:** `LOGIN_CODE=true` (default). `jobs/preflight.php` warns when it is off. Needs working SMTP on the live site (`deployment.md` step 3 and last checks).
-- `LoginCodeService`, `LoginCodeRepository`, `TrustedDeviceRepository`, `AuthService::attempt()` / `completeWithCode()` / `resendLoginCode()`, `AuthController` (4 routes), `auth/login_code.php`, migration `2026_12_02_login_codes.php`.
+- `LoginCodeService`, `LoginCodeRepository`, `TrustedDeviceRepository`, `AuthService::attempt()` / `completeWithCode()` / `resendLoginCode()`, `AuthController` (4 routes), `auth/login_code.php`, migration `2026_12_01_login_codes.php`.
 
 ### Tests
 - `LoginCodeTest` (7): which roles need it, a member logs in with the password alone, the password alone does not log staff in, only the hash is stored, a code works once, 5 wrong codes end the sign-in, an expired code is refused, resend waits a minute, a trusted browser skips the code for its own account only and is forgotten after a password reset.

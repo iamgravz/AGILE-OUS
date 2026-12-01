@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\RouteList;
 
 /**
- * Compares can() with the section 6 table, read directly from PROJECT_CONTEXT.md. Using the document instead
+ * Compares can() with the section 6 table, read directly from project-context.md. Using the document instead
  * of config/permissions.php means a wrong seed or a wrong query fails here. Needs the seeded database.
  * Nothing is left behind: the one test that writes rolls its row back.
  */

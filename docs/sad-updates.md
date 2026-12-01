@@ -1,6 +1,6 @@
 # Updates to carry into the SAD
 
-These are the changes from the project's updates that the SAD document (v1.2, October 2026) should say. The newest are first. Each names the SAD section it changes; `PROJECT_CONTEXT.md` already has them.
+These are the changes from the project's updates that the SAD document (v1.2, October 2026) should say. The newest are first. Each names the SAD section it changes; `project-context.md` already has them.
 
 ## §5 Roles and §6 Permissions: the Administrator (December 1, 2026)
 

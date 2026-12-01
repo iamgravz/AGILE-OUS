@@ -15,7 +15,7 @@ Every finding from the first audit (below) is fixed, and each fix was proven on 
 | Security and privacy | 7 | **10** | A guest's name, email and student number are encrypted, with a keyed HMAC for lookups; expired codes, links and tokens are deleted daily. |
 | Migrations and maintainability | 5 | **10** | `schema_migrations` records each file; the order bug is fixed; a fresh install and both upgrade paths end with identical structure. |
 | Alignment with requirements | 6 | **10** | Seeds hold AGILE's real 7 committees and The Source Code's 10 positions; Committee Head and Source Code applications go to the MSW Committee Head (R6). |
-| Documentation | 8 | **10** | `database.md` and `PROJECT_CONTEXT.md` §9 match the schema, including every constraint. |
+| Documentation | 8 | **10** | `database.md` and `project-context.md` §9 match the schema, including every constraint. |
 
 ### Findings, now
 
@@ -85,7 +85,7 @@ The project at `C:\laragon\www\agile` was copied and its own tooling was run aga
 3. `setup.php` run a second time on the same database → **no errors** (migrations and seeds are safe to rerun).
 4. An **older database** was simulated (the `members` table before updates R1/R3) and upgraded with `setup.php` → **failed** (finding H2).
 5. Invalid rows were inserted on purpose to see which business rules the database itself enforces (section "Validation").
-6. The schema was compared with `docs/PROJECT_CONTEXT.md` §9 and the business rules, and the code was checked for welfare encryption, clean-up jobs and the queries that run most often.
+6. The schema was compared with `docs/project-context.md` §9 and the business rules, and the code was checked for welfare encryption, clean-up jobs and the queries that run most often.
 
 Your live database in Laragon was not touched.
 
@@ -160,7 +160,7 @@ Fix: run update R6 (7 real committees, The Source Code's 10 positions, decider r
 - **L5. Docs out of date**: §9 says `referrals.referred_to VARCHAR(150)` (it is encrypted `TEXT`), and §9's seed line still describes seeded committees.
 - **L6. A polymorphic reference has no FK** (`audit_logs.entity_id`). Acceptable by design; mention it in `database.md`.
 - **L7. `committees.head_user_id` repeats information** already in `members.position_id` (the committee head position). Either derive it or keep both in sync in one service method.
-- **L8. A `guest` role row exists** even though guests have no accounts. It holds retired placeholder users from migration 003. Rename it (e.g. `retired`) or document it, so the panel doesn't ask why "guest" is a role.
+- **L8. A `guest` role row exists** even though guests have no accounts. It holds retired placeholder users from the 2026_10_31_03 migration. Rename it (e.g. `retired`) or document it, so the panel doesn't ask why "guest" is a role.
 
 ## Validation: what the database itself blocks
 

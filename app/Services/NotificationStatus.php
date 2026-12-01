@@ -6,7 +6,7 @@ namespace App\Services;
 
 use DomainException;
 
-/** Allowed notification transitions from PROJECT_CONTEXT.md section 8. */
+/** Allowed notification transitions from project-context.md section 8. */
 final class NotificationStatus
 {
     public const QUEUED = 'queued';

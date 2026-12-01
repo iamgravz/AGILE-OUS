@@ -6,7 +6,7 @@ use App\Core\Config;
 
 return static function (PDO $db): void {
     $roles = [
-        'guest' => ['Guest / Applicant (no account)', 'The public in the role matrix: no account and no permissions. Also holds disabled accounts retired by migration 003, kept for the audit trail.'],
+        'guest' => ['Guest / Applicant (no account)', 'The public in the role matrix: no account and no permissions. Also holds disabled accounts retired by the 2026_10_31_03 migration, kept for the audit trail.'],
         'general_member' => ['General Member', 'Active member with no officer role. First role with an account. Excluded from eligibility screening.'],
         'committee_head' => ['Committee Head', 'Files HR requests, evaluates applicants, reviews evaluations, drafts content.'],
         'execomm' => ['Executive Committee', 'View-only dashboards.'],

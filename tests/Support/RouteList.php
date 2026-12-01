@@ -8,7 +8,7 @@ use App\Core\Config;
 use App\Core\Router;
 use ReflectionProperty;
 
-/** The routes in config/routes.php, and the section 6 table read directly from PROJECT_CONTEXT.md. */
+/** The routes in config/routes.php, and the section 6 table read directly from project-context.md. */
 final class RouteList
 {
     /** Everything reachable without a login. A new route must be added here on purpose, or given a login check. */
@@ -59,7 +59,7 @@ final class RouteList
     /** @return array<string, list<string>> Permission code => roles with a tick in section 6. */
     public static function sectionSix(): array
     {
-        $document = (string) file_get_contents(Config::basePath('docs/PROJECT_CONTEXT.md'));
+        $document = (string) file_get_contents(Config::basePath('docs/project-context.md'));
         preg_match('/## §6 Permissions.*?\n(\| Code .*?)\n\n/su', $document, $section);
 
         $lines = explode("\n", $section[1]);

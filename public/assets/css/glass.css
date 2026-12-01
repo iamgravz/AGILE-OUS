@@ -1,5 +1,5 @@
 /*
- * Frosted glass, only where docs/PROJECT_CONTEXT.md §12.1 allows it: the public header, the dashboard top bar, and
+ * Frosted glass, only where docs/project-context.md §12.1 allows it: the public header, the dashboard top bar, and
  * dropdowns and dialogs. (The home hero and the login, registration and Track Status cards have their own glass in
  * landing.css and the robot styles.) Never on tables, forms, reading text, welfare screens or the ID. Loaded after
  * modern.css. Without blur support, or for people who ask for less transparency, tokens.css turns --glass-filter off

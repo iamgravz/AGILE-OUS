@@ -48,7 +48,7 @@ return static function (PDO $db): void {
     };
     // A copy of a seeded photo in storage/uploads, as a stand-in document. The repo file stays where it is.
     $copy = static function (string $photo, string $folder): ?string {
-        $source = __DIR__ . '/seed-media/' . $photo;
+        $source = __DIR__ . '/media/' . $photo;
         $stored = $folder . '/' . date('Y/m') . '/' . bin2hex(random_bytes(16)) . '.jpg';
         $target = Config::basePath('storage/uploads/' . $stored);
 
