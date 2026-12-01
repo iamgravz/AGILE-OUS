@@ -18,6 +18,8 @@ return [
     // Adds database/seeds/seed_bulk.php (100 more made-up people) when seeding outside production.
     'seed_bulk' => env('SEED_BULK', false),
     'session_idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
+    // The emailed 6-digit sign-in code for every account except General Member. Needs working email (SMTP).
+    'login_code' => filter_var(env('LOGIN_CODE', true), FILTER_VALIDATE_BOOL),
     'encryption_key' => env('ENCRYPTION_KEY', ''),
     'mail' => [
         'driver' => env('MAIL_DRIVER', 'log'),

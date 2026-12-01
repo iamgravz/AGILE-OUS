@@ -28,6 +28,7 @@ $check(config('app.debug') === true ? 'FAIL' : 'PASS', 'APP_DEBUG is ' . (config
 $check(str_starts_with($url, 'https://') ? 'PASS' : 'FAIL', "APP_URL is {$url}", 'Use the https:// address, with no trailing slash.');
 $check(strlen((string) env('ENCRYPTION_KEY', '')) >= 40 ? 'PASS' : 'FAIL', 'ENCRYPTION_KEY is set', 'Run php jobs/generate_key.php once, keep a copy safe, never change it after data exists.');
 $check(config('app.mail.driver') === 'smtp' ? 'PASS' : 'FAIL', 'MAIL_DRIVER is ' . (string) config('app.mail.driver'), 'Set MAIL_DRIVER=smtp with the SMTP_* values, or no email (codes, notices) will reach anyone.');
+$check(config('app.login_code') ? 'PASS' : 'WARN', 'LOGIN_CODE is ' . (config('app.login_code') ? 'on' : 'off'), 'Set LOGIN_CODE=true so staff and officers enter an emailed code after their password.');
 $check((string) env('DB_USER', '') === 'root' ? 'WARN' : 'PASS', 'Database user is ' . (string) env('DB_USER', ''), 'Use a user for agile_ams only, not root.');
 $check((string) env('DB_PASS', '') === '' ? 'FAIL' : 'PASS', 'Database password is set', 'Give the database user a strong password.');
 

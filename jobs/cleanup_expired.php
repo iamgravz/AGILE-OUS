@@ -17,6 +17,8 @@ job_run('cleanup_expired', static function (): array {
         'user_tokens' => "expires_at < NOW() - INTERVAL {$days} DAY OR used_at < NOW() - INTERVAL {$days} DAY",
         'guest_verifications' => "expires_at < NOW() - INTERVAL {$days} DAY",
         'application_access_links' => "expires_at < NOW() - INTERVAL {$days} DAY OR used_at < NOW() - INTERVAL {$days} DAY",
+        'login_codes' => "expires_at < NOW() - INTERVAL {$days} DAY OR used_at < NOW() - INTERVAL {$days} DAY",
+        'trusted_devices' => 'expires_at < NOW()',
         'rate_limits' => 'window_start < NOW() - INTERVAL 1 DAY',
     ];
     $parts = [];

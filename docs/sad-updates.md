@@ -53,6 +53,14 @@ The technology stack does not change: PHP 8 views, plain CSS, vanilla JavaScript
 - **Member records export:** Download CSV, Download PDF and Print, with the list's current filters. It needs `report.export`, and every export is written to the audit log.
 - **Applications:** opening an application goes straight to its full page, and **Next application** moves to the next one waiting for this reviewer.
 
+## §11 Security: emailed sign-in code (December 1, 2026, owner's decision)
+
+- **Who:** every account except General Member (Administrator, MSW Committee Head, MSW Committee members, President, Executive Committee, committee heads). These accounts reach member records, decisions and confidential welfare cases.
+- **How:** after the right password, a 6-digit code is emailed to the account. It is stored only as a hash, works once, expires in 10 minutes and allows 5 tries; a new code can be asked for once a minute. Nobody is logged in until the code is entered.
+- **Trusted browser:** the person may trust a browser for 30 days. Any new password, including a forced reset by the Administrator, forgets every trusted browser.
+- **Recorded:** every code sent, every wrong code, lockouts and trusted browsers go to the audit log.
+- **Depends on email:** the live site needs working SMTP. `LOGIN_CODE=false` turns the step off, and the go-live check warns when it is off.
+
 ## §4.7 UI design (UI G1, October 31, 2026) *(replaced on December 1, 2026; see above)*
 
 The interface follows a modern admin-dashboard layout, inspired by Gentelella v4 and implemented in custom CSS. It has a collapsible dark sidebar, a top bar with search and notifications, cards and status pills, in AGILE's maroon and gold with IBM Plex fonts.

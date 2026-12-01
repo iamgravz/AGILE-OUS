@@ -29,6 +29,7 @@ Severity: **High** = could expose confidential data or accounts as things stand 
 | L-10 | Low | `audit_logs` | A failed login records the email as typed. People sometimes type a password there by mistake. Only `audit.view` can read it. | Needed to investigate attacks. | Accepted |
 | L-11 | Low | Execomm and President dashboards | With few cases, a welfare count by category could hint at who is involved. Counts only, no names. | Required by §6. Be careful when sharing screenshots. | Accepted |
 | L-12 | Low | `rate_limits`, `guest_verifications`, `user_tokens` | Expired rows are not removed. | Do it with the L-05 job. | Accepted |
+| A-01 | Added Dec 1, 2026 | `AuthService::attempt`, `LoginCodeService` | A stolen staff password alone gave access to member records, decisions and welfare cases. | Every account except General Member enters a 6-digit code emailed after the password: hashed, single use, 10 minutes, 5 tries, a new code at most once a minute and 5 per 15 minutes, all in the audit log. A browser can be trusted for 30 days (HttpOnly, SameSite=Lax cookie; only its hash is stored); any new password forgets every trusted browser. `LOGIN_CODE=false` turns it off. Tested in `tests/LoginCodeTest.php`. | Fixed |
 
 **Also check on your side:** the SMTP password is in `.env`, which is ignored by git, but it should still be changed as noted before.
 
@@ -65,7 +66,7 @@ A lead that turned out fine: notifications do not poll the server, so they canno
 ## Production checklist
 
 1. Point the site at `public/` only, then confirm `http://your-site/agile/.env` gives 403 or 404.
-2. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, an `https://` `APP_URL`, `MAIL_DRIVER=smtp`.
+2. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, an `https://` `APP_URL`, `MAIL_DRIVER=smtp`, `LOGIN_CODE=true`. Staff cannot sign in until email works.
 3. Use a database user with only the rights it needs on `agile_ams`, not `root`, with a password.
 4. Keep a separate copy of `ENCRYPTION_KEY`. Without it, welfare text and files cannot be read. Never change it on a live system.
 5. Run behind HTTPS. If a proxy sits in front, the rate limits see the proxy's address, so limits per IP are shared until the host passes the real one to `REMOTE_ADDR`.

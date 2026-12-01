@@ -1736,3 +1736,20 @@ On branch `feat/agile-redesign`. The SAD-level changes are in `sad-updates.md`; 
 ### Known issues
 - The user evaluation (ISO 25010, section 5) has no responses yet.
 - Twelve CSS files are loaded in layers; `modern.css` and `glass.css` are mostly overridden and should be merged and removed.
+
+## Emailed sign-in code (Dec 1, 2026)
+
+Owner's request ("pede ba tayo mag add ng authentication like otp"), emailed code chosen over SMS and an authenticator app: no cost, no outside service, nothing for officers to set up.
+
+### What was built
+- **Second step after the password** for every account except General Member: a 6-digit code emailed to the account (`LOGIN_CODE` template). `/login/code` shows the address masked, takes the code, offers **Send a new code** (once a minute, 5 per 15 minutes) and **Use a different account**.
+- **The code:** random, stored only as a SHA-256 hash (`login_codes`), single use, 10 minutes, 5 wrong tries end the sign-in and the person starts again with the password. Erased from the queued email once sent, like the other codes.
+- **Trust this browser for 30 days** (optional tick): an HttpOnly, SameSite=Lax cookie with a random token; only its hash is stored (`trusted_devices`), tied to one account. Changing, resetting or force-resetting a password forgets every trusted browser.
+- **Audit log:** `login.code_sent`, `login.code_failed`, `login.code_locked`, `login.code_limited`, `login.device_trusted`, `login.devices_forgotten`; `login.success` says whether the code or a trusted browser was used.
+- **Cleanup:** `jobs/cleanup_expired.php` deletes used and expired codes after a week, and expired trusted browsers.
+- **Setting:** `LOGIN_CODE=true` (default). `jobs/preflight.php` warns when it is off. Needs working SMTP on the live site (`deployment.md` step 3 and last checks).
+- `LoginCodeService`, `LoginCodeRepository`, `TrustedDeviceRepository`, `AuthService::attempt()` / `completeWithCode()` / `resendLoginCode()`, `AuthController` (4 routes), `auth/login_code.php`, migration `2026_12_02_login_codes.php`.
+
+### Tests
+- `LoginCodeTest` (7): which roles need it, a member logs in with the password alone, the password alone does not log staff in, only the hash is stored, a code works once, 5 wrong codes end the sign-in, an expired code is refused, resend waits a minute, a trusted browser skips the code for its own account only and is forgotten after a password reset.
+- The test browser enters the code from the queued email when a staff account signs in (`TestServer::loggedIn`).

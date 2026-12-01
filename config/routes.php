@@ -42,6 +42,10 @@ return static function (Router $router): void {
         $router->post('/register/restart', 'AuthController@restartRegister', 'register.restart');
         $router->get('/login', 'AuthController@showLogin', 'login');
         $router->post('/login', 'AuthController@login');
+        $router->get('/login/code', 'AuthController@showLoginCode', 'login.code');
+        $router->post('/login/code', 'AuthController@verifyLoginCode');
+        $router->post('/login/code/resend', 'AuthController@resendLoginCode', 'login.code.resend');
+        $router->post('/login/code/cancel', 'AuthController@cancelLoginCode', 'login.code.cancel');
         $router->get('/forgot-password', 'AuthController@showForgot', 'password.forgot');
         $router->post('/forgot-password', 'AuthController@forgot');
         $router->get('/reset-password', 'AuthController@showReset', 'password.reset');

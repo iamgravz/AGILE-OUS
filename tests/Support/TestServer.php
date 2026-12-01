@@ -19,7 +19,8 @@ final class TestServer
     private static string $base = '';
     private static ?PDO $db = null;
 
-    private string $cookie = '';
+    /** @var array<string, string> The cookies this browser holds, by name. */
+    private array $cookies = [];
     public string $csrf = '';
 
     /** @var array<string, string> Response headers of the last request, lower-case names. */
@@ -37,6 +38,13 @@ final class TestServer
         $browser->get('/login');
         $response = $browser->post('/login', ['email' => $email, 'password' => $password]);
 
+        // Staff and officer accounts enter the emailed code next (LoginCodeService). The test reads it from the queued
+        // email, as the person would from their inbox.
+        if (str_contains($response['location'] ?? '', '/login/code')) {
+            $browser->get('/login/code');
+            $response = $browser->post('/login/code', ['code' => self::lastLoginCode($email)]);
+        }
+
         if (($response['location'] ?? '') === '' || str_contains($response['location'], '/login')) {
             throw new RuntimeException("Could not log in as {$email}.");
         }
@@ -45,6 +53,31 @@ final class TestServer
         $browser->follow($response);
 
         return $browser;
+    }
+
+    /** The code in the newest sign-in email to this person, while it is still queued. */
+    public static function lastLoginCode(string $email): string
+    {
+        $statement = self::db()->prepare(
+            "SELECT n.payload_json FROM notifications n
+             JOIN email_templates t ON t.template_id = n.template_id
+             JOIN users u ON u.user_id = n.user_id
+             WHERE t.code = 'LOGIN_CODE' AND u.email = ? ORDER BY n.notification_id DESC LIMIT 1"
+        );
+        $statement->execute([$email]);
+        $payload = json_decode((string) $statement->fetchColumn(), true);
+
+        return is_array($payload) ? (string) ($payload['code'] ?? '') : '';
+    }
+
+    public function cookie(string $name): ?string
+    {
+        return $this->cookies[$name] ?? null;
+    }
+
+    public function setCookie(string $name, string $value): void
+    {
+        $this->cookies[$name] = $value;
     }
 
     public static function db(): PDO
@@ -136,8 +169,8 @@ final class TestServer
      */
     private function send(string $method, string $path, string $body, array $headers): array
     {
-        if ($this->cookie !== '') {
-            $headers[] = "Cookie: {$this->cookie}";
+        if ($this->cookies !== []) {
+            $headers[] = 'Cookie: ' . implode('; ', array_map(static fn (string $name, string $value): string => "{$name}={$value}", array_keys($this->cookies), $this->cookies));
         }
 
         $context = stream_context_create(['http' => [
@@ -174,9 +207,13 @@ final class TestServer
                 [$name, $value] = explode(':', $line, 2);
                 $this->headers[strtolower($name)] = trim($value);
 
-                if (strtolower($name) === 'set-cookie' && str_starts_with(trim($value), 'agile_session=')) {
-                    $this->cookie = explode(';', trim($value))[0];
-                    $this->headers['session-cookie'] = trim($value);
+                if (strtolower($name) === 'set-cookie') {
+                    [$cookieName, $cookieValue] = array_pad(explode('=', explode(';', trim($value))[0], 2), 2, '');
+                    $this->cookies[$cookieName] = $cookieValue;
+
+                    if ($cookieName === 'agile_session') {
+                        $this->headers['session-cookie'] = trim($value);
+                    }
                 }
             }
         }

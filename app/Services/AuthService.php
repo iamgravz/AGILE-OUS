@@ -21,6 +21,11 @@ final class AuthService
     public const LOGIN_OK = 'ok';
     public const LOGIN_PENDING = 'pending';
     public const LOGIN_FAILED = 'failed';
+    public const LOGIN_CODE = 'code';
+
+    // The second step's state, between the right password and the right code.
+    public const PENDING_KEY = 'login_code_pending';
+    private const PENDING_MINUTES = 15;
 
     private const MAX_FAILED_LOGINS = 5;
     private const LOCK_MINUTES = 15;
@@ -43,6 +48,7 @@ final class AuthService
         private readonly RoleRepository $roles = new RoleRepository(),
         private readonly NotificationService $notifications = new NotificationService(),
         private readonly RateLimiter $limiter = new RateLimiter(),
+        private readonly LoginCodeService $loginCodes = new LoginCodeService(),
     ) {
     }
 
@@ -179,6 +185,7 @@ final class AuthService
 
             $userId = (int) $row['user_id'];
             $this->users->update($userId, ['password_hash' => $hash, 'failed_logins' => 0, 'locked_until' => null]);
+            $this->loginCodes->forgetDevices($userId);
             AuditService::log('account.password_set', 'user', $userId);
 
             return true;
@@ -188,8 +195,11 @@ final class AuthService
     /**
      * Unknown email, wrong password, locked account and rate limit all return LOGIN_FAILED, and the page shows
      * one message for them. LOGIN_PENDING is only returned to someone who gave the correct password.
+     *
+     * LOGIN_CODE: the password was right, and this account also needs the emailed code (LoginCodeService) because the
+     * browser is not trusted. Nobody is logged in yet; completeWithCode() finishes it.
      */
-    public function attempt(string $email, string $password, string $ip): string
+    public function attempt(string $email, string $password, string $ip, ?string $deviceToken = null): string
     {
         $email = $this->normalizeEmail($email);
         $key = "login:{$ip}|{$email}";
@@ -248,10 +258,113 @@ final class AuthService
         }
 
         $this->limiter->clear($key);
+
+        $needsCode = LoginCodeService::requiredFor((string) $user['role_slug']);
+        $trusted = $needsCode && $this->loginCodes->isTrusted($userId, $deviceToken);
+
+        if ($needsCode && !$trusted) {
+            // A new session id, so the half-finished sign-in cannot be carried over from a planted one.
+            Session::regenerate();
+            Session::set(self::PENDING_KEY, ['user_id' => $userId, 'email' => $user['email'], 'started_at' => time(), 'sent_at' => time()]);
+
+            if (!$this->loginCodes->send($userId)) {
+                Session::set(self::PENDING_KEY, null);
+
+                return self::LOGIN_FAILED;
+            }
+
+            return self::LOGIN_CODE;
+        }
+
         $this->startSession($user);
-        AuditService::log('login.success', 'user', $userId);
+        AuditService::log('login.success', 'user', $userId, $trusted ? ['trusted_device' => true] : []);
 
         return self::LOGIN_OK;
+    }
+
+    /** @return array{user_id: int, email: string, started_at: int, sent_at: int}|null The sign-in waiting for its code. */
+    public function pendingLogin(): ?array
+    {
+        $pending = Session::get(self::PENDING_KEY);
+
+        if (!is_array($pending)) {
+            return null;
+        }
+
+        if ((int) $pending['started_at'] + self::PENDING_MINUTES * 60 < time()) {
+            Session::set(self::PENDING_KEY, null);
+
+            return null;
+        }
+
+        return $pending;
+    }
+
+    public function cancelPendingLogin(): void
+    {
+        Session::set(self::PENDING_KEY, null);
+    }
+
+    /**
+     * The second step. On RESULT_OK the person is logged in, and $trustedToken holds the new cookie value when they
+     * chose to trust this browser. RESULT_LOCKED and RESULT_EXPIRED end the half-finished sign-in.
+     */
+    public function completeWithCode(string $code, bool $trustDevice, string $userAgent, ?string &$trustedToken = null): string
+    {
+        $pending = $this->pendingLogin();
+
+        if ($pending === null) {
+            return LoginCodeService::RESULT_EXPIRED;
+        }
+
+        $userId = (int) $pending['user_id'];
+        $result = $this->loginCodes->verify($userId, $code);
+
+        if ($result !== LoginCodeService::RESULT_OK) {
+            if ($result !== LoginCodeService::RESULT_WRONG) {
+                $this->cancelPendingLogin();
+            }
+
+            return $result;
+        }
+
+        // The account may have changed in the minutes between the two steps.
+        $user = $this->users->findByEmail((string) $pending['email']);
+
+        if ($user === null || (int) $user['user_id'] !== $userId || $user['status'] !== 'active') {
+            $this->cancelPendingLogin();
+            AuditService::log('login.failed', 'user', $userId, ['reason' => 'changed_during_code']);
+
+            return LoginCodeService::RESULT_EXPIRED;
+        }
+
+        $this->cancelPendingLogin();
+        $this->startSession($user);
+        AuditService::log('login.success', 'user', $userId, ['second_step' => 'email_code']);
+
+        if ($trustDevice) {
+            $trustedToken = $this->loginCodes->trustDevice($userId, $userAgent);
+        }
+
+        return LoginCodeService::RESULT_OK;
+    }
+
+    /** False while the last code is under a minute old, or when the account asked for too many. */
+    public function resendLoginCode(): bool
+    {
+        $pending = $this->pendingLogin();
+
+        if ($pending === null || (int) $pending['sent_at'] + LoginCodeService::RESEND_SECONDS > time()) {
+            return false;
+        }
+
+        if (!$this->loginCodes->send((int) $pending['user_id'])) {
+            return false;
+        }
+
+        Session::set(self::PENDING_KEY, ['sent_at' => time()] + $pending);
+
+        return true;
     }
 
     /** @param array<string, mixed> $user */
@@ -319,6 +432,7 @@ final class AuthService
 
         Database::transaction(function () use ($userId): void {
             $this->users->update($userId, ['password_hash' => '', 'failed_logins' => 0, 'locked_until' => null]);
+            $this->loginCodes->forgetDevices($userId);
             $token = $this->issueToken($userId, self::TOKEN_RESET);
             // The link goes in the payload only, because the queue erases that after sending.
             $this->notifications->notify($userId, 'PASSWORD_RESET', ['link' => '/reset-password?token=' . $token], null, ['email']);
@@ -351,6 +465,7 @@ final class AuthService
             $userId = (int) $row['user_id'];
             $this->tokens->revokeAll($userId, self::TOKEN_RESET);
             $this->users->update($userId, ['password_hash' => $hash, 'failed_logins' => 0, 'locked_until' => null]);
+            $this->loginCodes->forgetDevices($userId);
             AuditService::log('password.reset', 'user', $userId);
 
             return true;

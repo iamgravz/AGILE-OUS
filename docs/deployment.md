@@ -30,7 +30,8 @@ Start from `.env.example` and change these:
 | `ORG_CONTACT_EMAIL` | AGILE's real address. Also set the same one in Administration › Settings. |
 | `DB_USER`, `DB_PASS` | A database user for `agile_ams` only, not `root`, with a strong password. |
 | `ENCRYPTION_KEY` | A new key from `php jobs/generate_key.php`. Keep a copy somewhere safe and never change it once data exists: welfare records cannot be read without it. |
-| `MAIL_DRIVER` | `smtp`, with the `SMTP_*` and `MAIL_FROM_*` values. |
+| `MAIL_DRIVER` | `smtp`, with the `SMTP_*` and `MAIL_FROM_*` values. **Required:** staff and officers cannot finish signing in without the emailed code. |
+| `LOGIN_CODE` | `true`. Every account except General Member enters a 6-digit code from its email after the password. |
 | `MAIL_LOGO_URL` | Optional: a public `https://` PNG if the email banner should come from the site. |
 | `SEED_BULK` | `false` (ignored in production anyway). |
 
@@ -82,6 +83,7 @@ Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Tas
 - [ ] Log in as the Administrator and open Administration › System health: no warnings.
 - [ ] No `@agile.test` users: `php database/remove_seed_data.php` says "There is no seeded data".
 - [ ] Check that a real email arrives (the set-password email from step 5 is one) and looks right in Gmail.
+- [ ] Log in as the Administrator: the sign-in code email must arrive within a minute. If it does not, fix SMTP before anyone else logs in.
 - [ ] Apply once as a guest and track it with the code, then reject that test application.
 - [ ] Ask AGILE's adviser to review the Privacy Notice, and replace the seeded mission and vision in Settings.
 - [ ] Remove `jobs/test_notify.php` from the server (it already refuses to run in production).

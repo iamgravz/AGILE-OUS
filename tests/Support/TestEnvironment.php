@@ -29,6 +29,9 @@ final class TestEnvironment
         $_ENV['DB_NAME'] = $name;
         $_ENV['STORAGE_DIR'] = self::$storage;
         $_ENV['BACKUP_DIR'] = self::$storage . DIRECTORY_SEPARATOR . 'backups';
+        // Fixed for every run, whatever the local .env says: emails stay queued, and staff enter the sign-in code.
+        $_ENV['MAIL_SEND_AFTER_RESPONSE'] = 'false';
+        $_ENV['LOGIN_CODE'] = 'true';
         Dotenv::createImmutable(Config::basePath())->safeLoad();
 
         self::rebuild($name);

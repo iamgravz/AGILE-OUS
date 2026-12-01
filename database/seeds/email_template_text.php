@@ -75,6 +75,10 @@ return [
         'Your AGILE registration code',
         $body('Please use the code below to register your AGILE member account. Enter it on the registration page within 15 minutes.', ['Registration code' => '{code}'], null, 'If you did not ask for this code, you can ignore this message.', 'AGILE Member'),
     ],
+    'LOGIN_CODE' => [
+        'Your AGILE sign-in code',
+        $body('Someone signed in to your AGILE account with your password. To finish signing in, enter the code below within 10 minutes.', ['Sign-in code' => '{code}'], null, 'If this was not you, do not share this code. Change your password from Forgot password, and tell the Administrator.'),
+    ],
     'MEMBER_REGISTRATION_REMINDER' => [
         'Create your AGILE account',
         $body('Your AGILE membership was approved. Please create your AGILE account at {register_url} using your PUP student number.', ['Member number' => '{member_no}', 'PUP student number' => '{student_no}'], ['Create my account']),

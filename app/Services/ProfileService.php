@@ -89,6 +89,8 @@ final class ProfileService
         Database::transaction(function () use ($userId, $hash): void {
             $this->users->update($userId, ['password_hash' => $hash]);
             $this->tokens->revokeAll($userId, 'password_reset');
+            // Every browser trusted to skip the sign-in code asks for one again.
+            (new LoginCodeService())->forgetDevices($userId);
             AuditService::log('password.changed', 'user', $userId);
         });
 

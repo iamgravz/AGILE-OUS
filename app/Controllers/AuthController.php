@@ -10,6 +10,7 @@ use App\Core\Session;
 use App\Core\Validator;
 use App\Core\View;
 use App\Services\AuthService;
+use App\Services\LoginCodeService;
 use App\Services\MemberRegistrationService;
 use DomainException;
 
@@ -178,14 +179,14 @@ final class AuthController
             return $this->backWithErrors(route('login'), $errors, ['email' => $email]);
         }
 
-        $result = $this->auth->attempt($email, $password, $request->ip());
+        $result = $this->auth->attempt($email, $password, $request->ip(), $request->cookie(LoginCodeService::DEVICE_COOKIE));
 
         if ($result === AuthService::LOGIN_OK) {
-            $intended = Session::get('intended_url');
-            Session::set('intended_url', null);
+            return $this->toIntendedPage();
+        }
 
-            // Only ever a path on this site: it comes from pathWithQuery(), and "//" would leave the site.
-            return redirect(is_string($intended) && !str_starts_with($intended, '//') ? $intended : route('dashboard'));
+        if ($result === AuthService::LOGIN_CODE) {
+            return redirect(route('login.code'));
         }
 
         flash('_old_input', ['email' => $email]);
@@ -193,6 +194,89 @@ final class AuthController
         flash(...($result === AuthService::LOGIN_PENDING ? ['warning', self::WAITING_FOR_APPROVAL] : ['error', self::GENERIC_LOGIN_ERROR]));
 
         return redirect(route('login'));
+    }
+
+    /** The second step: the 6-digit code emailed to staff and officer accounts. */
+    public function showLoginCode(Request $request): Response
+    {
+        $pending = $this->auth->pendingLogin();
+
+        if ($pending === null) {
+            return redirect(route('login'));
+        }
+
+        return $this->robotPage('auth/login_code', [
+            'maskedEmail' => LoginCodeService::maskEmail((string) $pending['email']),
+            'resendIn' => max(0, (int) $pending['sent_at'] + LoginCodeService::RESEND_SECONDS - time()),
+        ]);
+    }
+
+    public function verifyLoginCode(Request $request): Response
+    {
+        if ($this->auth->pendingLogin() === null) {
+            flash('warning', 'That took a while, so please log in again.');
+
+            return redirect(route('login'));
+        }
+
+        $trust = $request->text('trust_device') === '1';
+        $token = null;
+        $result = $this->auth->completeWithCode(preg_replace('/\s+/', '', $request->text('code')) ?? '', $trust, $request->userAgent(), $token);
+
+        if ($result === LoginCodeService::RESULT_OK) {
+            if ($token !== null) {
+                setcookie(LoginCodeService::DEVICE_COOKIE, $token, [
+                    'expires' => time() + LoginCodeService::TRUST_DAYS * 86400,
+                    'path' => '/',
+                    'secure' => $request->isSecure() || str_starts_with((string) config('app.url'), 'https://'),
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+            }
+
+            return $this->toIntendedPage();
+        }
+
+        if ($result === LoginCodeService::RESULT_WRONG) {
+            flash('_errors', ['code' => 'That code is not correct. Please check the email and try again.']);
+
+            return redirect(route('login.code'));
+        }
+
+        flash('error', $result === LoginCodeService::RESULT_LOCKED
+            ? 'Too many wrong codes. Please log in again, and we will send you a new code.'
+            : 'That code has expired. Please log in again, and we will send you a new code.');
+
+        return redirect(route('login'));
+    }
+
+    public function resendLoginCode(Request $request): Response
+    {
+        if ($this->auth->pendingLogin() === null) {
+            return redirect(route('login'));
+        }
+
+        flash(...($this->auth->resendLoginCode()
+            ? ['success', 'We sent a new code. The earlier one no longer works.']
+            : ['warning', 'Please wait a minute before asking for another code.']));
+
+        return redirect(route('login.code'));
+    }
+
+    public function cancelLoginCode(Request $request): Response
+    {
+        $this->auth->cancelPendingLogin();
+
+        return redirect(route('login'));
+    }
+
+    private function toIntendedPage(): Response
+    {
+        $intended = Session::get('intended_url');
+        Session::set('intended_url', null);
+
+        // Only ever a path on this site: it comes from pathWithQuery(), and "//" would leave the site.
+        return redirect(is_string($intended) && !str_starts_with($intended, '//') ? $intended : route('dashboard'));
     }
 
     public function logout(Request $request): Response

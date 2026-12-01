@@ -15,7 +15,7 @@ final class EmailQueueService
 
     // These payloads hold a live token or code. Section 11 stores tokens only as hashes, so the plain value
     // is erased from the row as soon as the email is finished with.
-    private const SECRET_TEMPLATES = ['ACCOUNT_SETUP', 'APPLICATION_LINK', 'PASSWORD_RESET', 'GUEST_EMAIL_CODE', 'MEMBER_REGISTRATION_CODE'];
+    private const SECRET_TEMPLATES = ['ACCOUNT_SETUP', 'APPLICATION_LINK', 'PASSWORD_RESET', 'GUEST_EMAIL_CODE', 'MEMBER_REGISTRATION_CODE', 'LOGIN_CODE'];
 
     public function __construct(
         private readonly NotificationRepository $notifications = new NotificationRepository(),

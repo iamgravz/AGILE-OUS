@@ -543,6 +543,35 @@ CREATE TABLE IF NOT EXISTS guest_verifications (
     KEY idx_guest_verifications_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The emailed sign-in code for staff and officer accounts (Dec 1, 2026). Only its hash is kept.
+CREATE TABLE IF NOT EXISTS login_codes (
+    code_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (code_id),
+    KEY idx_login_codes_user (user_id, code_id),
+    CONSTRAINT fk_login_codes_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A browser the person chose to trust after a code, so it skips the code for 30 days. Only the cookie's hash is kept.
+CREATE TABLE IF NOT EXISTS trusted_devices (
+    device_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    user_agent VARCHAR(255) NOT NULL DEFAULT '',
+    expires_at DATETIME NOT NULL,
+    last_used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (device_id),
+    UNIQUE KEY uq_trusted_devices_token (token_hash),
+    KEY idx_trusted_devices_user (user_id),
+    CONSTRAINT fk_trusted_devices_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS welfare_cases (
     case_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     case_code CHAR(12) NOT NULL,
