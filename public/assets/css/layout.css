@@ -393,44 +393,11 @@
     outline-offset: -3px;
 }
 
+/* The current page: a lighter row and the gold icon (modern.css), no side bar. */
 .sidebar__link[aria-current="page"] {
-    border-left-color: var(--gold);
     background: var(--ink-2);
     color: var(--ink-active);
     font-weight: 500;
-}
-
-.sidebar__user {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 3.5rem;
-    padding: var(--space-2) var(--space-3);
-    border-top: 1px solid var(--ink-border);
-    color: var(--ink-text);
-    line-height: 1.25;
-    text-decoration: none;
-}
-
-.sidebar__user:hover {
-    background: var(--ink-3);
-    color: var(--ink-strong);
-}
-
-.sidebar__user-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sidebar__user-role {
-    display: block;
-    overflow: hidden;
-    color: var(--ink-muted);
-    font-size: 0.875rem;
-    text-overflow: ellipsis;
 }
 
 .sidebar-backdrop {
@@ -761,8 +728,7 @@
 
     [data-sidebar="rail"] .sidebar__brand .brand__name,
     [data-sidebar="rail"] .sidebar__heading,
-    [data-sidebar="rail"] .sidebar__link > span:not(.sidebar__badge),
-    [data-sidebar="rail"] .sidebar__user-text {
+    [data-sidebar="rail"] .sidebar__link > span:not(.sidebar__badge) {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -789,10 +755,6 @@
         margin: 0;
     }
 
-    [data-sidebar="rail"] .sidebar__user {
-        justify-content: center;
-        padding-inline: 0;
-    }
 }
 
 /* ---------- Without JavaScript, nothing stays hidden behind a toggle ---------- */
@@ -893,7 +855,6 @@
 }
 
 .docs-toc__link[aria-current] {
-    border-left-color: var(--gold);
     color: var(--color-link);
     font-weight: 500;
 }

@@ -56,9 +56,6 @@ $consentError = field_error('privacy_consent');
                             <input type="checkbox" name="privacy_consent" value="1" required<?= $consentError !== null ? ' aria-invalid="true" aria-describedby="privacy-consent-error"' : '' ?>>
                             <span>I have read the <a href="<?= e(route('privacy')) ?>">Privacy Notice</a> and agree to the processing of my personal data under the Data Privacy Act of 2012 (RA 10173). <span class="field__required" aria-hidden="true">*</span></span>
                         </label>
-                        <?php if (config('app.ai.provider') !== 'none') : ?>
-                            <p class="field__help">Your reviewer may send these documents to an outside AI provider, which suggests values from them. A person always confirms the result.</p>
-                        <?php endif; ?>
                         <?php if ($consentError !== null) : ?>
                             <p class="field__error" id="privacy-consent-error"><?= icon('alert') ?> <?= e($consentError) ?></p>
                         <?php endif; ?>

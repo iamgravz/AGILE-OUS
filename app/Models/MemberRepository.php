@@ -98,6 +98,71 @@ final class MemberRepository extends BaseRepository
      */
     public function search(array $filters, int $page, int $perPage = 20): array
     {
+        [$conditions, $params] = $this->searchConditions($filters);
+
+        $where = implode(' AND ', $conditions);
+        $count = $this->pdo()->prepare('SELECT COUNT(*) ' . self::DETAILED_FROM . " WHERE {$where}");
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min($page, $lastPage));
+        $offset = ($page - 1) * $perPage;
+
+        // $perPage and $offset are integers.
+        $rows = $this->pdo()->prepare(
+            "SELECT m.member_id, m.member_no, m.membership_type, m.role_status, m.joined_at,
+                    COALESCE(u.first_name, ap.first_name) AS first_name, COALESCE(u.last_name, ap.last_name) AS last_name,
+                    COALESCE(u.student_no, ap.student_no) AS student_no, COALESCE(r.role_name, 'General Member') AS role_name,
+                    p.title AS position_title, c.name AS committee_name
+             " . self::DETAILED_FROM . "
+             WHERE {$where} ORDER BY last_name, first_name, m.member_id LIMIT {$perPage} OFFSET {$offset}"
+        );
+        $rows->execute($params);
+
+        return ['data' => $rows->fetchAll(), 'page' => $page, 'perPage' => $perPage, 'lastPage' => $lastPage, 'total' => $total];
+    }
+
+    /**
+     * How many members are in each stage of the member lifecycle, with the list's other filters (search, committee).
+     * The stage filters themselves (type, role status, registration) are what the counts split by, so they are left out.
+     *
+     * @param array{q?: string, committee_id?: int} $filters
+     * @return array{all: int, general: int, officer: int, active: int, expired: int, unregistered: int}
+     */
+    public function lifecycleCounts(array $filters): array
+    {
+        [$conditions, $params] = $this->searchConditions(array_intersect_key($filters, ['q' => true, 'committee_id' => true]));
+        $statement = $this->pdo()->prepare(
+            "SELECT COUNT(*) AS all_members,
+                    COALESCE(SUM(m.membership_type = 'general'), 0) AS general_members,
+                    COALESCE(SUM(m.membership_type = 'officer'), 0) AS officers,
+                    COALESCE(SUM(m.role_status = 'active'), 0) AS role_active,
+                    COALESCE(SUM(m.role_status = 'expired'), 0) AS role_expired,
+                    COALESCE(SUM(m.user_id IS NULL), 0) AS unregistered
+             " . self::DETAILED_FROM . ' WHERE ' . implode(' AND ', $conditions)
+        );
+        $statement->execute($params);
+        $row = $statement->fetch();
+
+        return [
+            'all' => (int) $row['all_members'],
+            'general' => (int) $row['general_members'],
+            'officer' => (int) $row['officers'],
+            'active' => (int) $row['role_active'],
+            'expired' => (int) $row['role_expired'],
+            'unregistered' => (int) $row['unregistered'],
+        ];
+    }
+
+    /**
+     * The WHERE conditions of search(), shared with lifecycleCounts().
+     *
+     * @param array{q?: string, type?: string, committee_id?: int, role_status?: string, registration?: string} $filters
+     * @return array{0: list<string>, 1: list<mixed>}
+     */
+    private function searchConditions(array $filters): array
+    {
         $conditions = ['1 = 1'];
         $params = [];
 
@@ -130,27 +195,7 @@ final class MemberRepository extends BaseRepository
             $params[] = $filters['role_status'];
         }
 
-        $where = implode(' AND ', $conditions);
-        $count = $this->pdo()->prepare('SELECT COUNT(*) ' . self::DETAILED_FROM . " WHERE {$where}");
-        $count->execute($params);
-        $total = (int) $count->fetchColumn();
-
-        $lastPage = max(1, (int) ceil($total / $perPage));
-        $page = max(1, min($page, $lastPage));
-        $offset = ($page - 1) * $perPage;
-
-        // $perPage and $offset are integers.
-        $rows = $this->pdo()->prepare(
-            "SELECT m.member_id, m.member_no, m.membership_type, m.role_status, m.joined_at,
-                    COALESCE(u.first_name, ap.first_name) AS first_name, COALESCE(u.last_name, ap.last_name) AS last_name,
-                    COALESCE(u.student_no, ap.student_no) AS student_no, COALESCE(r.role_name, 'General Member') AS role_name,
-                    p.title AS position_title, c.name AS committee_name
-             " . self::DETAILED_FROM . "
-             WHERE {$where} ORDER BY last_name, first_name, m.member_id LIMIT {$perPage} OFFSET {$offset}"
-        );
-        $rows->execute($params);
-
-        return ['data' => $rows->fetchAll(), 'page' => $page, 'perPage' => $perPage, 'lastPage' => $lastPage, 'total' => $total];
+        return [$conditions, $params];
     }
 
     /** The next AGILE-{year}-{0001}. Locks the year's rows, so two approvals cannot take one number. Use in a transaction. */

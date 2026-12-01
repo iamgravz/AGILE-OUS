@@ -19,6 +19,7 @@ final class DashboardController
         'msw_member' => 'dashboard/msw_member',
         'msw_head' => 'dashboard/msw_head',
         'president' => 'dashboard/president',
+        'admin' => 'dashboard/admin',
     ];
 
     public function index(Request $request): Response
@@ -26,7 +27,11 @@ final class DashboardController
         $user = current_user();
         $view = self::VIEWS[$user['role_slug']] ?? throw new ForbiddenException('dashboard');
 
-        return Response::html(View::render($view, ['user' => $user, 'dash' => (new DashboardService())->forCurrentUser($user)], 'layouts/dashboard'));
+        // The page greets the person; what the page is for stays in the browser tab and the line above the greeting.
+        $hour = (int) date('G');
+        $greeting = ($hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening')) . ', ' . $user['first_name'];
+
+        return Response::html(View::render($view, ['user' => $user, 'greeting' => $greeting, 'breadcrumbs' => [['label' => 'Home', 'url' => route('dashboard')], ['label' => 'Dashboard']], 'dash' => (new DashboardService())->forCurrentUser($user)], 'layouts/dashboard'));
     }
 
     /** All Modules, for dashboard.view_all. */

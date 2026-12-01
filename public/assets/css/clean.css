@@ -1,0 +1,802 @@
+/*
+ * The clean, minimal look (Nov 30, 2026): light surfaces, quiet borders, soft shadows, 12px corners, maroon and gold
+ * as accents only. Loaded last on every page (partials/head.php), after the per-page styles, so it can override them
+ * without changing those files. Remove that one link to go back to the navy look.
+ */
+
+/* ---------- Base ---------- */
+
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.015em;
+}
+
+h1 {
+    letter-spacing: -0.025em;
+}
+
+.eyebrow,
+.px-eyebrow,
+.docs__eyebrow {
+    color: var(--primary);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn--primary {
+    box-shadow: 0 1px 2px rgb(16 24 40 / 10%), inset 0 -1px 0 rgb(0 0 0 / 12%);
+}
+
+.btn--secondary {
+    border-color: #d0d5dd;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
+    color: var(--color-text);
+}
+
+.btn--secondary:hover {
+    border-color: #b9c0ca;
+    background: #f9fafb;
+}
+
+.btn--danger {
+    box-shadow: 0 1px 2px rgb(16 24 40 / 10%);
+}
+
+/* ---------- Form controls ---------- */
+
+.input,
+.select,
+.textarea {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+    border-color: #6b7380;
+}
+
+/* A soft maroon ring instead of the heavy outline. Still clearly visible, so keyboard users can see where they are. */
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible,
+.input:focus,
+.select:focus,
+.textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgb(139 30 36 / 14%);
+}
+
+.field__label {
+    font-weight: 500;
+}
+
+/* ---------- Cards and surfaces ---------- */
+
+.card,
+.post-card,
+.document-card,
+.stat-card,
+.table-wrap,
+.px-card {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-card);
+}
+
+.card--link,
+a.card,
+a.px-card,
+.post-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card--link:hover,
+a.card:hover,
+a.px-card:hover,
+.app-main .post-card:hover {
+    border-color: #d0d5dd;
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card__label {
+    letter-spacing: 0.04em;
+}
+
+.empty-state {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+}
+
+/* ---------- Tables ---------- */
+
+.app-main .table thead th,
+.table thead th {
+    background: #f9fafb;
+    color: var(--color-text-muted);
+    font: 600 0.75rem/1.3 var(--font-body);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.app-main .table tbody tr:hover {
+    background: #fafbfc;
+}
+
+/*
+ * Links that stand on their own (a table row, a list of items) drop the underline until hover. Links inside a
+ * sentence keep it, because colour alone cannot tell them apart from the text around them.
+ */
+.table td a:not(.btn),
+.landing-rows a,
+.card__body > :is(ul, ol) > li > a:first-child,
+.stat-card a:not(.btn) {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.table td a:not(.btn):hover,
+.landing-rows a:hover,
+.card__body > :is(ul, ol) > li > a:first-child:hover,
+.stat-card a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+/* ---------- Messages, menus, dialogs ---------- */
+
+.alert,
+.toast {
+    border-width: 1px;
+    border-left-width: 1px;
+    border-radius: var(--radius-md);
+}
+
+/* A message is as wide as a readable line, not the whole page, and its close button sits at the box's right edge. */
+.alert {
+    max-width: 48rem;
+}
+
+.alert .alert__text {
+    max-width: none;
+}
+
+.dropdown__menu {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-md);
+}
+
+.modal {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- Dashboard: light sidebar, plain page title ---------- */
+
+.sidebar {
+    --color-focus-inner: #fff;
+    --ink: #fff;
+    --ink-2: #fbeff0;
+    --ink-3: #f3f4f6;
+    --ink-text: #4b5563;
+    --ink-muted: #8a919c;
+    --ink-strong: #111827;
+    --ink-active: var(--primary);
+    --ink-border: #eceef1;
+
+    border-right: 1px solid var(--color-border);
+}
+
+.sidebar__link {
+    border-left: 0;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.sidebar__link .icon {
+    color: #8a919c;
+}
+
+.sidebar__link:hover .icon {
+    color: var(--ink-strong);
+}
+
+.sidebar__link[aria-current="page"] {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.sidebar__link[aria-current="page"] .icon {
+    color: var(--primary);
+}
+
+.sidebar__heading {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.sidebar__brand .brand__logo {
+    border-radius: 50%;
+}
+
+.topbar {
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The navy band at the top of each page becomes a plain, large title. */
+.app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header {
+    --color-focus-inner: #fff;
+
+    overflow: visible;
+    margin-bottom: var(--space-6);
+    padding: 0 0 var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-muted);
+}
+
+.app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header h1 {
+    color: var(--color-text);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header .eyebrow {
+    color: var(--primary);
+}
+
+.app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header :is(.btn--secondary, .btn--ghost) {
+    border-color: #d0d5dd;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.app-main:not(:has(.wizard-form, .welfare-page, .centered-page)) > .page-header :is(.btn--secondary, .btn--ghost):hover {
+    background: #f9fafb;
+}
+
+/* The hidden frame that Print buttons load a file into (app.js). Off screen, but with a size, so browsers draw it. */
+.print-frame {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* The two buttons on one line, the smaller links under them, all pushed to the bottom of the card. */
+.credential-card__foot {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: auto;
+}
+
+.credential-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.credential-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.credential-card__links a {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.credential-card__links a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- My Account: one subject per tab ---------- */
+
+.account-tabs .tabs__panel {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-5);
+}
+
+.account-tabs .tabs__panel[hidden] {
+    display: none;
+}
+
+/* Password and notifications are short; they do not need the whole width. */
+.account-narrow {
+    max-width: 44rem;
+}
+
+.account-tabs .card .member-section:first-child {
+    margin-top: 0;
+}
+
+/* The request list has four columns, so it gets more room than the form beside it. */
+@media (min-width: 1100px) {
+    #credential-requests.account-columns {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+}
+
+/* A member's record: the credentials table on the right needs more room than the history beside it. */
+@media (min-width: 1100px) {
+    .account-page > .account-columns:has(#member-credentials) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+}
+
+/* Serial and member numbers stay on one line. */
+.account-page .table code {
+    white-space: nowrap;
+}
+
+.account-tabs .table-wrap + .btn,
+.account-tabs .table-wrap + button {
+    margin-top: var(--space-4);
+}
+
+/* Notifications: the name on one line, what it covers under it, in the body font. */
+.notification-prefs td strong {
+    display: block;
+}
+
+.notification-prefs .timeline__meta {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+}
+
+/* ---------- Dashboards: one bento grid ---------- */
+
+/*
+ * Every role dashboard (anything with the greeting line) becomes one grid of tiles: the wrappers around the number
+ * cards, charts and paired sections step aside (display: contents) so every card is a tile of the same grid.
+ * "Needs your action" is the big tile, the numbers sit around it, charts take half a row and stay short.
+ * Phones keep the plain stack.
+ */
+/* The line chart stays short; bar charts keep enough height for every row's label (nine committees). */
+.app-main .dashboard-chart {
+    height: 15rem;
+}
+
+.app-main .dashboard-chart:has(canvas[data-chart-type="area"]) {
+    height: 10rem;
+}
+
+@media (min-width: 768px) {
+    .app-main:has(> .dashboard-intro) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row dense;
+        gap: var(--space-4);
+        align-items: stretch;
+    }
+
+    /* The page title, greeting, notice bar, messages and anything unknown take the whole row. */
+    .app-main:has(> .dashboard-intro) > * {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .app-main:has(> .dashboard-intro) > :is(.stat-grid, .chart-grid, .grid) {
+        display: contents;
+    }
+
+    .app-main:has(> .dashboard-intro) :is(.stat-grid, .chart-grid, .grid) > * {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .app-main:has(> .dashboard-intro) > .stat-grid > .stat-card {
+        grid-column: span 1;
+    }
+
+    .app-main:has(> .dashboard-intro) > :is(.chart-grid, .grid) > *,
+    .app-main:has(> .dashboard-intro) > .card.dashboard-section,
+    .app-main:has(> .dashboard-intro) > section.card {
+        grid-column: span 2;
+    }
+
+    /* The ID and certificate previews sit side by side, so they take the whole row. */
+    .app-main:has(> .dashboard-intro) > .card:has(.credential-grid) {
+        grid-column: 1 / -1;
+    }
+
+    /* Wide tables keep the whole row. */
+    .app-main:has(> .dashboard-intro) > .card:has(.table-wrap:not(.dashboard-chart__table .table-wrap)) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1200px) {
+    .app-main:has(> .dashboard-intro) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* The big tile: what needs action, two rows tall, when there are enough number cards to fill the space beside it. */
+    .app-main:has(> .dashboard-intro):has(> .stat-grid > .stat-card:nth-child(3)) > section:has(#dashboard-tasks) {
+        grid-row: span 2;
+    }
+}
+
+/* ---------- Public header and footer: white, with a hairline ---------- */
+
+.site-body .site-header,
+.site-body .site-header.glass--dark,
+.site-body .site-header:has(.site-nav.is-open),
+.site-footer {
+    --color-focus-inner: #fff;
+    --ink: #fff;
+    --ink-2: #f9fafb;
+    --ink-3: #f3f4f6;
+    --ink-text: #4b5563;
+    --ink-muted: #6b7280;
+    --ink-strong: #111827;
+    --ink-active: var(--primary);
+    --ink-border: var(--color-border);
+}
+
+.site-body .site-header,
+.site-body .site-header.glass--dark {
+    border-bottom: 1px solid var(--color-border);
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+/* Over the home page photo, before scrolling, the header stays clear with white text. */
+.site-body:has(.hero) .site-header:not(.glass--dark, :has(.site-nav.is-open)) {
+    --color-focus-inner: #000;
+    --ink-text: #e5e7eb;
+    --ink-strong: #fff;
+    --ink-3: rgb(255 255 255 / 12%);
+    --ink-border: rgb(255 255 255 / 20%);
+
+    border-bottom-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.site-nav__link[aria-current="page"] {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration-color: var(--primary);
+}
+
+.site-body:has(.hero) .site-header:not(.glass--dark, :has(.site-nav.is-open)) .site-nav__link[aria-current="page"] {
+    color: #fff;
+    text-decoration-color: var(--gold);
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+/* Four columns now: Organization, Contact, Explore (what left the top bar), Legal. */
+/* In a row, like the contact links beside them. */
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .site-footer__grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) auto;
+    }
+}
+
+/* ---------- Public page bands: light instead of navy ---------- */
+
+.px-hero {
+    --color-focus-inner: #fff;
+
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+}
+
+.px-hero h1 {
+    color: var(--color-text);
+}
+
+.px-hero .px-lead {
+    color: var(--color-text-muted);
+}
+
+.px-stat {
+    border-color: var(--color-border);
+    background: var(--color-page);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.px-stat b {
+    color: var(--primary);
+}
+
+.px-stat span {
+    color: var(--color-text-muted);
+}
+
+/* Long public pages (a story, a position, the Privacy Notice). */
+.docs__head {
+    --color-focus-inner: #fff;
+
+    padding: 0 0 var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-muted);
+}
+
+.docs__head .docs__title {
+    color: var(--color-text);
+}
+
+.docs__head .docs__updated {
+    color: var(--color-text-muted);
+}
+
+.docs__head .docs-panel {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+}
+
+.docs__head .docs-panel__button {
+    color: var(--color-text);
+}
+
+/* ---------- Home page ---------- */
+
+.landing-numbers {
+    --ink: var(--color-surface);
+    --ink-text: var(--color-text-muted);
+    --ink-strong: var(--primary);
+    --ink-border: var(--color-border);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The home hero's sub-headline: wide enough for one line on a desktop, and when it must wrap (phones), the lines are
+   balanced so no single word is left alone on the last one. */
+.hero--landing .hero__lead,
+.hero--landing .hero__title {
+    text-wrap: balance;
+}
+
+.hero--landing .hero__lead {
+    max-width: 44rem;
+}
+
+/* ---------- Home page bento ---------- */
+
+/* AGILE in numbers: four separate tiles, the first one maroon. */
+.landing-numbers {
+    border-bottom: 0;
+    background: transparent;
+}
+
+.landing-numbers__grid {
+    gap: var(--space-3);
+    padding-block: var(--space-5) 0;
+}
+
+.landing-numbers__grid div,
+.landing-numbers__grid div:nth-child(odd),
+.landing-numbers__grid div:first-child {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.landing-numbers__grid dd {
+    color: var(--primary);
+    font-family: var(--font-body);
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.landing-numbers__grid div:first-child {
+    border-color: var(--primary);
+    background: var(--primary);
+}
+
+.landing-numbers__grid div:first-child dt {
+    color: #f6dfe1;
+}
+
+.landing-numbers__grid div:first-child dd {
+    color: #fff;
+}
+
+/* Latest announcements: the newest one big on the left, the next two stacked on the right. */
+@media (min-width: 900px) {
+    .landing-cards {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .landing-cards > :first-child {
+        grid-row: span 2;
+    }
+
+    /* The big card's picture fills whatever height the two cards beside it give, so no blank space is left under short text. */
+    .landing-cards > :first-child .post-card__cover {
+        flex: 1 1 auto;
+        min-height: 14rem;
+        height: auto;
+        aspect-ratio: auto;
+    }
+
+    .landing-cards > :first-child .post-card__body {
+        flex: none;
+    }
+
+    .landing-cards > :not(:first-child) .post-card__cover {
+        aspect-ratio: 21 / 8;
+    }
+}
+
+/* Gallery: one big photo with the rest in tiles of different sizes around it. */
+@media (min-width: 640px) {
+    .landing-gallery {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 11rem;
+        grid-auto-flow: dense;
+        columns: auto;
+    }
+
+    .landing-gallery li {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .landing-gallery li:nth-child(1) {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+
+    /* Six photos fill three full rows: big, wide, two small, then two wide. Any more fall into single tiles. */
+    .landing-gallery li:nth-child(2),
+    .landing-gallery li:nth-child(5),
+    .landing-gallery li:nth-child(6) {
+        grid-column: span 2;
+    }
+
+    .landing-gallery a,
+    .landing-gallery img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .landing-gallery img {
+        object-fit: cover;
+    }
+}
+
+/* The closing call to action: one maroon panel with rounded corners, inside the page margins. */
+.landing-cta {
+    --color-focus-inner: #000;
+    --ink: var(--primary);
+    --ink-text: #f6dfe1;
+    --ink-strong: #fff;
+    --ink-border: transparent;
+
+    margin: var(--section-space) 0;
+    padding-inline: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius-lg);
+}
+
+.landing-cta .btn--primary {
+    background: #fff;
+    box-shadow: none;
+    color: var(--primary);
+}
+
+.landing-cta .btn--primary:hover {
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+}
+
+/* ---------- Login, registration, Track Status, Ask for Help: a light stage ---------- */
+
+.glass-stage {
+    --color-focus-inner: #fff;
+    --glow-maroon: rgb(139 30 36 / 10%);
+    --glow-gold: rgb(212 167 44 / 16%);
+
+    background-color: var(--color-page);
+    background-image: none;
+    color: var(--color-text);
+}
+
+.glass-stage h1 {
+    color: var(--color-text);
+}
+
+.glass-stage .portal-lead {
+    color: var(--color-text-muted);
+}
+
+.glass-stage .glass {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.glass-stage .alert {
+    background: var(--color-surface);
+}
+
+/*
+ * Card widths that fit what is in them. The long forms (Apply, Ask for Help) get a narrower column than before, and
+ * the short ones (log in, forgot password, register, Track Status, one or two fields) a small centered card.
+ */
+.form-layout:has(> .robot-stage) {
+    grid-template-columns: minmax(0, 38rem);
+}
+
+/* Every Iskobot page (Log in, Forgot password, Register, Track Status, Apply, Ask for Help) shares one card width. */
+.robot-stage > :is(.robot-card, form.card, .robot) {
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+.robot-stage > .alert,
+.glass-stage > .container:has(.robot-stage) > .alert {
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+/* The message fills its box, so the close button sits at the box's edge. */
+.glass-stage > .container:has(.robot-stage) > .alert .alert__text {
+    flex: 1;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .input,
+    .select,
+    .textarea,
+    .card--link,
+    a.card,
+    a.px-card,
+    .post-card {
+        transition: none;
+    }
+}

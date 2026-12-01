@@ -128,6 +128,14 @@ final class Request
             || str_contains((string) $this->header('Accept'), 'application/json');
     }
 
+    /** A cookie this site set. Cookies are not part of the constructor, so this reads the request's own. */
+    public function cookie(string $name): ?string
+    {
+        $value = $_COOKIE[$name] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
     public function isSecure(): bool
     {
         $https = (string) ($this->server['HTTPS'] ?? '');

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Seeds reference data and, outside production, demo users. Safe to run again: existing rows are left as they are.
+// Seeds reference data and, outside production, seeded users. Safe to run again: existing rows are left as they are.
 // Usage: php database/seed.php
 
 use App\Core\Database;
@@ -46,6 +46,23 @@ function seed_row(PDO $db, string $table, string $idColumn, array $match, array 
     return (int) $db->lastInsertId();
 }
 
+/**
+ * A fixed 12-character code in the format MembershipService::generateTrackingCode() uses, so made-up applications and
+ * welfare cases look like real ones and running the seeder again finds the same rows. $key names the row.
+ */
+function seed_code(string $key): string
+{
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $hash = hash('sha256', 'agile-seed:' . $key, true);
+    $code = '';
+
+    for ($i = 0; $i < 12; $i++) {
+        $code .= $alphabet[ord($hash[$i]) % strlen($alphabet)];
+    }
+
+    return $code;
+}
+
 $seeders = [
     'roles and permissions' => 'roles_permissions',
     'welfare categories' => 'welfare_categories',
@@ -53,20 +70,21 @@ $seeders = [
     'email templates' => 'email_templates',
     'settings' => 'settings',
     'application questions' => 'application_questions',
+    'interview question bank' => 'interview_questions',
 ];
 
-// Demo accounts share a published password, so they never go into production.
+// Seeded accounts share a published password, so they never go into production.
 if (config('app.env') !== 'production') {
-    $seeders['demo users'] = 'demo_users';
-    $seeders['demo applicants'] = 'demo_applicants';
-    $seeders['demo organization'] = 'demo_organization';
-    $seeders['demo content posts'] = 'content_posts';
-    $seeders['demo open positions'] = 'demo_open_positions';
-    $seeders['demo activity'] = 'demo_activity';
+    $seeders['seeded users'] = 'seed_users';
+    $seeders['seeded applicants'] = 'seed_applicants';
+    $seeders['seeded organization'] = 'seed_organization';
+    $seeders['seeded content posts'] = 'content_posts';
+    $seeders['seeded open positions'] = 'seed_open_positions';
+    $seeders['seeded activity'] = 'seed_activity';
 
-    // 100 more sample people (DEMO_BULK=true in .env). Tests keep it off, because they count the smaller set.
-    if (filter_var(config('app.demo_bulk'), FILTER_VALIDATE_BOOL)) {
-        $seeders['100 more demo people'] = 'demo_bulk';
+    // 100 more seeded people (SEED_BULK=true in .env). Tests keep it off, because they count the smaller set.
+    if (filter_var(config('app.seed_bulk'), FILTER_VALIDATE_BOOL)) {
+        $seeders['100 more seeded people'] = 'seed_bulk';
     }
 }
 

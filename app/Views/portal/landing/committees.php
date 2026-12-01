@@ -11,7 +11,7 @@ use App\Services\LandingService;
         'id' => 'home-committees',
         'eyebrow' => 'Committees',
         'title' => 'What AGILE does',
-        'links' => [['Learn more', route('about')], ['Our mission and vision', route('about') . '#section-our-mission']],
+        'links' => [['About AGILE', route('about')], ['Our mission and vision', route('about') . '#section-our-mission']],
     ]) ?>
     <div class="landing-tiles">
         <?php foreach ($committees as $committee) : ?>

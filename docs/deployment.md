@@ -13,7 +13,7 @@ The steps to put AGILE on a server for real use, in order. Each step says how to
 Copy the project, then run `composer install --no-dev --optimize-autoloader`. Do not copy:
 
 - `.env` from a laptop (make a new one, step 3)
-- `storage/uploads`, `storage/credentials`, `storage/mail`, `storage/backups`, `storage/logs` from a laptop: they hold demo or test files. Keep the empty folders.
+- `storage/uploads`, `storage/credentials`, `storage/mail`, `storage/backups`, `storage/logs` from a laptop: they hold seeded or test files. Keep the empty folders.
 - `tests/`, `phpunit.xml` and `.phpunit.result.cache` are not needed on the server.
 
 Point the web server's document root at `public/` only (see the virtual host in the README). **Check:** `https://your-site/.env` and `https://your-site/storage/` give 403 or 404.
@@ -24,16 +24,16 @@ Start from `.env.example` and change these:
 
 | Setting | Live value |
 |---|---|
-| `APP_ENV` | `production`. Turns off demo users, demo login, the style guide and `--fresh`. |
+| `APP_ENV` | `production`. Turns off seeded users, seeded login, the style guide and `--fresh`. |
 | `APP_DEBUG` | `false` |
 | `APP_URL` | The `https://` address, with no trailing slash. Email links and QR codes use it. |
 | `ORG_CONTACT_EMAIL` | AGILE's real address. Also set the same one in Administration › Settings. |
 | `DB_USER`, `DB_PASS` | A database user for `agile_ams` only, not `root`, with a strong password. |
 | `ENCRYPTION_KEY` | A new key from `php jobs/generate_key.php`. Keep a copy somewhere safe and never change it once data exists: welfare records cannot be read without it. |
-| `MAIL_DRIVER` | `smtp`, with the `SMTP_*` and `MAIL_FROM_*` values. |
+| `MAIL_DRIVER` | `smtp`, with the `SMTP_*` and `MAIL_FROM_*` values. **Required:** staff and officers cannot finish signing in without the emailed code. |
+| `LOGIN_CODE` | `true`. Every account except General Member enters a 6-digit code from its email after the password. |
 | `MAIL_LOGO_URL` | Optional: a public `https://` PNG if the email banner should come from the site. |
-| `DEMO_BULK` | `false` (ignored in production anyway). |
-| `AI_PROVIDER` | `none`, unless AGILE has agreed to send eligibility documents to the provider. |
+| `SEED_BULK` | `false` (ignored in production anyway). |
 
 ## 4. Database
 
@@ -44,27 +44,30 @@ php database/setup.php
 php database/report.php
 ```
 
-With `APP_ENV=production`, setup creates the tables and reference data only, with no demo people. The report should end with three 0s.
+With `APP_ENV=production`, setup creates the tables and reference data only, with no seeded people. The report should end with three 0s.
 
-**A database that was used for testing:** back it up, then remove the demo data.
-
-```
-php database/remove_demo.php          # lists what would be removed; changes nothing
-php database/remove_demo.php --yes    # backs up, then removes it
-```
-
-It removes every `@agile.test` account and applicant and what belongs to them. Real records stay: where a real record only names a demo account as the one who approved or decided it, that name is cleared. If a demo account wrote something on a real record that cannot be left without a name, such as an evaluation of a real applicant, it stops and lists it, and nothing is removed until that is sorted out in the app. Files are moved to `storage/removed-demo/`, never deleted.
-
-## 5. The first MSW Committee Head
-
-The MSW Committee Head approves every other account, so create that account first:
+**A database that was used for testing:** back it up, then remove the seeded data.
 
 ```
+php database/remove_seed_data.php          # lists what would be removed; changes nothing
+php database/remove_seed_data.php --yes    # backs up, then removes it
+```
+
+It removes every `@agile.test` account and applicant and what belongs to them. Real records stay: where a real record only names a seeded account as the one who approved or decided it, that name is cleared. If a seeded account wrote something on a real record that cannot be left without a name, such as an evaluation of a real applicant, it stops and lists it, and nothing is removed until that is sorted out in the app. Files are moved to `storage/removed-seed-data/`, never deleted.
+
+## 5. The first Administrator and MSW Committee Head
+
+The Administrator manages users, settings and system health; the MSW Committee Head approves every member account. Create both first (the Administrator needs no student number):
+
+```
+php jobs/create_user.php it.person@example.com First Last admin
 php jobs/create_user.php their.email@iskolarngbayan.pup.edu.ph First Last msw_head 2021-00000-OU-0
 php jobs/send_email_queue.php
 ```
 
-They get an email to set their password. They then add the other officers in Administration › Users; members come in through approved applications and `/register`.
+They each get an email to set their password. The Administrator then adds the other officers in Administration › Users; members come in through approved applications and `/register`, and the MSW Committee Head approves their accounts.
+
+**Updating a site that went live before Dec 1, 2026:** `php database/setup.php` runs the Administrator migration, which takes users, settings, elections, the archive and system health away from the MSW Committee Head. Create an Administrator right after it, with the first line above.
 
 ## 6. Scheduled jobs
 
@@ -76,10 +79,10 @@ Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Tas
 
 ## 8. Last checks
 
-- [ ] Run `php jobs/preflight.php` on the server. It checks the settings in step 3, demo data, a real MSW Committee Head, migrations, folders and PHP. It must end with "Ready to go live." (exit code 0).
-- [ ] Log in as the MSW Committee Head and open Administration › System health: no warnings.
-- [ ] No `@agile.test` users: `php database/remove_demo.php` says "There is no demo data".
+- [ ] Run `php jobs/preflight.php` on the server. It checks the settings in step 3, seeded data, a real Administrator and MSW Committee Head, migrations, folders and PHP. It must end with "Ready to go live." (exit code 0).
+- [ ] Log in as the Administrator and open Administration › System health: no warnings.
+- [ ] No `@agile.test` users: `php database/remove_seed_data.php` says "There is no seeded data".
 - [ ] Check that a real email arrives (the set-password email from step 5 is one) and looks right in Gmail.
+- [ ] Log in as the Administrator: the sign-in code email must arrive within a minute. If it does not, fix SMTP before anyone else logs in.
 - [ ] Apply once as a guest and track it with the code, then reject that test application.
-- [ ] Ask AGILE's adviser to review the Privacy Notice, and replace the sample mission and vision in Settings.
-- [ ] Remove `jobs/test_notify.php` from the server (it already refuses to run in production).
+- [ ] Ask AGILE's adviser to review the Privacy Notice, and replace the seeded mission and vision in Settings.

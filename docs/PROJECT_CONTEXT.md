@@ -2,11 +2,13 @@
 
 > Source of truth for development. Condensed from the SAD document v1.2 (October 2026).
 > The code and the other documents refer to its sections (§1–§13).
-> If the code and this file disagree, this file wins. If this file is silent, ask before inventing.
+> If the code and this file disagree, this file wins. If this file is silent, the requirement is confirmed with AGILE first.
 > **Update (Oct 30, 2026):** Guests and Applicants can submit and track welfare concerns (BR-17, §5, §6, §9).
 > **Update (Oct 31, 2026):** The UI must look specific to AGILE, not like a generic template. Follow §12.1 for every screen.
 > **Update (Oct 31, 2026, 2nd):** Applicants and guests have **no account and no profile**. They only fill in the membership application form or the welfare concern form (email verified by a one-time code) and track with code + email. A user account is created only when the MSW Head approves a membership application, or by the MSW Head for officers (BR-18). There is no public registration page.
 > **Update (Oct 31, 2026, 3rd, replaces the last two sentences above):** The project owner restored `/register`. Every new account is pending until the MSW Committee Head approves it (BR-21). Applying through `/apply` still needs no account. Applications for a committee's positions are decided by that committee's head (BR-20).
+> **Update (Nov 30, 2026, ENTERPRISE SAAS, decided by the project owner):** The signed-in area uses an enterprise SaaS look (`public/assets/css/saas.css`, scoped to `.app-shell`), with the owner's palette in `tokens.css` (maroon `#841C24`, gold `#D5AA45`, ink `#171C27`, background `#F5F6F8`, secondary text `#667085`), Lucide icons (self-hosted sprite), foldable sidebar groups, and 14–15px text in that area (denser than the 16px body rule in §12, on purpose). Dashboards greet the person, show four main figures, quick actions by permission, and upcoming events. Full reference: `docs/design-system.md`. Where §12.1 differs, this note wins.
+> **Update (Nov 30, 2026, CLEAN LOOK, decided by the project owner):** The whole system uses a clean, minimal look (`public/assets/css/clean.css`, loaded last from `partials/head.php`): light surfaces with hairline borders and soft shadows, 12px corners (16px on large panels), a light sidebar with a soft maroon current item, a white public header and footer, plain page titles instead of the navy bands, and light stages behind Iskobot. Where §12.1 says otherwise (navy bands, ink sidebar, 8px corners), this note wins. Removing the one `clean.css` link brings the earlier look back.
 > **Update (Oct 31, 2026, UI G1):** Gentelella-style admin look, recreated in our own CSS/JS, AGILE theme (maroon, gold, ink sidebar, IBM Plex). See §12.1. It replaces the flat look from POLISH P1. The stack in §3 does not change.
 > **Update (Oct 31, 2026, POLISH P1):** §12.1 now describes a technical, precise IT-professional look: IBM Plex, dark ink chrome and cool grays. It replaces the earlier fonts and warm grays.
 > **Update (Oct 31, 2026, 4th, UPDATE R1, replaces the open form above):** `/register` is only for approved applicants. Approval creates a member record with no account. The person registers with their PUP student number, a code goes to the email on their application, and the account then waits for the MSW Committee Head (BR-21).
@@ -18,29 +20,29 @@
 A responsive, secure, database-driven web app for **AGILE** (Academic Guild of IT Learners and Experts), the BSIT student organization of PUP Open University System. It replaces Google Forms + Sheets.
 
 Seven modules:
-1. **Public Portal** – mission/vision, news, events, publications, announcements, open positions, links to apply / ask for help, status tracking by code.
-2. **Membership** – registration, profile, application wizard, role-specific questions, document upload, decisions, member records, digital ID + certificate (PDF with QR), status/history, audit logs, expiration reminders.
-3. **Recruitment** – HR requests → vacancies → document verification → evaluations (rubric) → interviews → appointments; vacancy auto-status.
+1. **Public Portal** – mission/vision, news, events (with registration), publications, announcements, open positions, links to apply / ask for help, status tracking by code.
+2. **Membership** – registration, profile, application wizard with the questions of AGILE's registration form by role, document upload with version history, decisions, member records, second committee, ID and certificate requests (made from AGILE's template and uploaded by the MSW Committee Head), member verification by the QR on the ID, status/history, audit logs, expiration reminders, candidacy for elected offices and term limits (Article VI).
+3. **Recruitment** – HR requests → vacancies → document verification → interviews (AGILE's question bank) → the MSW interviewer's assessment → the Committee Head reads the Applicant profile and decides → appointments; vacancy auto-status.
 4. **Welfare** – confidential cases: 7 categories, 4 priorities, attachments, referrals, follow-ups, notes, history, resolution, closure.
 5. **Internal Administration** – auth, RBAC, personalized dashboards, search/filter, reports (PDF/CSV), audit trail, user/role/settings management.
-6. **Communications & CMS** – branded email templates, drafts, queued notifications, in-app notifications, publishing workflow.
-7. **Academic Eligibility** – semestral screening of officers (not General Members); flag → MSW Committee Head decides → role expires, person stays Active General Member. Optional AI extraction (suggest only).
+6. **Communications & CMS** – branded email templates, drafts, queued notifications, in-app notifications with per-person preferences, publishing workflow, event attendance, service requests (record corrections, documents, questions) with a reply thread.
+7. **Academic Eligibility** – semestral screening of officers (not General Members); flag → MSW Committee Head decides → role expires, person stays Active General Member.
 
 ---
 
 ## §2 Development rules
 
 1. **Stack is locked** (§3). No Laravel/Symfony/React/Tailwind/jQuery. Plain PHP 8 custom MVC + vanilla JS + custom CSS.
-2. **Do only the current step.** Don't build ahead, don't refactor unrelated code. If you notice something outside scope, list it under "Notes for later" in your summary.
+2. **One step at a time.** Each step builds only its own scope; anything found outside it goes under "Notes for later" in `docs/PROGRESS.md`.
 3. **Small files, clear names.** PSR-12, `declare(strict_types=1);`, namespaces under `App\` (PSR-4 via Composer). One class per file.
 4. **Security is not optional** (§11): PDO prepared statements only, `e()` escaping in every view, CSRF token on every POST, RBAC check on every protected route **and** inside the service method.
 5. **Business rules live in `app/Services`**, never in controllers or views. Controllers: validate input → call service → render/redirect.
 6. **Every sensitive action is audit-logged** via `AuditService::log()`.
 7. **Every status change goes through the allowed transitions** in §8. Invalid transition = exception, not a silent update.
-8. **No fake data in production code.** Demo data only in `database/seeds/`.
-9. **At the end of every step**: update `docs/PROGRESS.md` (what was built, files touched, how to test, known issues), then stop and print a short summary + manual test checklist. Do not start the next step.
-10. **Ask instead of guessing** when a requirement is ambiguous. Offer 2 options with a recommendation.
-11. **Every screen follows §12.1** (specific to AGILE design direction). Never use the patterns in its Avoid list, even if they seem "modern".
+8. **No fake data in production code.** Seeded data only in `database/seeds/`.
+9. **At the end of every step**, `docs/PROGRESS.md` records what was built, the files touched, how to test and known issues.
+10. **Ambiguous requirements are confirmed with AGILE** before they are built.
+11. **Every screen follows §12.1** (design direction). Never use the patterns in its Avoid list, even if they seem "modern".
 
 ---
 
@@ -52,6 +54,7 @@ Seven modules:
 | Back end | PHP 8.2+, Composer autoload (PSR-4 `App\` → `app/`) |
 | Database | MySQL 8, InnoDB, `utf8mb4_unicode_ci`, timezone Asia/Manila |
 | Front end | HTML5, custom mobile-first CSS (Grid/Flexbox, breakpoints 576/768/1200px), vanilla JS (Fetch API) |
+| Composer libs | `vlucas/phpdotenv`, `phpmailer/phpmailer`, `google/apiclient` (Gmail API, later), `dompdf/dompdf`, `endroid/qr-code`, `ezyang/htmlpurifier` (CMS HTML allow-list) ; dev: `phpunit/phpunit` |
 | Self-hosted JS | Quill (rich-text editor for CMS), Chart.js (dashboards) — saved in `public/assets/vendor/`, no CDNs |
 | Scheduler | Cron / Windows Task Scheduler running `php jobs/<job>.php` |
 | Mail in dev | `MAIL_DRIVER=log` writes each email as an .html file to `storage/mail/` (no real sending needed) ; `smtp` (PHPMailer) ; `gmail` (Gmail API OAuth) |
@@ -67,7 +70,7 @@ Seven modules:
 /app/Middleware      AuthMiddleware, GuestMiddleware, CsrfMiddleware, PermissionMiddleware, RateLimitMiddleware
 /app/Services        AuthService, RbacService, AuditService, NotificationService, Mailer/*, FileStorageService,
                      EncryptionService, MembershipService, RecruitmentService, WelfareService, CmsService,
-                     EligibilityService, CredentialService (PDF/QR), ReportService, AiExtractionService
+                     EligibilityService, CredentialService (PDF/QR), ReportService
 /app/Models          PDO repositories, one per table (e.g. UserRepository)
 /app/Views           layouts/public.php, layouts/dashboard.php, partials/, and one folder per module
 /app/helpers.php     e(), csrf_field(), url(), asset(), old(), flash(), can(), status_badge()
@@ -89,10 +92,11 @@ Seven modules:
 |---|---|---|
 | `guest` | Guest / Applicant | **No account, no profile, no login.** Public portal. Fills in the **membership application form** (then called an *Applicant*) or the **welfare concern form**, after verifying their email with a one-time code. Tracks applications and welfare cases at `/track` with code + email; edits a draft or an application returned *For Revision* through a secure link emailed to them. |
 | `general_member` | General Member | Active member, no officer role. First role with an account: an approved applicant registers at `/register`, and the account is usable once the MSW Head approves it (BR-21). Profile, ID, certificate, welfare, applies for vacancies while logged in. Excluded from eligibility screening. |
-| `committee_head` | Committee Head | Files HR requests (own committee), evaluates applicants, reviews evaluations, drafts content. |
+| `committee_head` | Committee Head | Files HR requests (own committee), reads the Applicant profile (answers, interview, assessment) and decides applications to their committee (BR-20), takes event attendance, drafts content. |
 | `execomm` | Executive Committee | View-only dashboards. |
-| `msw_member` | MSW Deputy Head / MSW Member | Read/write applications, status, document verification, evaluations, interviews, appointment prep. **Cannot** approve/reject applications, approve appointments, or see welfare cases. |
-| `msw_head` | MSW Committee Head | **System administrator.** Only role that sees all data. Final decisions on applications, HR requests, vacancies, appointments, welfare, eligibility, content publishing. Manages users/roles/settings. |
+| `msw_member` | MSW Deputy Head / MSW Member | Read/write applications, status, document verification, interviews and the applicant assessment, appointment prep, event attendance, service requests. **Cannot** approve/reject applications, approve appointments, or see welfare cases. |
+| `msw_head` | MSW Committee Head | Runs the organization's work. Final decisions on applications, HR requests, vacancies, appointments, welfare, eligibility, content publishing. Approves new accounts (BR-21), reads the audit log. Since Dec 1, 2026 no longer manages users, settings, elections, the archive or system health (moved to `admin`). |
+| `admin` | Administrator | **System administrator** *(addition, Dec 1, 2026)*. Users and roles, settings, committees and positions, elections (candidacies, elected officers), document archive, system health and the audit log. No member record, and **no welfare, member-record or application access**. The last active Administrator cannot be disabled or demoted, and nobody removes their own admin access. |
 | `president` | President | View-only dashboards + full access to welfare cases (view, notes, referrals, follow-ups). Cannot assign/reassign/close cases. |
 
 Notes:
@@ -107,36 +111,42 @@ Notes:
 
 Codes (stored in `permissions.code`; mapped to roles in `role_permissions`; extra grants in `user_permissions`). Default deny.
 
-| Code | general_member | committee_head | execomm | msw_member | msw_head | president |
-|---|---|---|---|---|---|---|
-| `account.approve` *(addition, BR-21)* | | | | | ✔ | |
-| `application.submit` (vacancy applications while logged in) | ✔ | | | | | |
-| `welfare.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `profile.manage_own` (profile, ID, certificate) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `hr_request.submit` (own committee) | | ✔ | | | ✔ | |
-| `hr_request.approve` / `vacancy.manage` | | | | | ✔ | |
-| `document.verify` / `application.update_status` | | | | ✔ | ✔ | |
-| `evaluation.submit` | | ✔ | | ✔ | ✔ | |
-| `evaluation.view` (review evaluations & approved apps) | | ✔ (read) | | ✔ | ✔ | |
-| `interview.manage` | | | | ✔ | ✔ | |
-| `application.decide` (approve/reject; committee heads: own committee only, BR-20) | | ✔ | | | ✔ | |
-| `application.return` (return for revision) | | | | ✔ | ✔ | |
-| `appointment.prepare` | | | | ✔ | ✔ | |
-| `appointment.approve` | | | | | ✔ | |
-| `member.view` | | | | ✔ | ✔ | |
-| `credential.reissue` *(addition)* | | | | | ✔ | |
-| `credential.approve` *(addition, BR-19)* | | | | | ✔ | |
-| `welfare.view` / `welfare.handle` (notes, referrals, follow-ups) | | | | | ✔ | ✔ |
-| `welfare.assign_close` | | | | | ✔ | |
-| `content.draft` | | ✔ | | ✔ | ✔ | |
-| `content.publish` | | | | | ✔ | |
-| `email.compose` | | | | ✔ | ✔ | |
-| `email_template.manage` | | | | | ✔ | |
-| `eligibility.manage` (terms, verify, decide, AI) | | | | | ✔ | |
-| `eligibility.decide_msw_head` *(addition)* (verify and decide the MSW Head's own screening only) | | | | | | ✔ |
-| `dashboard.view_all` (read-only, all modules) | | | ✔ | | ✔ | ✔ |
-| `report.export` | | | | | ✔ | |
-| `admin.users` / `admin.settings` / `audit.view` / `backup.manage` | | | | | ✔ | |
+| Code | general_member | committee_head | execomm | msw_member | msw_head | president | admin |
+|---|---|---|---|---|---|---|---|
+| `account.approve` *(addition, BR-21)* | | | | | ✔ | | |
+| `application.submit` (vacancy applications while logged in) | ✔ | | | | | | |
+| `service_request.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `service_request.manage` | | | | ✔ | ✔ | | |
+| `candidacy.file` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `welfare.submit` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `profile.manage_own` (profile, ID, certificate) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `hr_request.submit` (own committee) | | ✔ | | | ✔ | | |
+| `hr_request.approve` / `vacancy.manage` | | | | | ✔ | | |
+| `document.verify` / `application.update_status` | | | | ✔ | ✔ | | |
+| `application.view` (read applications and their assessment) | | ✔ (read) | | ✔ | ✔ | | |
+| `event.attendance` | | ✔ | | ✔ | ✔ | | |
+| `interview.manage` | | | | ✔ | ✔ | | |
+| `application.decide` (approve/reject; committee heads: own committee only, BR-20) | | ✔ | | | ✔ | | |
+| `application.return` (return for revision) | | | | ✔ | ✔ | | |
+| `appointment.prepare` | | | | ✔ | ✔ | | |
+| `appointment.approve` | | | | | ✔ | | |
+| `member.view` | | | | ✔ | ✔ | | |
+| `credential.reissue` *(addition)* | | | | | ✔ | | |
+| `credential.approve` *(addition, BR-19)* | | | | | ✔ | | |
+| `welfare.view` / `welfare.handle` (notes, referrals, follow-ups) | | | | | ✔ | ✔ | |
+| `welfare.assign_close` | | | | | ✔ | | |
+| `content.draft` | | ✔ | | ✔ | ✔ | | |
+| `content.publish` | | | | | ✔ | | |
+| `email.compose` | | | | ✔ | ✔ | | |
+| `email_template.manage` | | | | | ✔ | | |
+| `eligibility.manage` (terms, verify, decide) | | | | | ✔ | | |
+| `eligibility.decide_msw_head` *(addition)* (verify and decide the MSW Head's own screening only) | | | | | | ✔ | |
+| `dashboard.view_all` (read-only, all modules) | | | ✔ | | ✔ | ✔ | |
+| `report.export` | | | | | ✔ | | |
+| `admin.users` / `admin.settings` / `backup.manage` *(Administrator, Dec 1, 2026)* | | | | | | | ✔ |
+| `audit.view` | | | | | ✔ | | ✔ |
+| `member.manage` *(addition)* (second committees, resend registration instructions) | | | | | ✔ | | |
+| `recruitment.open_positions` *(addition)* (choose positions open for application) | | | | | ✔ | | |
 
 Guest / Applicant access (no account, no permission rows; public routes with rate limits):
 - **Apply for membership** via `/apply` — the public application wizard. Email verified with a 6-digit one-time code at the start; drafts are saved and resumed through a secure link emailed to them.
@@ -148,7 +158,7 @@ Guest / Applicant access (no account, no permission rows; public routes with rat
 Record-level rules (checked in services, on top of permissions):
 - Everyone (guests/applicants and all logged-in roles) can track/view **their own** applications and **status only** of their own welfare cases. People without an account prove ownership with code + the email used on the form.
 - Committee heads submit HR requests only for **their own committee**.
-- Each evaluator submits **one evaluation per application**.
+- **One assessment per application**, by an MSW interviewer after a passed or failed interview; saving again replaces it. An interviewer who declared a conflict of interest cannot assess (BR-25), and nobody assesses their own application.
 
 ---
 
@@ -158,13 +168,13 @@ Record-level rules (checked in services, on top of permissions):
 - **BR-02** One active application per vacancy per applicant email / student number (general membership = vacancy NULL counts as one).
 - **BR-03** Application can't be approved until **all required documents are Verified**. Who approves or rejects is in BR-20.
 - **BR-04** Only MSW Committee Head creates vacancies, only from an **approved** HR request. Vacancy closes automatically on closing date or when slots are filled.
-- **BR-05** Evaluators: MSW Head, MSW Deputy/Members, all committee heads; one evaluation each. Who accepts an application is in BR-20. Only MSW Head approves appointments.
+- **BR-05** *(update, Nov 23 2026)* The MSW interviewer assesses the applicant after the interview, following AGILE's Applicant Evaluation sheet (one assessment per application). Rubric scoring by several evaluators was retired. Who accepts an application is in BR-20. Only MSW Head approves appointments.
 - **BR-06** Welfare cases (details, notes, attachments) visible **only** to MSW Head and President. Every view is logged.
 - **BR-07** Only MSW Head assigns/reassigns/closes cases. Urgent and Harassment/Bullying cases must be acknowledged within 24 hours.
 - **BR-08** Eligibility screening each semester for officers (executive, committee heads/deputies/members, The Source Code). General Members excluded.
 - **BR-09** Eligible = no failed subjects AND officially enrolled for the whole semester.
 - **BR-10** Flagged officer is notified. MSW Head decides; if confirmed, role expires and person stays Active General Member. *(update, Oct 2026)* The MSW Head cannot verify or decide their own screening; the President does both for that screening only. The President's own screening stays with the MSW Head. *(update, Oct 31 2026, decided by the project owner)* The role of the only active MSW Committee Head cannot end, by this decision or by an appointment: the action is refused until another active MSW Committee Head exists, because only that role can approve an appointment.
-- **BR-11** AI values are suggestions; must be confirmed by MSW Head; AI never approves/rejects/disqualifies.
+- **BR-11** Eligibility documents are read and decided only by a person; no automated tool reads them.
 - **BR-12** Content is public only after MSW Head approval.
 - **BR-13** "Active" is the only membership status. Only officer **roles** expire.
 - **BR-14** Every decision (approve, reject, return, appoint, close, remove role) **requires remarks** and is audit-logged.
@@ -203,13 +213,13 @@ Implement each lifecycle as a small transition map in the related service, e.g. 
 
 ## §9 Database (MySQL 8, 3NF, InnoDB, utf8mb4, surrogate PKs, all FKs)
 
-`AI` = auto-increment. All tables get `created_at`/`updated_at` DATETIME unless noted. Encrypted columns store AES-256-GCM ciphertext (base64) — use `TEXT`.
+`AUTO` = auto-increment. All tables get `created_at`/`updated_at` DATETIME unless noted. Encrypted columns store AES-256-GCM ciphertext (base64) — use `TEXT`.
 
 **Access control & admin**
-- `roles` (role_id PK AI, slug VARCHAR(40) UNIQUE, role_name VARCHAR(50) UNIQUE, description)
-- `permissions` (permission_id PK AI, code VARCHAR(80) UNIQUE, description)
+- `roles` (role_id PK AUTO, slug VARCHAR(40) UNIQUE, role_name VARCHAR(50) UNIQUE, description)
+- `permissions` (permission_id PK AUTO, code VARCHAR(80) UNIQUE, description)
 - `role_permissions` (role_id FK, permission_id FK) PK(role_id, permission_id)
-- `users` (user_id PK AI, role_id FK, email VARCHAR(150) UNIQUE, password_hash, first_name, last_name, student_no VARCHAR(20) UNIQUE NULL, contact_no, photo_path NULL, status ENUM('pending','active','locked','disabled') DEFAULT 'pending', email_verified_at NULL, approved_by FK users NULL *(addition, BR-21)*, approved_at NULL *(addition, BR-21)*, rejection_remarks TEXT NULL *(addition, BR-21)*, failed_logins TINYINT DEFAULT 0, locked_until DATETIME NULL, last_login_at NULL)
+- `users` (user_id PK AUTO, role_id FK, email VARCHAR(150) UNIQUE, password_hash, first_name, last_name, student_no VARCHAR(20) UNIQUE NULL, contact_no, photo_path NULL, status ENUM('pending','active','locked','disabled') DEFAULT 'pending', email_verified_at NULL, approved_by FK users NULL *(addition, BR-21)*, approved_at NULL *(addition, BR-21)*, rejection_remarks TEXT NULL *(addition, BR-21)*, failed_logins TINYINT DEFAULT 0, locked_until DATETIME NULL, last_login_at NULL)
 - `user_permissions` (user_id FK, permission_id FK) PK both
 - `user_tokens` *(addition)* (token_id PK, user_id FK, type ENUM('account_setup','password_reset'), token_hash CHAR(64), expires_at, used_at NULL)
 - `rate_limits` *(addition)* (rl_key VARCHAR(120) PK, attempts INT, window_start DATETIME)
@@ -231,8 +241,7 @@ Implement each lifecycle as a small transition map in the related service, e.g. 
 - `application_questions` (question_id PK, role_type VARCHAR(30) — use `common` for questions everyone gets, input_type ENUM('text','textarea','select','checkbox','file'), options_json JSON NULL *(addition)*, question_text, is_required BOOL DEFAULT 1, sort_order)
 - `application_answers` (answer_id PK, application_id FK, question_id FK, answer_text TEXT NULL)
 - `application_documents` (document_id PK, application_id FK, doc_type VARCHAR(50) e.g. school_id/cor/certificate, original_name, stored_path, mime_type, size_bytes, verification_status ENUM('pending','verified','needs_correction','rejected') DEFAULT 'pending', verification_remarks NULL *(addition)*, verified_by NULL, verified_at NULL)
-- `ai_extractions` (extraction_id PK, source_type ENUM('application_document','eligibility_screening') *(addition)*, source_id INT, extracted_json JSON, confidence DECIMAL(4,3) NULL, status ENUM('suggested','confirmed','discarded'), verified_by NULL, verified_at NULL)
-- `evaluations` (evaluation_id PK, application_id FK, evaluator_id FK users, score DECIMAL(5,2), rubric_json JSON, recommendation ENUM('recommend','hold','not_recommend'), remarks TEXT) — UNIQUE(application_id, evaluator_id); CHECK score BETWEEN 0 AND 100
+- `evaluations` *(history only since Nov 23 2026; replaced by `applicant_assessments`)* (evaluation_id PK, application_id FK, evaluator_id FK users, score DECIMAL(5,2), rubric_json JSON, recommendation ENUM('recommend','hold','not_recommend'), remarks TEXT) — UNIQUE(application_id, evaluator_id); CHECK score BETWEEN 0 AND 100
 - `interviews` (interview_id PK, application_id FK, interviewer_id FK users, scheduled_at, mode ENUM('online','onsite'), location VARCHAR(255), result ENUM('pending','passed','failed','no_show') DEFAULT 'pending', notes TEXT NULL, reminder_sent_at NULL *(addition)*)
 - `appointments` (appointment_id PK, application_id FK, member_id FK NULL, position_id FK, status ENUM('prepared','approved','returned') *(addition)*, prepared_by FK users *(addition)*, appointed_by FK users NULL, remarks TEXT NULL, effective_date DATE)
 
@@ -258,7 +267,21 @@ Implement each lifecycle as a small transition map in the related service, e.g. 
 - `eligibility_documents` *(addition, step 17: an officer may submit several files; it replaced `eligibility_screenings.document_path`, which was dropped)* (document_id PK, screening_id FK, original_name, stored_path, mime_type, size_bytes)
 - `eligibility_reviews` (review_id PK, screening_id FK UNIQUE, decision ENUM('confirm_ineligible','clear'), remarks TEXT NOT NULL, decided_by FK, decided_at)
 
-Seed data: 7 roles (no applicant role), all permission codes + role mapping from §6, 7 welfare categories, AGILE's real structure (update R6): Executive Committee positions (President, Vice President for Internal Affairs, Vice President for External Affairs, Secretary, Assistant Secretary, Treasurer, Auditor), the 7 committees (Academics and Training; Research and Extensions; Creatives, Social Media and Communication; Finance and Fund Raising; Logistics; Membership and Student Welfare; Events and External Relations) each with Committee Head / Deputy Committee Head / Committee Member, and The Source Code with its 11 positions (Editor-in-Chief first) and no committee head, email templates from §10, default settings (incl. `welfare.guest_submission=1`), one demo user per role (password `Password123!`), 3 demo applicants without accounts (with submitted applications in different statuses), 1 approved applicant who has not registered yet, sample application questions.
+**Additions, November 22–23, 2026** (details and reasons in [database.md](database.md))
+- `interview_questions` (question_id PK, applicant_type VARCHAR(30) (core, general, committee_member, deputy, committee_head, source_code), committee VARCHAR(100) NULL, position VARCHAR(100) NULL, code VARCHAR(10), question VARCHAR(500), competency VARCHAR(100), sort_order)
+- `applicant_assessments` (assessment_id PK, application_id FK UNIQUE, evaluator_id FK users, ratings_json JSON, application_score, interview_score, role_score, total_score TINYINT, recommendation ENUM('highly_recommended','recommended','recommended_with_considerations','further_evaluation','not_recommended'), strengths/development/remarks TEXT NULL)
+- `document_versions` (version_id PK, document_id FK application_documents, version_no, original_name, stored_path, mime_type, size_bytes, verification_status, verification_remarks NULL, uploaded_at, replaced_at) — UNIQUE(document_id, version_no)
+- `member_committees` (member_committee_id PK, member_id FK, committee_id FK, joined_at DATE, added_by FK NULL) — UNIQUE(member_id, committee_id)
+- `credential_requests` (request_id PK, member_id FK, type ENUM('digital_id','certificate'), note NULL, photo_path NULL, status ENUM('requested','issued','declined','cancelled'), credential_id FK NULL, remarks NULL, handled_by FK NULL, handled_at NULL)
+- `officer_terms` (term_id PK, member_id FK, position_id FK, academic_year CHAR(9), year_level, recorded_by FK NULL) — UNIQUE(member_id, position_id, academic_year)
+- `election_candidacies` (candidacy_id PK, user_id FK, position_id FK, academic_year, year_level, section, contact_no, statement NULL, cor_path, grades_path, status ENUM('filed','qualified','disqualified','withdrawn','elected'), remarks NULL, decided_by FK NULL, decided_at NULL)
+- `event_registrations` (registration_id PK, post_id FK content_posts, member_id FK, status ENUM('registered','cancelled'), walk_in BOOL, registered_at, cancelled_at NULL, attended_at NULL, checked_in_by FK NULL) — UNIQUE(post_id, member_id)
+- `notification_preferences` (user_id FK + category VARCHAR(30) PK, email BOOL, in_app BOOL) — no row means all on
+- `service_requests` (request_id PK, user_id FK, type ENUM('record_update','document','inquiry','technical','other'), subject VARCHAR(150), status ENUM('open','in_progress','resolved','closed','cancelled'), assigned_to FK NULL, resolved_at NULL)
+- `service_request_messages` (message_id PK, request_id FK, author_id FK users, from_staff BOOL, body TEXT)
+- New columns: `users.year_level`, `users.section`, `welfare_cases.submitter_contact_no/_year_level/_section`, `members.verify_token`, `application_questions.is_active`, `application_documents.version_no`, `content_posts.registration_open`, `content_posts.capacity`
+
+Seed data: 7 roles (no applicant role), all permission codes + role mapping from §6, 7 welfare categories, AGILE's real structure (update R6): Executive Committee positions (President, Vice President for Internal Affairs, Vice President for External Affairs, Secretary, Assistant Secretary, Treasurer, Auditor), the 7 committees (Academics and Training; Research and Extensions; Creatives, Social Media and Communication; Finance and Fund Raising; Logistics; Membership and Student Welfare; Events and External Relations) each with Committee Head / Deputy Committee Head / Committee Member, and The Source Code with its 11 positions (Editor-in-Chief first) and no committee head, email templates from §10, default settings (incl. `welfare.guest_submission=1`), one seeded user per role (password `Password123!`), 3 seeded applicants without accounts (with submitted applications in different statuses), 1 approved applicant who has not registered yet, seeded application questions.
 
 ---
 
@@ -313,7 +336,7 @@ APP_APPROVED for someone without an account says: "Create your AGILE account at 
 - Tables: search + filters + pagination (20), empty states, responsive (stack into cards on mobile).
 - Key screens: Home, Application Wizard, Track Status, Welfare Form, Role Dashboard, Applications List, Application Detail, Welfare Queue / Case View, Member Profile, CMS Editor, Eligibility Screening, Dashboards & Reports, Administration.
 
-### §12.1 Design direction: it must look specific to AGILE, not like a generic template
+### §12.1 Design direction: specific to AGILE, not a generic template
 
 **Gentelella-style admin look, recreated in our own CSS/JS, AGILE theme (maroon, gold, ink sidebar, IBM Plex).** Gentelella v4 is only a visual reference. None of its code is used, and nothing needs a build step.
 
@@ -321,7 +344,7 @@ APP_APPROVED for someone without an account says: "Create your AGILE account at 
 - Fonts (self-hosted woff2 in `public/assets/fonts/`, no CDN): **IBM Plex Sans** 400/500/600 and 400 italic for text, **IBM Plex Mono** 400/500 for codes, IDs, numbers, timestamps and eyebrows. Type scale: 12 (eyebrows and table headers only) / 14 / 16 / 18 / 22 / 28 / 36 px.
 - Colors: every color is a custom property in `public/assets/css/tokens.css`. The site is light only. Primary maroon `#8B1E24` (hover `#6E161B`, on dark surfaces `#E5676D`); gold `#D4A72C` for the active nav indicator, focus ring and current wizard step; sidebar ink `#0D1117` with `#C9D1D9` text; canvas `#F6F8FA`; muted semantic colors. Every text and background pair is at least 4.5:1.
 - No dark mode (removed Nov 19, 2026 at AGILE's request). `theme-init.js` only restores the sidebar state before paint; it is a file because the CSP blocks inline scripts.
-- Shell: dark sidebar of about 248px that collapses to a 64px icon rail (remembered), logo at the top, user at the bottom, mono uppercase group labels; active item = maroon-on-dark text + gold left bar. White top bar of about 56px: menu toggle, breadcrumb "Home › Page", search with a `/` hint (`/` or Ctrl+K), bell, inbox, avatar.
+- Shell: dark sidebar of about 248px that collapses to a 64px icon rail (remembered), logo at the top, user at the bottom, mono uppercase group labels; active item = a lighter row with a gold icon *(update, Nov 23 2026, decided by the project owner: no gold side bars on cards, the sidebar, the table of contents or quotes)*. White top bar of about 56px: menu toggle, breadcrumb "Home › Page", search with a `/` hint (`/` or Ctrl+K), bell, inbox, avatar.
 - Page header: small uppercase eyebrow above a bold title, actions on the right (one outline + one solid primary).
 - Cards: white, 1px border, 8px radius, very soft shadow. Stat cards in a 3-column grid (stacks on mobile). Tables: uppercase gray header on a light band, roomy rows, status pills (color + text), numbers right-aligned, sticky header. Text left-aligned.
 - Dashboards use real data only: a trend chip only when computed against the previous period, a sparkline only from real daily counts, a progress bar only with a real total. "Needs your action" comes first for internal roles.
@@ -332,7 +355,7 @@ APP_APPROVED for someone without an account says: "Create your AGILE account at 
 - Public header and home band: dark ink, with a faint line grid on the home band only.
 - Real organization details: the actual AGILE logo, "Academic Guild of IT Learners and Experts · PUP Open University System", real committee names (MSW Committee, Execomm, The Source Code), "AY 2026–2027, 1st Semester".
 - Philippine formats: "October 31, 2026", "2:30 PM", Asia/Manila time. Numbers in tables use tabular figures.
-- Motion is allowed on the public home page within a budget *(P7, then made calmer the same day)*: one entrance per section, never two at once in view (fade-up of 12 to 16px), count-ups once, one ambient animation (the hero's grid), one soft glow, and a hover spotlight on the committees. Nothing else moves by itself: no ticker, carousel or canvas. Elsewhere keep motion to short fades. Always honor prefers-reduced-motion. *(update, Nov 1 2026, decided by the project owner)*
+- Motion is allowed on the public home page within a budget *(P7, then made calmer the same day)*: one entrance per section, never two at once in view (fade-up of 12 to 16px), count-ups once, one ambient animation (the hero's grid, which drifts for 5 seconds and stops; *update, Nov 23 2026:* the campus photo also settles within 5 seconds, so nothing moves longer than WCAG 2.2.2 allows without a Pause button), one soft glow, and a hover spotlight on the committees. Nothing else moves by itself: no ticker, carousel or canvas. Elsewhere keep motion to short fades. Always honor prefers-reduced-motion. *(update, Nov 1 2026, decided by the project owner)*
 - Photos: real AGILE event photos when available (placeholders marked `TODO: real photo`), never stock 3D illustrations.
 
 **Avoid (these make a site look like a generic template)**
@@ -349,6 +372,8 @@ APP_APPROVED for someone without an account says: "Create your AGILE account at 
 
 *Exception, decided by the project owner (Oct 31, 2026):* the robot on the login page stays, with its own rounded shapes and offset shadows.
 
+*Exception, decided by the project owner (Nov 23, 2026):* the dashboard's notice bar (eligibility notice and new notifications) rolls upward one line at a time. It holds on hover or focus, holds still with one line, and shows every line at once with reduced motion. The glass everywhere and the navy-to-maroon gradients tried the same day were removed again to follow this section.
+
 **Copy voice**
 Plain, polite, specific campus English, written as AGILE talking to a BSIT-OU student. Buttons say exactly what happens ("Submit application", "Mark as verified", "Send to MSW Head for approval"). Page titles say what the page is ("Applications for review", not "Dashboard Overview"). Empty states say what will appear and what to do ("No open positions this semester. Watch the Announcements page for the next recruitment."). Errors say what went wrong and how to fix it, no "Oops".
 
@@ -359,4 +384,4 @@ Plain, polite, specific campus English, written as AGILE talking to a BSIT-OU st
 
 ## §13 Test cases to satisfy (from SAD §5.2)
 
-TC-01 home renders mobile/desktop · TC-02 track valid code+email · TC-03 track wrong email → generic error + rate limit · TC-04 submit application → Submitted + code + email queued · TC-05 .exe or 10 MB upload rejected · TC-06 MSW Member cannot approve (button hidden, direct POST denied + logged) · TC-07 MSW Head approves → member, member no., ID, certificate · TC-08 role expires → Active General Member, ID updated, notice · TC-09 HR request → MSW Head notified · TC-10 Committee Head cannot create vacancy · TC-11 interview scheduled → invite + 24 h reminder · TC-12 appointment saved only after MSW Head approval, slots updated · TC-13 welfare case in all 7 categories · TC-14 harassment case → urgent alert to MSW Head + President · TC-15 MSW Deputy/Execomm/Committee Head opening case URL → denied + logged · TC-16 President views case + adds note, cannot close/reassign · TC-17 closed case cannot be reopened · TC-18 closure locks attachments, disposition saved, student notified · TC-19 5 wrong passwords → locked 15 min · TC-20 Execomm dashboard read-only · TC-21 missing CSRF → 419 · TC-22 SQL/HTML injection in search is harmless · TC-23 content not public until approved · TC-24 email failure retried up to 3 · TC-25 new term lists only covered officers · TC-26 failed subject → flagged + notified · TC-27 confirm ineligible → role expires, stays member · TC-28 AI suggestion not saved until confirmed · TC-29 *(added)* guest submits a welfare concern after email code verification → case code shown + WELFARE_RECEIVED emailed · TC-30 *(added)* guest tracks the case with code + email and sees only status and student-visible updates · TC-31 *(added)* applicant applies without an account (email code → wizard → tracking code) and revises via the emailed link; when the MSW Head approves, a member row with a member number and no users row is created, and APP_APPROVED has the /register instructions · TC-32 *(replaced, UPDATE R3)* /register with that student number → code to the application email → password + consent → account pending under BR-21, and once the MSW Head approves it they log in as General Member with the profile; a random, unapproved or already-registered student number gets the same generic message with no code and no account; the 6th try in 15 minutes is blocked; registering twice is impossible · TC-33 *(added, UPDATE R2)* approving a membership application creates the ID and certificate as pending, the new member sees the "being reviewed" message and no download button, and the QR shows "Not yet issued"; once the MSW Head approves (single or "Approve all pending"), the PDFs show the approver and date, the member gets one CREDENTIAL_READY email, downloads appear and the QR shows "Valid"; returning requires remarks, and Regenerate creates a new pending file; role expiry revokes the old ID at once and the new one waits; an MSW Member gets 403 and an audit row on the screen and on a direct POST · TC-34 *(added, UPDATE R4)* a general membership application can only be accepted by the MSW Head, and a committee head or msw_member gets 403 on a direct POST; an application to the Events committee can only be accepted by the Events committee head, and the Academic committee head gets 403 and an audit row; a committee with no head, or a head applying to their own committee, falls back to the MSW Head; the decider is notified when the application is ready; after acceptance and the MSW Head's approval of the appointment, the person holds the position and `slots_filled` went up · TC-35 *(added, UPDATE R4)* /register gives a pending account, login shows the waiting message, the MSW Head approves, ACCOUNT_APPROVED is in storage/mail and login works; rejecting without remarks is refused; a rejected person cannot log in and may register again with the same student number.
+TC-01 home renders mobile/desktop · TC-02 track valid code+email · TC-03 track wrong email → generic error + rate limit · TC-04 submit application → Submitted + code + email queued · TC-05 .exe or 10 MB upload rejected · TC-06 MSW Member cannot approve (button hidden, direct POST denied + logged) · TC-07 MSW Head approves → member, member no., ID, certificate · TC-08 role expires → Active General Member, ID updated, notice · TC-09 HR request → MSW Head notified · TC-10 Committee Head cannot create vacancy · TC-11 interview scheduled → invite + 24 h reminder · TC-12 appointment saved only after MSW Head approval, slots updated · TC-13 welfare case in all 7 categories · TC-14 harassment case → urgent alert to MSW Head + President · TC-15 MSW Deputy/Execomm/Committee Head opening case URL → denied + logged · TC-16 President views case + adds note, cannot close/reassign · TC-17 closed case cannot be reopened · TC-18 closure locks attachments, disposition saved, student notified · TC-19 5 wrong passwords → locked 15 min · TC-20 Execomm dashboard read-only · TC-21 missing CSRF → 419 · TC-22 SQL/HTML injection in search is harmless · TC-23 content not public until approved · TC-24 email failure retried up to 3 · TC-25 new term lists only covered officers · TC-26 failed subject → flagged + notified · TC-27 confirm ineligible → role expires, stays member · TC-29 *(added)* guest submits a welfare concern after email code verification → case code shown + WELFARE_RECEIVED emailed · TC-30 *(added)* guest tracks the case with code + email and sees only status and student-visible updates · TC-31 *(added)* applicant applies without an account (email code → wizard → tracking code) and revises via the emailed link; when the MSW Head approves, a member row with a member number and no users row is created, and APP_APPROVED has the /register instructions · TC-32 *(replaced, UPDATE R3)* /register with that student number → code to the application email → password + consent → account pending under BR-21, and once the MSW Head approves it they log in as General Member with the profile; a random, unapproved or already-registered student number gets the same generic message with no code and no account; the 6th try in 15 minutes is blocked; registering twice is impossible · TC-33 *(added, UPDATE R2)* approving a membership application creates the ID and certificate as pending, the new member sees the "being reviewed" message and no download button, and the QR shows "Not yet issued"; once the MSW Head approves (single or "Approve all pending"), the PDFs show the approver and date, the member gets one CREDENTIAL_READY email, downloads appear and the QR shows "Valid"; returning requires remarks, and Regenerate creates a new pending file; role expiry revokes the old ID at once and the new one waits; an MSW Member gets 403 and an audit row on the screen and on a direct POST · TC-34 *(added, UPDATE R4)* a general membership application can only be accepted by the MSW Head, and a committee head or msw_member gets 403 on a direct POST; an application to the Events committee can only be accepted by the Events committee head, and the Academic committee head gets 403 and an audit row; a committee with no head, or a head applying to their own committee, falls back to the MSW Head; the decider is notified when the application is ready; after acceptance and the MSW Head's approval of the appointment, the person holds the position and `slots_filled` went up · TC-35 *(added, UPDATE R4)* /register gives a pending account, login shows the waiting message, the MSW Head approves, ACCOUNT_APPROVED is in storage/mail and login works; rejecting without remarks is refused; a rejected person cannot log in and may register again with the same student number.

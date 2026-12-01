@@ -378,6 +378,13 @@ final class ApplyController
             return redirect($this->stepUrl((int) $application['application_id'], (int) $application['wizard_step']));
         }
 
+        // General Membership has no questions. A draft saved on that step before it was dropped moves on to Documents.
+        if ($number === 4 && MembershipService::skipsQuestions($application)) {
+            $this->membership->advance((int) $application['application_id'], 5);
+
+            return redirect($this->stepUrl((int) $application['application_id'], 5));
+        }
+
         return $this->render("membership/apply/step{$number}", [
             'application' => $application,
             'step' => $number,
@@ -448,9 +455,10 @@ final class ApplyController
             return $this->backWithErrors($here, $errors, $this->oldInput($request));
         }
 
-        $this->membership->advance($applicationId, $number + 1);
+        $next = MembershipService::nextStep($number, $this->membership->findOwn($applicationId));
+        $this->membership->advance($applicationId, $next);
 
-        return redirect($this->stepUrl($applicationId, $number + 1));
+        return redirect($this->stepUrl($applicationId, $next));
     }
 
     public function uploadDocument(Request $request, string $id, string $type): Response

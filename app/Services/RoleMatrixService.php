@@ -11,8 +11,8 @@ use App\Models\RoleRepository;
 /** The role and permission matrix, for admin.users. Changes are audit-logged with before and after. */
 final class RoleMatrixService
 {
-    /** The MSW Committee Head always keeps these, so nobody can lock the system out of administration. */
-    public const LOCKED_FOR_MSW_HEAD = ['admin.users', 'admin.settings', 'audit.view', 'backup.manage'];
+    /** The Administrator always keeps these, so nobody can lock the system out of administration. */
+    public const LOCKED_FOR_ADMIN = ['admin.users', 'admin.settings', 'audit.view', 'backup.manage'];
 
     public function __construct(
         private readonly PermissionRepository $permissions = new PermissionRepository(),
@@ -56,8 +56,8 @@ final class RoleMatrixService
                 $codes = is_array($submitted[$roleId] ?? null) ? array_values(array_filter($submitted[$roleId], 'is_string')) : [];
                 $codes = array_values(array_intersect(array_unique($codes), $known));
 
-                if ($role['slug'] === 'msw_head') {
-                    $codes = array_values(array_unique([...$codes, ...self::LOCKED_FOR_MSW_HEAD]));
+                if ($role['slug'] === 'admin') {
+                    $codes = array_values(array_unique([...$codes, ...self::LOCKED_FOR_ADMIN]));
                 }
 
                 $before = $this->permissions->codesForRole($roleId);

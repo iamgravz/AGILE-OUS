@@ -35,6 +35,30 @@
             <?php endif; ?>
         </div>
     </section>
+    <section class="card" aria-labelledby="dashboard-events">
+        <div class="card__header">
+            <h2 class="card__title" id="dashboard-events">Upcoming events</h2>
+            <a class="card__link" href="<?= e(route('events')) ?>">All events <?= icon('arrow-right') ?></a>
+        </div>
+        <div class="card__body">
+            <?php if (($dash['events'] ?? []) === []) : ?>
+                <p class="text-muted">No upcoming events yet. New ones appear here once they are published.</p>
+            <?php else : ?>
+                <ul class="event-list">
+                    <?php foreach ($dash['events'] as $event) : ?>
+                        <?php $start = (int) strtotime((string) $event['event_start']); ?>
+                        <li class="event-list__item">
+                            <span class="event-list__date" aria-hidden="true"><small><?= e(date('M', $start)) ?></small><b><?= e(date('j', $start)) ?></b></span>
+                            <span>
+                                <a href="<?= e(route('posts.show', ['slug' => $event['slug']])) ?>"><?= e($event['title']) ?></a>
+                                <span class="timeline__meta"><?= e(date_ph(date('Y-m-d', $start))) ?>, <?= e(time_ph((string) $event['event_start'])) ?></span>
+                            </span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+    </section>
     <section class="card" aria-labelledby="dashboard-announcements">
         <div class="card__header"><h2 class="card__title" id="dashboard-announcements">Latest announcements</h2></div>
         <div class="card__body">

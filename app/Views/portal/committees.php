@@ -15,7 +15,7 @@ $hiring = count(array_filter($cards['standing'], static fn (array $c): bool => $
 <?= $this->partial('portal/_hero', [
     'eyebrow' => 'committees',
     'title' => 'Find where you fit',
-    'lead' => 'Seven standing committees run AGILE day to day (Article V). Each is led by a Committee Head and a Deputy, and takes Committee Members every semester.',
+    'lead' => 'Seven standing committees run AGILE day to day. Each is led by a Committee Head and a Deputy, and takes Committee Members every semester.',
     'stats' => [
         [$facts['committees'], 'standing committees'],
         [$hiring, $hiring === 1 ? 'committee hiring now' : 'committees hiring now'],
@@ -26,7 +26,7 @@ $hiring = count(array_filter($cards['standing'], static fn (array $c): bool => $
 
 <section class="px-section" aria-labelledby="standing">
     <header>
-        <div><p class="px-eyebrow">// article v</p><h2 id="standing">Standing committees</h2></div>
+        <div><p class="px-eyebrow">our committees</p><h2 id="standing">Standing committees</h2></div>
         <a class="btn btn--secondary btn--sm" href="<?= e(route('positions')) ?>">See open positions</a>
     </header>
     <?php if ($cards['standing'] === []) : ?>

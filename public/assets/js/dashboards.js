@@ -52,7 +52,8 @@
 
         return area
             ? { label: data.unit, data: data.values, borderColor: color, backgroundColor: tint(color, 14), borderWidth: 2, pointBackgroundColor: color, pointRadius: 3, fill: true, tension: 0.3 }
-            : { label: data.unit, data: data.values, backgroundColor: color, borderRadius: 3 };
+            // Bars in a light tint of the accent, full colour under the pointer: quieter, as in Stripe's charts.
+            : { label: data.unit, data: data.values, backgroundColor: tint(color, 55), hoverBackgroundColor: color, borderRadius: 3, maxBarThickness: 18 };
     }
 
     document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {

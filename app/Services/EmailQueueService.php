@@ -15,7 +15,7 @@ final class EmailQueueService
 
     // These payloads hold a live token or code. Section 11 stores tokens only as hashes, so the plain value
     // is erased from the row as soon as the email is finished with.
-    private const SECRET_TEMPLATES = ['ACCOUNT_SETUP', 'APPLICATION_LINK', 'PASSWORD_RESET', 'GUEST_EMAIL_CODE', 'MEMBER_REGISTRATION_CODE'];
+    private const SECRET_TEMPLATES = ['ACCOUNT_SETUP', 'APPLICATION_LINK', 'PASSWORD_RESET', 'GUEST_EMAIL_CODE', 'MEMBER_REGISTRATION_CODE', 'LOGIN_CODE'];
 
     public function __construct(
         private readonly NotificationRepository $notifications = new NotificationRepository(),
@@ -49,6 +49,26 @@ final class EmailQueueService
         }
 
         return $counts;
+    }
+
+    /**
+     * Called at the end of a web request on hosts without cron (public/index.php). The page is finished first when the
+     * server allows it; a failure here is logged and never shown to the visitor, and the email stays queued for a retry.
+     */
+    public static function sendAfterResponse(int $limit = 10): void
+    {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        }
+
+        try {
+            (new self())->run(\App\Services\Mail\MailerFactory::make(), static function (string $line): void {
+            }, $limit);
+        } catch (Throwable $exception) {
+            error_log('Queued email delivery after the response failed: ' . $exception->getMessage());
+        }
     }
 
     /** @param array<string, mixed> $row */

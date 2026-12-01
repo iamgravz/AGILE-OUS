@@ -80,7 +80,7 @@ function csrf_field(): string
     return sprintf('<input type="hidden" name="%s" value="%s">', e(Csrf::FIELD), e(Csrf::token()));
 }
 
-/** Passwordless demo login: local mode and this computer only, so a server left on APP_ENV=local still refuses it. */
+/** Passwordless seeded login: local mode and this computer only, so a server left on APP_ENV=local still refuses it. */
 function dev_tools_allowed(): bool
 {
     return config('app.env') === 'local' && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
@@ -190,6 +190,24 @@ function datetime_ph(string $value): string
     return date_ph($value) . ', ' . time_ph($value);
 }
 
+/** Whole days since a date, for "waiting 12 days" on lists of work in progress. Never negative. */
+function days_since(string $value): int
+{
+    return max(0, (int) floor((time() - (int) strtotime($value)) / 86400));
+}
+
+/** "Waiting today", "Waiting 1 day", "Waiting 12 days". */
+function waiting_label(string $since): string
+{
+    $days = days_since($since);
+
+    return match ($days) {
+        0 => 'Waiting since today',
+        1 => 'Waiting 1 day',
+        default => "Waiting {$days} days",
+    };
+}
+
 /** How long ago, such as "2 min ago". Falls back to the date after a week. */
 function time_ago(string $value): string
 {
@@ -250,7 +268,9 @@ function sidebar_badge(string $item): int
     return match ($item) {
         'accounts' => count((new \App\Models\UserRepository())->pendingAccounts()),
         'credential_requests' => (new \App\Services\CredentialRequestService())->openCount(),
-        default => (new \App\Services\CredentialService())->pendingCount(),
+        'credentials' => (new \App\Services\CredentialService())->pendingCount(),
+        // An unknown name shows no badge, rather than some other count.
+        default => 0,
     };
 }
 
@@ -271,6 +291,31 @@ function sidebar_menu(): array
     }
 
     return $menu;
+}
+
+/**
+ * The sidebar link that stands for the current page: the one whose URL is the page's path, or the longest one the
+ * path sits under (/applications/12 is under /applications; /applications/my-committee is its own link). So the
+ * right link stays highlighted on a record's own page. Null when no visible link matches.
+ *
+ * @param list<array{items: list<array{url: string}>}> $menu sidebar_menu()
+ */
+function sidebar_active_url(array $menu): ?string
+{
+    $path = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/') ?: '/';
+    $best = null;
+
+    foreach ($menu as $group) {
+        foreach ($group['items'] as $item) {
+            $url = $item['url'];
+
+            if (($path === $url || str_starts_with($path, $url . '/')) && ($best === null || strlen($url) > strlen($best))) {
+                $best = $url;
+            }
+        }
+    }
+
+    return $best;
 }
 
 function is_current_path(string $path): bool

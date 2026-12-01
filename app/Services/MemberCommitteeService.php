@@ -12,7 +12,7 @@ use App\Models\UserRepository;
 use DomainException;
 
 /**
- * A second standing committee (Article VI Section 4-A; decided Nov 23, 2026). Every member keeps one main position in
+ * A second standing committee (Article VI Section 4-A). Every member keeps one main position in
  * members.position_id. A Committee Member or a Year-Level Representative may also be a Committee Member of one other
  * standing committee, kept in member_committees. The Executive Board, Committee Heads and Deputies hold one office only.
  * The role stays the main position's, except that MSW committee work gives an MSW Member role to someone who would
@@ -64,7 +64,7 @@ final class MemberCommitteeService
     /** The MSW Committee Head adds a second committee from the member record. */
     public function add(int $memberId, int $committeeId, string $reason): void
     {
-        authorize('admin.settings');
+        authorize('member.manage');
 
         if (trim($reason) === '') {
             throw new DomainException('Please write the reason, for example the approved application.');
@@ -97,7 +97,7 @@ final class MemberCommitteeService
 
     public function remove(int $memberId, int $committeeId, string $reason): void
     {
-        authorize('admin.settings');
+        authorize('member.manage');
 
         if (trim($reason) === '') {
             throw new DomainException('Please write the reason.');
@@ -162,7 +162,7 @@ final class MemberCommitteeService
         $member = $members->findDetailed($memberId) ?? throw new DomainException('This member no longer exists.');
 
         if (!$this->mayHaveSecond($member)) {
-            throw new DomainException('Only a Committee Member or a Year-Level Representative may join a second committee. The Executive Board, Committee Heads and Deputies hold one office (Article VI, Section 4-A).');
+            throw new DomainException('Only a Committee Member or a Year-Level Representative may join a second committee. The Executive Board, Committee Heads and Deputies hold one office.');
         }
 
         $allowed = array_column($this->options($memberId), 'name', 'committee_id');

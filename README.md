@@ -2,6 +2,16 @@
 
 Web application for the Academic Guild of IT Learners and Experts (AGILE), the BSIT student organization of the PUP Open University System. The full specification is in [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md), and build progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
+## What it does
+
+- **Public portal:** about AGILE, committees, news, events (members register), publications, open positions, Ask for Help, tracking by code.
+- **Membership:** apply without an account (email code); General Membership needs only the current COR, positions also ask AGILE's registration questions; documents with version history, decisions by the Committee Head (BR-20), member records, ID and certificate requests, member verification by the QR on the ID, candidacy for elected offices.
+- **Recruitment:** HR requests, vacancies, interviews with AGILE's question bank, the MSW interviewer's assessment, the Applicant profile, appointments.
+- **Student welfare:** confidential, encrypted cases with categories, priority, referrals, follow-ups and closure.
+- **Eligibility screening** of officers each semester.
+- **Communications:** email templates and drafts, in-app notifications with preferences, content publishing, event attendance, service requests.
+- **Administration:** seven account roles plus guests, with a tested permission matrix and an emailed sign-in code for staff; dashboards, search, reports (PDF/CSV), audit log, settings, backups and document archiving.
+
 ## Requirements
 
 - PHP 8.2 or newer with the `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql` and `zip` extensions. `exif` is recommended, so sideways phone photos are straightened
@@ -28,7 +38,7 @@ This creates the database if it is missing, applies `database/schema.sql`, seeds
 
 To upgrade an existing database, run the same command without `--fresh`: it keeps your data and applies `database/migrations/`.
 
-Outside production, this also creates demo users with the password `Password123!`. Set `DEMO_BULK=true` in `.env` first to add 100 more sample people at every stage, for trying lists, filters and reports. See [docs/database.md](docs/database.md) for the table reference.
+Outside production, this also creates seeded users with the password `Password123!`. Set `SEED_BULK=true` in `.env` first to add 100 more seeded people at every stage, for trying lists, filters and reports. See [docs/database.md](docs/database.md) for the table reference.
 
 ## Run
 
@@ -63,18 +73,19 @@ Add `127.0.0.1 agile.test` to your hosts file and set `APP_URL=http://agile.test
 composer test
 ```
 
+Static analysis (PHPStan, level 5, settings in `phpstan.neon`):
+
+```
+composer analyse
+```
+
 This drops and rebuilds its own databases, `agile_ams_test` and `agile_ams_test_http_test`, and uses a temporary folder for files, so your data and `storage/` are not touched. It sends no email. `docs/test-cases.md` lists every test case, with manual steps for the ones a person has to check.
 
 ## Email and background jobs
 
 Modules queue email through `NotificationService`, and `jobs/send_email_queue.php` sends it. Schedule that job every 5 minutes with Cron or Windows Task Scheduler.
 
-With `MAIL_DRIVER=log`, emails are written to `storage/mail/` as `.html` files instead of being sent. To try it:
-
-```
-php jobs/test_notify.php you@example.com
-php jobs/send_email_queue.php
-```
+With `MAIL_DRIVER=log`, emails are written to `storage/mail/` as `.html` files instead of being sent. With `MAIL_DRIVER=smtp`, addresses ending in `.test` (the seeded accounts) still go to `storage/mail/`, so local sign-in codes stay readable.
 
 Job activity is logged to `storage/logs/jobs.log`.
 
@@ -84,7 +95,7 @@ Run `php jobs/generate_key.php` once and put the output in `ENCRYPTION_KEY` in `
 
 ## Going live
 
-Follow [docs/deployment.md](docs/deployment.md): production `.env`, a database with no demo data (`php database/remove_demo.php` cleans one that was used for testing), the first MSW Committee Head account, scheduled jobs and backups.
+Follow [docs/deployment.md](docs/deployment.md): production `.env`, a database with no seeded data (`php database/remove_seed_data.php` cleans one that was used for testing), the first MSW Committee Head account, scheduled jobs and backups.
 
 ## Style guide
 

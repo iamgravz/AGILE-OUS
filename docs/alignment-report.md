@@ -51,7 +51,7 @@ The real database was only read. `setup --fresh`, PHPUnit and the jobs ran on a 
 | `composer install` | Nothing to install |
 | `php -l` on app, config, database, jobs, public | 307 files, 0 errors |
 | `php database/setup.php --fresh` | 44 tables, 76 foreign keys |
-| `php database/report.php` | 34 permissions, 63 role-permission rows, 10 demo users |
+| `php database/report.php` | 34 permissions, 63 role-permission rows, 10 seeded users |
 | `vendor/bin/phpunit` | OK: 201 tests, 2164 assertions |
 | `php jobs/run.php all`, first run | 1 digest queued and 1 email sent, exit 0 |
 | `php jobs/run.php all`, second run | 0 sent, exit 0 |
@@ -91,12 +91,12 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 14 | §9 settings | `session.idle_minutes` | Setting takes effect | Seeded, but `app/Middleware/AuthMiddleware.php:37` reads `SESSION_IDLE_MINUTES` from `.env`. | Partial | Low | Decide with the Settings page in steps 20-24. |
 | 15 | §12 | §12 status names | "Under Review", "For Revision" | Pills show sentence case from `app/helpers.php` `status_label()`, per POLISH P1. Chart labels still show capitals. | Conflict | Low | Change the §12 wording, and make chart labels match. |
 | 16 | §12 | §8 credential status label | Every §8 status has a label and tone | `pending_approval` has no entry in `config/statuses.php`, so it shows as neutral with a generated label. | Partial | Low | Add the entry. |
-| 17 | §12.1 | This plan vs §12.1 | Plan: shadows only on dropdowns, modals and toasts; 3 fonts | §12.1 (UI G1) now allows soft card shadows and lists 2 families in 6 files. The master copy wins, so these are OK. `box-shadow` is on cards, table wraps, dropdowns, modals, toasts, the focus ring, and the robot exception. | OK | Low | None. |
+| 17 | §12.1 | This step's plan vs §12.1 | Plan: shadows only on dropdowns, modals and toasts; 3 fonts | §12.1 (UI G1) now allows soft card shadows and lists 2 families in 6 files. The master copy wins, so these are OK. `box-shadow` is on cards, table wraps, dropdowns, modals, toasts, the focus ring, and the robot exception. | OK | Low | None. |
 | 18 | §12.1 | Gradient grep | None | `gradient`: 2 hits, both `public/assets/vendor/chartjs/chart.umd.js`. `blur(`: 2 hits, both `vendor/quill/quill.js`. Library code, not styling. `backdrop-filter`, CDN URLs, emoji, "Oops" and marketing phrases: 0. | OK | Low | None. |
-| 19 | §12.1, §10 | Owner details | Real organization details | Footer TODOs (address, Facebook), hero photo TODO, sample signatory and contact email, and `public/assets/img/email-banner.jpg` is not in the project, so emails use the text header. | Partial | Low | Owner supplies these. |
+| 19 | §12.1, §10 | Owner details | Real organization details | Footer TODOs (address, Facebook), hero photo TODO, seeded signatory and contact email, and `public/assets/img/email-banner.jpg` is not in the project, so emails use the text header. | Partial | Low | Owner supplies these. |
 | 20 | §13 | Test coverage | Every TC is checked by something current | TC-15, 16, 21, 23, 24, 26 and 29 are checked only by older step suites, some of which now fail on old wording. The code paths were read and hold. | Partial | Low | Add them to PHPUnit over time. |
 | 21 | Docs | docs/database.md | Matches the code | Tables and foreign keys match. It does not mention the E1 settings. | Partial | Low | Add them. |
-| 22 | Docs | docs/sad-updates.md | Carries SAD changes | Has the UI note only. BR-03, BR-05, matrix, UC-02, UC-03, BR-20, BR-21, TC-34 and TC-35 from the owner's R4 note are not there. | Partial | Low | Add them when updating the SAD. |
+| 22 | Docs | docs/sad-updates.md | Carries SAD changes | Has the UI note only. BR-03, BR-05, matrix, UC-02, UC-03, BR-20, BR-21, TC-34 and TC-35 from the R4 note are not there. | Partial | Low | Add them when updating the SAD. |
 | 23 | §10 | `backup_database.php` | Daily gzip dump | Not built. | Not yet | Low | Step 20-24. |
 | 24 | §1, §6 | `/admin/*`, `/emails`, `/email-templates`, `/my-submissions` | Real pages | Placeholder pages. Sidebar items are permission-checked. | Not yet | Low | Step 20-24. |
 | 25 | §3 | Gmail API driver | `MAIL_DRIVER=gmail` | Not built. `app/Services/Mail/MailerFactory.php:16` says step 24. | Not yet | Low | Step 24. |
@@ -116,7 +116,7 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 39 | BR-08 | BR-08 | Officers only | `app/Models/EligibilityScreeningRepository.php:37`. | OK |  |  |
 | 40 | BR-09 | BR-09 | No failed subject and enrolled | `app/Services/EligibilityService.php:58`. | OK |  |  |
 | 41 | BR-10 | BR-10 | MSW Head decides; President for the MSW Head | `app/Services/EligibilityService.php:575`, `:400`. See the Medium row on the last MSW Head. | OK |  |  |
-| 42 | BR-11 | BR-11 | Suggestions only | `app/Services/AiExtractionService.php:160`, `:191`. | OK |  |  |
+| 42 | BR-11 | BR-11 | Decided by a person | `app/Services/EligibilityService.php`. | OK |  |  |
 | 43 | BR-12 | BR-12 | Public after approval | `app/Services/CmsService.php:168`, `app/Models/ContentPostRepository.php:23`. | OK |  |  |
 | 44 | BR-13 | BR-13 | Only roles expire | `members.status` is ENUM('active'); `app/Services/MembershipService.php:846`. | OK |  |  |
 | 45 | BR-14 | BR-14 | Remarks required and logged | `app/Services/MembershipService.php:743`, `:787`, `:722`, `:815`; `app/Services/AppointmentService.php:167`; `app/Services/RecruitmentService.php:184`; `app/Services/CmsService.php:169`; `app/Services/WelfareService.php:482`. | OK |  |  |
@@ -130,7 +130,7 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 53 | §8 | §8 lifecycles | A map per record | `app/Services/ApplicationStatus.php:12`, `DocumentStatus.php:12`, `NotificationStatus.php:16`, `RecruitmentService.php:26`, `:34`, `WelfareService.php:58`, `CmsService.php:19`, `EligibilityService.php:30`, `AppointmentService.php:24`, `CredentialService.php:41`. | OK |  |  |
 | 54 | §8 | No direct status writes | Writes pass the map | Each `status` write in those services has a transition check first, checked by script and by reading. | OK |  |  |
 | 55 | §9 | Live vs schema.sql vs migrations | No differences | Real database, fresh setup and `schema.sql` alone: 44 tables, 76 foreign keys, 65 unique keys, 0 differences in columns, types, NULL, defaults, keys or checks. | OK |  |  |
-| 56 | §9 | Live vs §9 | Tables and columns | 44 of 44 tables; 292 columns checked for type, NULL, UNIQUE, default and FK. Only the Low rows above differ. Columns named `*_id` without an FK: `ai_extractions.source_id` and `audit_logs.entity_id`, both by design. | OK |  |  |
+| 56 | §9 | Live vs §9 | Tables and columns | 44 of 44 tables; 292 columns checked for type, NULL, UNIQUE, default and FK. Only the Low rows above differ. Columns named `*_id` without an FK: `audit_logs.entity_id`, by design. | OK |  |  |
 | 57 | §10 | Jobs | CLI-only, lock, idempotent | All 9 use `jobs/_bootstrap.php` (refuses web) and `job_lock()`. Run twice: the second sent nothing. | OK |  |  |
 | 58 | §11 | Prepared statements | Everywhere | `app/Core/Database.php:34`. Interpolated SQL holds only table names, placeholders and whitelisted ORDER BY. | OK |  |  |
 | 59 | §11 | e() on output | Every view | Scripted check of every `<?=`: the rest are fixed strings or already escaped. `app/Views/cms/_article.php:41` is sanitized at save (`app/Services/CmsService.php:104`). | OK |  |  |
@@ -150,7 +150,7 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 73 | Flows | Credentials pending, MSW Head approves, download | Works end to end | Rework HTTP, `tests/CredentialApprovalTest.php`. | OK |  |  |
 | 74 | Flows | Guest welfare, track | Works end to end | Rework HTTP, `tests/WelfareRulesTest.php`. | OK |  |  |
 | 75 | Flows | Eligibility screening, role expiry | Works end to end | `tests/EligibilityTest.php`. | OK |  |  |
-| 76 | Flows | Dashboards per role | Works end to end | Rework browser, each demo role at 360 and 1366. | OK |  |  |
+| 76 | Flows | Dashboards per role | Works end to end | Rework browser, each seeded role at 360 and 1366. | OK |  |  |
 | 77 | §13 | TC-01 | Can pass now | Yes. Rework browser. | OK |  |  |
 | 78 | §13 | TC-02 | Can pass now | Yes. Rework HTTP, older suites. | OK |  |  |
 | 79 | §13 | TC-03 | Can pass now | Yes. Rework HTTP, `app/Services/TrackingService.php:39`. | OK |  |  |
@@ -178,7 +178,7 @@ The check that reported "uploads 5, before 5" only compared counts, so it did no
 | 101 | §13 | TC-25 | Can pass now | Yes. `tests/EligibilityTest.php`. | OK |  |  |
 | 102 | §13 | TC-26 | Can pass now | Yes. Older suites, `tests/EligibilityTest.php`. | OK |  |  |
 | 103 | §13 | TC-27 | Can pass now | Yes. `tests/EligibilityTest.php`. | OK |  |  |
-| 104 | §13 | TC-28 | Can pass now | Yes. `tests/AiExtractionTest.php`. | OK |  |  |
+| 104 | §13 | TC-28 | Retired | The feature it covered was dropped. | OK |  |  |
 | 105 | §13 | TC-29 | Can pass now | Yes. Older suites, `app/Services/WelfareService.php:946`. | OK |  |  |
 | 106 | §13 | TC-30 | Can pass now | Yes. PHPUnit. | OK |  |  |
 | 107 | §13 | TC-31 | Can pass now | Yes. Rework HTTP. | OK |  |  |
@@ -208,18 +208,18 @@ Audit date: October 31, 2026. Phase 1 only: no code, docs (other than this file)
 | PHPUnit | OK: 179 tests, 1615 assertions |
 | Rework suite | HTTP 157 and browser 688, all pass |
 | Steps 8, 14, 15, rerun after the fixes | All pass: Step 8 HTTP 115 and browser 103, Step 14 HTTP 220 and browser 282, Step 15 HTTP and browser 218 each |
-| Step 10, rerun after the fixes | HTTP 142 and browser 145, all pass. The 2 unexplained failures came from demo rows. |
+| Step 10, rerun after the fixes | HTTP 142 and browser 145, all pass. The 2 unexplained failures came from seeded rows. |
 | Steps 7, 9, 11, 12, rerun after the fixes | Run to the end. Remaining failures check old wording, the removed applicant role, modules that were stubs at the time, or the MSW Head approving a committee position (now refused by BR-20). Step 9 also needs `APP_NAME=AGILE`. |
 | Steps 13, 16, 17, 18, 19, last run before the fixes | Step 13 and 18 passed. Steps 16, 17 and 19 had only the expected failures listed further down. Not rerun after the fixes, which did not change their modules except through shared services covered by the rework suite and PHPUnit. |
 | Steps 5, 6 | Failures check the old `/register` and the old dashboards. The Step 5 HTTP and browser suites stop at the old register flow, so TC-32 is covered by the rework suite instead. |
 | Step 3 | Not rerun. It checks the old look, which section 12.1 replaced. The rework browser suite covers the new look. |
 | Migrations | 003 and 004 tested on a copy of the real database |
 
-**Incident during Phase 2.** An old Step 7 test runner, rerun without its delete lines being read, removed everything in `storage/uploads`, including the welfare attachment for case `574ZHA8FZ239` and an eligibility upload. Both were restored from the owner's Downloads folder to the same paths and verified against the originals. No database row changed. The delete line is gone from every copy of the runner.
+**Incident during Phase 2.** An old Step 7 test runner, rerun without its delete lines being read, removed everything in `storage/uploads`, including the welfare attachment for case `574ZHA8FZ239` and an eligibility upload. Both were restored from a local copy to the same paths and verified against the originals. No database row changed. The delete line is gone from every copy of the runner.
 
 ## Summary (Phase 1, as first reported)
 
-**Verdict: Not ready for step 20.** Three High rows must be fixed first. Two of them are bugs from the rework, and the third needs one command from the owner.
+**Verdict: Not ready for step 20.** Three High rows must be fixed first. Two of them are bugs from the rework, and the third needs one command to be run.
 
 | Status | Rows (92 total) | | Severity | Rows |
 |---|---|---|---|---|
@@ -240,7 +240,7 @@ Rows 1-27 carry a severity. Six of the Low rows are notes on behavior that works
 | `composer validate` | Valid |
 | `composer install` | Nothing to install. `composer.lock` unchanged. Autoload files regenerated. |
 | `php -l` on app, config, database, jobs, public | 0 files with errors |
-| `setup.php --fresh`, then `report.php` | 44 tables, 72 foreign keys, 7 roles, 34 permissions, 62 grants, 9 demo users, no applicant role |
+| `setup.php --fresh`, then `report.php` | 44 tables, 72 foreign keys, 7 roles, 34 permissions, 62 grants, 9 seeded users, no applicant role |
 | `vendor/bin/phpunit` | OK: 173 tests, 1592 assertions |
 | `php jobs/run.php all`, twice | **Could not run: `jobs/run.php` does not exist (row 13).** Each of the 6 existing jobs ran twice instead. The first queue run sent 4 emails and the second sent 0. Notification rows did not grow. The other 5 jobs had nothing due in this data, so this run alone says little about them. |
 | Rework suite | HTTP 144 passed, 0 failed. Browser 687 passed, 1 failed: one connection refused on `/privacy` at 1366px, which passed on the run before, so it looks like a test server hiccup. |
@@ -255,12 +255,12 @@ They use `nomember@agile.test` in place of the removed applicant user.
 | Step 18 | HTTP 71 and browser 31, all pass |
 | Step 17 | HTTP 187 passed, 1 failed. Browser 236 pass. The failure expects a user with no My Eligibility menu item, and that user now has the general_member role. Expected. |
 | Step 16 | HTTP 233 passed, 1 failed. Browser 288 pass. The failure expects the word "Applicant" on a case. Expected. |
-| Step 19 | HTTP 282 passed, 13 failed. Browser 376 pass. Failures are old titles, the removed applicant dashboard, and counts that now include the demo applicants. Expected. |
+| Step 19 | HTTP 282 passed, 13 failed. Browser 376 pass. Failures are old titles, the removed applicant dashboard, and counts that now include the seeded applicants. Expected. |
 | Step 15 | HTTP **stopped at its line 475**, where it expects the old `/register`. No failures before that, but later checks did not run (row 16). Browser 218 pass. |
 | Step 14 | 4 failed, then no total printed. The first is an MSW Head approving a committee position, which BR-20 now refuses (403). The next ones depend on it. Later checks did not run (row 16). |
 | Step 13 | HTTP 212, browser 267, all pass |
 | Step 12, 11 | Browser 122 and 138, all pass. **Their HTTP suites printed no total in this run,** so they count as not verified (row 16). |
-| Step 10 | HTTP 130 passed, 12 failed. Browser 145 pass. 10 failures come from demo rows or the now-public `/apply`. **2 are not root-caused:** "missing document returns to step 5" and "submit redirects to success" landed on step 3. Submitting works in this suite's browser run and in the rework suite (row 16). |
+| Step 10 | HTTP 130 passed, 12 failed. Browser 145 pass. 10 failures come from seeded rows or the now-public `/apply`. **2 are not root-caused:** "missing document returns to step 5" and "submit redirects to success" landed on step 3. Submitting works in this suite's browser run and in the rework suite (row 16). |
 | Step 9 | HTTP 141 passed, 24 failed. 10 are only `APP_NAME=AGILE-OUS`, the rest are old wording or the old apply and tracking setup. |
 | Step 8 | HTTP 115, browser 103, all pass |
 | Step 6 | HTTP 446 passed, 37 failed. Browser 98 pass. Failures are old dashboard titles and the welcome card. Expected. |
@@ -269,7 +269,7 @@ They use `nomember@agile.test` in place of the removed applicant user.
 
 ### Side effects of the audit
 
-- `storage/uploads/applications/demo/` has 2 small demo PDFs from scratch seeding. The real setup uses the same files, so they were left.
+- `storage/uploads/applications/seed/` has 2 small seeded PDFs from scratch seeding. The real setup uses the same files, so they were left.
 - `storage/logs/jobs.log` gained lines from older test runners.
 - `storage/logs/app.log` was removed by an older test's cleanup. It held only 3 errors from 11:20-11:21, while the login view was being patched.
 
@@ -290,12 +290,12 @@ Severity: High = security, permissions, data loss, or a broken required flow. Me
 | 7 | f | §11 "serve only via authorized FileController" | Files go through FileController | `app/Controllers/ApplyController.php:374` serves an applicant's upload itself. It checks ownership and logs, but it is a second path. | Fixed | Medium | Move the check into `FileAccessPolicy::application_document` and let guests reach it through FileController. |
 | 8 | c | §8 "submitted→withdrawn (applicant)" | Applicants can withdraw | `app/Services/MembershipService.php:420` works for an account only. Someone without one has no way to withdraw. | Fixed | Medium | Offer it through an emailed link. This needs a new link purpose, so it is your decision. |
 | 9 | d | §9 "exactly one of applicant_id / user_id" | The database enforces it | Only the code enforces it. The only CHECK constraints are `chk_hr_requests_slots` and `chk_vacancies_slots`. | Fixed | Medium | Add a CHECK constraint in a migration. |
-| 10 | a | BR-21 (silent on this case) | A rejected account leaves a clear state | `app/Services/AccountApprovalService.php:51` disables the login, but the member record and any ID and certificate stay valid, because `members.status` can only be active (BR-13). | Fixed | Medium | Your decision: revoke the credentials on rejection, or show a warning before rejecting. Recommend revoking. |
-| 11 | h | Your check: "approval -> member record, no account" | Per your wording, no account on approval | BR-18 and BR-21 in the master copy say approval creates a pending account. `app/Services/AuthService.php:97` does that. | Kept, no change | Medium | Your decision. The context file says it wins over anything else, so I would keep the code unless you say otherwise. |
-| 12 | h | Your check: "credentials pending -> MSW Head approves -> download" | Per your wording, an approval step for credentials | Not in the master copy. TC-07 issues them on approval, and `app/Services/MembershipService.php:718` does that. No such step exists. | Open, needs the rule | Medium | Your decision. If you want it, please send the rule and add it to the master copy. |
-| 13 | e | Your check: `php jobs/run.php all` | A runner exists | No `jobs/run.php`. §3, §4 and §10 list only individual jobs. | Fixed | Medium | Your decision: add a small runner, or drop it from the check. |
-| 14 | b, i | Your check: "BR-01 to BR-21", "TC-01 to TC-35" | Every number is defined | The master copy has **no BR-19 and no TC-33**. The SAD or an earlier version may have them. | Open, needs the text | Medium | Please send the text of both, or confirm they do not exist. |
-| 15 | j | Your check: "every R/P update" | PROGRESS names R1/R3, R2, R4, P1 | PROGRESS has one combined rework entry, and I never received plans with those labels. Parts of your note match, others may not. | Open, needs the plans | Medium | Send the R and P plans, so I can check each one against the code. |
+| 10 | a | BR-21 (silent on this case) | A rejected account leaves a clear state | `app/Services/AccountApprovalService.php:51` disables the login, but the member record and any ID and certificate stay valid, because `members.status` can only be active (BR-13). | Fixed | Medium | Project decision: revoke the credentials on rejection, or show a warning before rejecting. Recommend revoking. |
+| 11 | h | Checklist: "approval -> member record, no account" | Per the checklist, no account on approval | BR-18 and BR-21 in the master copy say approval creates a pending account. `app/Services/AuthService.php:97` does that. | Kept, no change | Medium | Your decision. The context file says it wins over anything else, so I would keep the code unless you say otherwise. |
+| 12 | h | Checklist: "credentials pending -> MSW Head approves -> download" | Per the checklist, an approval step for credentials | Not in the master copy. TC-07 issues them on approval, and `app/Services/MembershipService.php:718` does that. No such step exists. | Open, needs the rule | Medium | Your decision. If you want it, please send the rule and add it to the master copy. |
+| 13 | e | Checklist: `php jobs/run.php all` | A runner exists | No `jobs/run.php`. §3, §4 and §10 list only individual jobs. | Fixed | Medium | Project decision: add a small runner, or drop it from the check. |
+| 14 | b, i | Checklist: "BR-01 to BR-21", "TC-01 to TC-35" | Every number is defined | The master copy has **no BR-19 and no TC-33**. The SAD or an earlier version may have them. | Open, needs the text | Medium | Please send the text of both, or confirm they do not exist. |
+| 15 | j | Checklist: "every R/P update" | PROGRESS names R1/R3, R2, R4, P1 | PROGRESS has one combined rework entry, and no updates with those labels were received. Parts of the note match, others may not. | Open, needs the updates | Medium | Collect the R and P updates and check each one against the code. |
 | 16 | h, i | §13 | Each flow has current tests | The Step 15 and Step 14 HTTP suites stop early, and the Step 12 and 11 HTTP suites printed no total. No test covers guest cases joining an account on approval. Two Step 10 failures are not root-caused. The Step 3 and 7 suites were not rerun. | Fixed | Medium | Update those suites for the new model and add a test for guest case linking. |
 
 ### Low
@@ -307,12 +307,12 @@ Severity: High = security, permissions, data loss, or a broken required flow. Me
 | 19 | d | §5 role name | An upgraded database keeps role name "Guest". A fresh one says "Guest / Applicant". | Partial | Low | Set it in the migration |
 | 20 | f | §11 "60-min expiry" | The ACCOUNT_SETUP link lasts 72 hours (`app/Services/AuthService.php:28`) because a first-time email may wait. Not stated in the master copy. | Conflict | Low | Add it to §11 or shorten it |
 | 21 | a | §2 rule 4 "RBAC inside the service" | `MembershipService::changeRole`, `ensureMember`, `AuthService::createAccountForApplicant` and `WelfareService::linkGuestCases` have no check of their own. Their callers check, and the job runs with nobody logged in. | OK | Low | Note only |
-| 22 | a | §6 | A deciding committee head cannot open the documents (`FileAccessPolicy` needs `document.verify`). They see which are missing. | OK | Low | Your decision |
+| 22 | a | §6 | A deciding committee head cannot open the documents (`FileAccessPolicy` needs `document.verify`). They see which are missing. | OK | Low | Project decision |
 | 23 | h | Step 19 dashboards | `app/Models/DashboardRepository.php:260` misses interviews of someone who applied without an account and is now a member | Partial | Low | Use the account linked to the applicant |
 | 24 | g | §12.1 "only the 3 fonts" | Chart.js labels use its default font (`public/assets/js/dashboards.js`). Emails use Georgia and Arial. PDFs use DejaVu, which the PDF renderer needs. | OK | Low | Set the chart font. Leave emails and PDFs. |
 | 25 | g | §12.1 no gradients or shadows | The login page has a dotted `radial-gradient` and robot shadows (`login-robot.css:5,40,94,211,223,291`). The robot is the owner's exception. The dots behind the page are arguably outside it. | OK | Low | Remove the page dots |
 | 26 | f | §4 folder list | No `RateLimitMiddleware`. Limits live in services. `tests/docs/test-cases.md` does not exist. | OK | Low | Update §4, or add them in a later step |
-| 27 | j | Your SAD note | BR-03, BR-05, the matrix, UC-02, UC-03, BR-20, BR-21, TC-34 and TC-35 are updated in the master copy. The SAD document itself was not edited. | OK | Low | The owner updates the SAD |
+| 27 | j | SAD note | BR-03, BR-05, the matrix, UC-02, UC-03, BR-20, BR-21, TC-34 and TC-35 are updated in the master copy. The SAD document itself was not edited. | OK | Low | The owner updates the SAD |
 
 ### Permissions and routes (a)
 
@@ -340,7 +340,7 @@ Severity: High = security, permissions, data loss, or a broken required flow. Me
 | 42 | BR-08 | `EligibilityScreeningRepository.php:28` | OK |
 | 43 | BR-09 | `EligibilityService.php:346` | OK |
 | 44 | BR-10 | `EligibilityService.php:372,400,575` | OK |
-| 45 | BR-11 | `AiExtractionService.php:113,199` | OK |
+| 45 | BR-11 | `EligibilityService.php` | OK |
 | 46 | BR-12 | `CmsService.php:168`, `ContentPostRepository.php:31` | OK |
 | 47 | BR-13 | `members.status` ENUM('active'), `MembershipService.php:792` | OK |
 | 48 | BR-14 | `MembershipService.php:657,670`, `AppointmentService.php:100` | OK |
@@ -391,7 +391,7 @@ Severity: High = security, permissions, data loss, or a broken required flow. Me
 | # | Check | Found | Status |
 |---|---|---|---|
 | 73 | Prepared statements | `Database.php:34` turns off emulated prepares. Variables in SQL are fixed table names, placeholders or whitelisted columns. | OK |
-| 74 | `e()` on output | 263 unescaped echoes reviewed by script, sampled by hand: fixed strings such as `' selected'` and class names. **A sample, not each one.** | OK |
+| 74 | `e()` on output | 263 unescaped echoes reviewed by script, sampled by hand: fixed strings such as `' selected'` and class names. **A seeded, not each one.** | OK |
 | 75 | CSRF | Applied to every POST in `Router.php:135`. No form lacks the field. | OK |
 | 76 | Uploads | `move_uploaded_file` only in `FileStorageService.php:43` | OK |
 | 77 | Welfare encryption | Covered by `WelfareCaseTest` and the Step 15 and 16 suites | OK |

@@ -17,7 +17,7 @@ use Tests\Support\RouteList;
  */
 final class AccessMatrixTest extends TestCase
 {
-    private const DEMO_USERS = [
+    private const SEED_USERS = [
         'nomember@agile.test' => 'general_member',
         'member@agile.test' => 'general_member',
         'head@agile.test' => 'committee_head',
@@ -26,6 +26,7 @@ final class AccessMatrixTest extends TestCase
         'mswdeputy@agile.test' => 'msw_member',
         'mswhead@agile.test' => 'msw_head',
         'president@agile.test' => 'president',
+        'admin@agile.test' => 'admin',
     ];
 
     protected function setUp(): void
@@ -40,18 +41,18 @@ final class AccessMatrixTest extends TestCase
     }
 
     /** @return array<string, array{string, string}> */
-    public static function demoUsers(): array
+    public static function seedUsers(): array
     {
         $cases = [];
 
-        foreach (self::DEMO_USERS as $email => $role) {
+        foreach (self::SEED_USERS as $email => $role) {
             $cases[$email] = [$email, $role];
         }
 
         return $cases;
     }
 
-    #[DataProvider('demoUsers')]
+    #[DataProvider('seedUsers')]
     public function testCanMatchesSectionSixForEveryCode(string $email, string $role): void
     {
         $this->logInAs($email);
@@ -73,7 +74,7 @@ final class AccessMatrixTest extends TestCase
         sort($table);
         sort($stored);
 
-        $this->assertCount(34, $table);
+        $this->assertCount(39, $table);
         $this->assertSame($table, $stored);
     }
 

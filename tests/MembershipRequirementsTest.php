@@ -31,7 +31,7 @@ final class MembershipRequirementsTest extends TestCase
             $application = $this->detailed($this->application(null));
 
             $this->assertSame(['cor'], $service->requiredDocuments($application));
-            $this->assertSame(['cor', 'certificate'], $service->documentsToAsk($application));
+            $this->assertSame(['cor'], $service->documentsToAsk($application), 'No optional certificates slot.');
         });
     }
 
@@ -81,6 +81,14 @@ final class MembershipRequirementsTest extends TestCase
             $this->assertSame(['needed' => true, 'label' => '1st semester copy of grades'], $service->gradesForYear('1st Year'));
             $this->assertSame(['needed' => true, 'label' => 'Previous semester copy of grades'], $service->gradesForYear('3rd Year'));
         });
+    }
+
+    public function testTheQuestionsStepIsBack(): void
+    {
+        // Step 4 asks the questions of AGILE's registration form again (Nov 23, 2026).
+        $this->assertSame(4, MembershipService::nextStep(3));
+        $this->assertSame(4, MembershipService::previousStep(5));
+        $this->assertSame(6, MembershipService::nextStep(5));
     }
 
     public function testTheRequirementsDropdownIsAgilesTable(): void
@@ -280,7 +288,7 @@ final class MembershipRequirementsTest extends TestCase
 
         foreach ($documents as $type => $status) {
             $db->prepare("INSERT INTO application_documents (application_id, doc_type, original_name, stored_path, mime_type, size_bytes, verification_status) VALUES (?, ?, 'x.pdf', ?, 'application/pdf', 1, ?)")
-                ->execute([$id, $type, 'applications/demo/' . md5('demo-cor') . '.pdf', $status]);
+                ->execute([$id, $type, 'applications/seed/' . md5('seed-cor') . '.pdf', $status]);
         }
 
         return $id;

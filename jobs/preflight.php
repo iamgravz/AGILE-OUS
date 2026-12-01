@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Go-live check (Nov 23, 2026). Run on the server before opening AGILE to real users:
+ * Go-live check. Run on the server before opening AGILE to real users:
  *
  *   php jobs/preflight.php
  *
@@ -28,18 +28,21 @@ $check(config('app.debug') === true ? 'FAIL' : 'PASS', 'APP_DEBUG is ' . (config
 $check(str_starts_with($url, 'https://') ? 'PASS' : 'FAIL', "APP_URL is {$url}", 'Use the https:// address, with no trailing slash.');
 $check(strlen((string) env('ENCRYPTION_KEY', '')) >= 40 ? 'PASS' : 'FAIL', 'ENCRYPTION_KEY is set', 'Run php jobs/generate_key.php once, keep a copy safe, never change it after data exists.');
 $check(config('app.mail.driver') === 'smtp' ? 'PASS' : 'FAIL', 'MAIL_DRIVER is ' . (string) config('app.mail.driver'), 'Set MAIL_DRIVER=smtp with the SMTP_* values, or no email (codes, notices) will reach anyone.');
+$check(config('app.login_code') ? 'PASS' : 'WARN', 'LOGIN_CODE is ' . (config('app.login_code') ? 'on' : 'off'), 'Set LOGIN_CODE=true so staff and officers enter an emailed code after their password.');
 $check((string) env('DB_USER', '') === 'root' ? 'WARN' : 'PASS', 'Database user is ' . (string) env('DB_USER', ''), 'Use a user for agile_ams only, not root.');
 $check((string) env('DB_PASS', '') === '' ? 'FAIL' : 'PASS', 'Database password is set', 'Give the database user a strong password.');
 
 try {
     $db = Database::connection();
-    $demo = (int) $db->query("SELECT COUNT(*) FROM users WHERE email LIKE '%@agile.test'")->fetchColumn()
+    $seeded = (int) $db->query("SELECT COUNT(*) FROM users WHERE email LIKE '%@agile.test'")->fetchColumn()
         + (int) $db->query("SELECT COUNT(*) FROM applicants WHERE email LIKE '%@agile.test'")->fetchColumn();
-    $check($demo === 0 ? 'PASS' : 'FAIL', "Demo people in the database: {$demo}", 'Start from a new database, or run php database/remove_demo.php --yes.');
-    $demoPosts = (int) $db->query("SELECT COUNT(*) FROM content_posts WHERE title LIKE '[Demo]%'")->fetchColumn();
-    $check($demoPosts === 0 ? 'PASS' : 'FAIL', "Demo posts: {$demoPosts}", 'Remove them with remove_demo, or delete them in Content.');
+    $check($seeded === 0 ? 'PASS' : 'FAIL', "Seeded people in the database: {$seeded}", 'Start from a new database, or run php database/remove_seed_data.php --yes.');
+    $seedPosts = (int) $db->query("SELECT COUNT(*) FROM content_posts p JOIN users u ON u.user_id = p.author_id WHERE u.email LIKE '%@agile.test'")->fetchColumn();
+    $check($seedPosts === 0 ? 'PASS' : 'FAIL', "Seeded posts: {$seedPosts}", 'Remove them with remove_seed_data, or delete them in Content.');
     $heads = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'msw_head' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();
     $check($heads > 0 ? 'PASS' : 'FAIL', "Real MSW Committee Head accounts: {$heads}", 'Create one with php jobs/create_user.php.');
+    $admins = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'admin' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();
+    $check($admins > 0 ? 'PASS' : 'FAIL', "Real Administrator accounts: {$admins}", 'Create one with php jobs/create_user.php email First Last admin.');
     $pending = (int) $db->query("SELECT COUNT(*) FROM schema_migrations")->fetchColumn();
     $files = count(glob(dirname(__DIR__) . '/database/migrations/*.{php,sql}', GLOB_BRACE) ?: []);
     $check($pending >= $files ? 'PASS' : 'FAIL', "Migrations applied: {$pending} of {$files}", 'Run php database/setup.php.');
@@ -53,7 +56,8 @@ foreach (['uploads', 'credentials', 'backups', 'logs'] as $folder) {
 }
 
 $check(is_file(dirname(__DIR__) . '/public/.htaccess') ? 'PASS' : 'WARN', 'public/.htaccess is present', 'Needed on Apache; on Nginx, point the root at public/ and deny dotfiles.');
-$check(PHP_VERSION_ID >= 80200 ? 'PASS' : 'FAIL', 'PHP ' . PHP_VERSION, 'Use PHP 8.2 or newer.');
+// Composer's platform check already stops on PHP below 8.2, before this script runs, so this only reports the version.
+$check('PASS', 'PHP ' . PHP_VERSION);
 
 foreach (['pdo_mysql', 'openssl', 'mbstring', 'fileinfo', 'gd'] as $extension) {
     $check(extension_loaded($extension) ? 'PASS' : 'FAIL', "PHP extension {$extension}", "Enable {$extension} in php.ini.");

@@ -11,6 +11,7 @@
  * @var list<array<string, mixed>> $timeline
  * @var list<array<string, mixed>> $activity
  * @var list<string> $missingDocuments
+ * @var array{id: int|null, waiting: int}|null $next the next application waiting for action, for those who decide
  */
 $id = (int) $application['application_id'];
 $status = $application['status'];
@@ -25,12 +26,18 @@ $hasActions = $canMarkReview || $canReturn || $canDecide;
 $decisionWord = $decider['committee'] ? 'Accept' : 'Approve';
 
 $tabs = ['overview' => 'Overview'];
+$hasProfile = array_key_exists('assessment', get_defined_vars());
+
+// Applicant profile: the form answers, the interview and the MSW assessment, for whoever reads the
+// interviews. The Committee Head who decides lands on it first.
+if ($hasProfile) {
+    $tabs['profile'] = 'Applicant profile';
+}
 
 if (can('document.verify') || $isOwnCommitteeHead) {
     $tabs['documents'] = 'Documents';
 }
 
-$tabs['evaluations'] = 'Evaluations';
 
 if (can('interview.manage') || $isOwnCommitteeHead) {
     $tabs['interviews'] = 'Interviews';
@@ -38,6 +45,10 @@ if (can('interview.manage') || $isOwnCommitteeHead) {
 
 if (can('application.update_status')) {
     $tabs['activity'] = 'Activity';
+}
+
+if ($activeTab === '' && $hasProfile && ($isOwnCommitteeHead || $mayDecide) && !can('interview.manage')) {
+    $activeTab = 'profile';
 }
 
 $activeTab = isset($tabs[$activeTab]) ? $activeTab : 'overview';
@@ -54,6 +65,8 @@ $actionLabels = [
     'application.ready_for_recruitment' => 'Marked it ready for the recruitment flow',
     'evaluation.submitted' => 'Submitted an evaluation',
     'evaluation.updated' => 'Updated an evaluation',
+    'assessment.created' => 'Assessed the applicant',
+    'assessment.updated' => 'Updated the assessment',
     'interview.scheduled' => 'Scheduled an interview',
     'interview.rescheduled' => 'Rescheduled an interview',
     'interview.result_recorded' => 'Recorded an interview result',
@@ -75,6 +88,12 @@ $actionLabels = [
     <a class="btn btn--primary btn--sm" href="<?= e(route('appointments.prepare')) ?>?application=<?= e($id) ?>">Prepare appointment</a>
 <?php elseif ($appointment !== null) : ?>
     <a class="btn btn--secondary btn--sm" href="<?= e(route('appointments.show', ['id' => (int) $appointment['appointment_id']])) ?>">View appointment</a>
+<?php endif; ?>
+<?php if (($next ?? null) !== null && $next['id'] !== null) : ?>
+    <?php // Once this one is decided, moving on is the obvious next step, so the button turns primary. ?>
+    <a class="btn <?= in_array($status, ['submitted', 'under_review'], true) ? 'btn--secondary' : 'btn--primary' ?> btn--sm" href="<?= e(route('applications.show', ['id' => $next['id']])) ?>" title="<?= e($next['waiting'] . ' ' . ($next['waiting'] === 1 ? 'application is' : 'applications are') . ' waiting for action') ?>">Next application <span class="next-count"><?= e($next['waiting']) ?> waiting</span> <?= icon('arrow-right') ?></a>
+<?php elseif (($next ?? null) !== null) : ?>
+    <span class="badge badge--success">No other applications waiting</span>
 <?php endif; ?>
 <?php $this->end() ?>
 
@@ -203,6 +222,19 @@ $actionLabels = [
         </div>
     </div>
 
+    <?php if (isset($tabs['profile'])) : ?>
+        <div class="tabs__panel" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile"<?= $activeTab === 'profile' ? '' : ' hidden' ?>>
+            <?= $this->partial('applications/_profile', [
+                'application' => $application,
+                'applicant' => $applicant,
+                'questions' => $questions,
+                'answers' => $answers,
+                'interviews' => $interviews,
+                'assessment' => $assessment,
+            ]) ?>
+        </div>
+    <?php endif; ?>
+
     <?php if (isset($tabs['documents'])) : ?>
         <div class="tabs__panel" role="tabpanel" id="panel-documents" aria-labelledby="tab-documents"<?= $activeTab === 'documents' ? '' : ' hidden' ?>>
             <?php if ($documents === []) : ?>
@@ -220,12 +252,30 @@ $actionLabels = [
                         <div class="document-card__header">
                             <div>
                                 <h3 class="document-card__title"><?= e(\App\Services\MembershipService::documentLabel($document['doc_type'])) ?></h3>
-                                <p class="text-muted document-card__name"><?= e($document['original_name']) ?></p>
+                                <p class="text-muted document-card__name"><?= e($document['original_name']) ?><?= (int) ($document['version_no'] ?? 1) > 1 ? ' · version ' . (int) $document['version_no'] : '' ?></p>
                             </div>
                             <?= status_badge($document['verification_status']) ?>
                         </div>
                         <?php if ($document['verification_remarks'] !== null) : ?>
                             <p><strong>Remarks:</strong> <?= e($document['verification_remarks']) ?></p>
+                        <?php endif; ?>
+                        <?php $earlier = $documentVersions[$documentId] ?? []; ?>
+                        <?php if ($earlier !== []) : ?>
+                            <details class="document-card__versions">
+                                <summary>Earlier versions (<?= count($earlier) ?>)</summary>
+                                <ol class="document-versions">
+                                    <?php foreach ($earlier as $version) : ?>
+                                        <li>
+                                            <a href="<?= e(route('files.show', ['type' => 'document_version', 'id' => (int) $version['version_id']])) ?>">Version <?= (int) $version['version_no'] ?>: <?= e($version['original_name']) ?></a>
+                                            <?= status_badge($version['verification_status']) ?>
+                                            <span class="timeline__meta">Uploaded <?= e(datetime_ph($version['uploaded_at'])) ?>, replaced <?= e(datetime_ph($version['replaced_at'])) ?></span>
+                                            <?php if ($version['verification_remarks'] !== null) : ?>
+                                                <span class="timeline__note">Remarks: <?= e($version['verification_remarks']) ?></span>
+                                            <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ol>
+                            </details>
                         <?php endif; ?>
                         <details class="document-card__preview">
                             <summary>Preview</summary>
@@ -257,17 +307,6 @@ $actionLabels = [
         </div>
     <?php endif; ?>
 
-    <div class="tabs__panel" role="tabpanel" id="panel-evaluations" aria-labelledby="tab-evaluations"<?= $activeTab === 'evaluations' ? '' : ' hidden' ?>>
-        <?= $this->partial('applications/_evaluations', [
-            'application' => $application,
-            'evaluations' => $evaluations,
-            'averageScore' => $averageScore,
-            'recommendationCounts' => $recommendationCounts,
-            'myEvaluation' => $myEvaluation,
-            'canEvaluate' => $canEvaluate,
-            'rubric' => $rubric,
-        ]) ?>
-    </div>
     <?php if (isset($tabs['interviews'])) : ?>
         <div class="tabs__panel" role="tabpanel" id="panel-interviews" aria-labelledby="tab-interviews"<?= $activeTab === 'interviews' ? '' : ' hidden' ?>>
             <?= $this->partial('applications/_interviews', [
@@ -276,6 +315,12 @@ $actionLabels = [
                 'pendingInterview' => $pendingInterview,
                 'interviewers' => $interviewers,
                 'canSchedule' => $canSchedule,
+            ]) ?>
+            <?= $this->partial('applications/_assessment_form', [
+                'application' => $application,
+                'assessment' => $assessment,
+                'questionBank' => $questionBank,
+                'canAssess' => $canAssess,
             ]) ?>
         </div>
     <?php endif; ?>

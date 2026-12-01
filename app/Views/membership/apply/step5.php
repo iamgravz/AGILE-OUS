@@ -4,7 +4,7 @@
  * @var array<string, mixed> $application
  * @var list<array<string, mixed>> $documents
  * @var list<string> $requiredDocuments doc_types this application must have (MembershipService::requiredDocuments)
- * @var list<string> $documentsToAsk the upload slots: the required ones, then optional certificates
+ * @var list<string> $documentsToAsk the upload slots: the required documents
  * @var bool $firstYearFirstSemester a 1st year in a 1st semester, who gives no grades
  * @var int $step
  * @var int $reached
@@ -68,7 +68,7 @@ $isDraft = $application['status'] === 'draft';
                     <?= csrf_field() ?>
                     <?= $this->partial('membership/apply/_doc_upload', [
                         'type' => $type,
-                        'label' => $hasUsable && $type !== 'certificate' ? 'Replace file' : 'Add a file',
+                        'label' => $hasUsable ? 'Replace file' : 'Add a file',
                         'maxMb' => $maxMb,
                     ]) ?>
                     <button type="submit" class="btn btn--secondary btn--sm">Upload</button>

@@ -10,7 +10,7 @@ use App\Core\Validator;
 use App\Core\View;
 use App\Services\ApplicationStatus;
 use App\Services\AppointmentService;
-use App\Services\EvaluationService;
+use App\Services\AssessmentService;
 use App\Services\InterviewService;
 use App\Services\MembershipService;
 use DomainException;
@@ -32,6 +32,7 @@ final class ApplicationsController
 
         return Response::html(View::render('applications/index', [
             'result' => $this->membership->listForStaff($filters['service'], $sort, $direction, max(1, (int) $request->queryText('page'))),
+            'stages' => $this->membership->stageCountsForStaff($filters['service']),
             'filters' => $filters['form'],
             'sort' => $sort,
             'direction' => $direction,
@@ -65,32 +66,23 @@ final class ApplicationsController
             return Response::error(Response::HTTP_NOT_FOUND);
         }
 
-        $interviewPanel = can('interview.manage') || $this->membership->isOwnCommitteeHead($application) ? (new InterviewService())->panel($application) : [];
+        $interviewPanel = can('interview.manage') || $this->membership->isOwnCommitteeHead($application)
+            ? (new InterviewService())->panel($application) + (new AssessmentService())->panel($application)
+            : [];
         $appointments = can('appointment.prepare') ? new AppointmentService() : null;
 
         return Response::html(View::render('applications/show', [
             'application' => $application,
-            'activeTab' => $request->queryText('tab') ?: 'overview',
+            'activeTab' => $request->queryText('tab'),
             'appointment' => $appointments?->forApplication((int) $id),
             'canPrepareAppointment' => $appointments?->forPrepare((int) $id) !== null,
+            'next' => $this->membership->nextWaitingFor($application),
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('dashboard')],
                 ['label' => 'Applications', 'url' => route('applications')],
                 ['label' => $application['tracking_code']],
             ],
-        ] + $this->membership->staffDetails($application) + (new EvaluationService())->panel($application) + $interviewPanel, 'layouts/dashboard'));
-    }
-
-    /** A fragment for the list's side panel on desktop. Opening it counts as a view. */
-    public function drawer(Request $request, string $id): Response
-    {
-        $application = ctype_digit($id) ? $this->membership->openForStaff((int) $id) : null;
-
-        if ($application === null) {
-            return Response::error(Response::HTTP_NOT_FOUND);
-        }
-
-        return Response::html(View::render('applications/_drawer', ['application' => $application] + $this->membership->staffDetails($application)));
+        ] + $this->membership->staffDetails($application) + $interviewPanel, 'layouts/dashboard'));
     }
 
     public function verifyDocument(Request $request, string $id, string $documentId): Response

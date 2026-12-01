@@ -24,7 +24,7 @@ $needs = static fn (array $seat): string => $seat['group'] === 'Executive Board'
 <?php $this->start('title') ?>Elected officers<?php $this->end() ?>
 <?php $this->start('page_title') ?>Elected officers<?php $this->end() ?>
 
-<p class="text-muted">The Executive Board and the Year-Level Representatives are elected (Constitution and By-Laws, Article VI), so they never apply. Record each winner here: they get an account with the right role, or keep the one they have. A holder who wins the same seat again is recorded for the new academic year, up to <?= e(config('elections.max_consecutive_terms')) ?> consecutive terms. The rules are in <code>config/elections.php</code>, so a by-laws amendment is a small change.</p>
+<p class="text-muted">The Executive Board and the Year-Level Representatives are elected, so they never apply. Record each winner here: they get an account with the right role, or keep the one they have. A holder who wins the same seat again is recorded for the new academic year, up to <?= e(config('elections.max_consecutive_terms')) ?> consecutive terms. The rules are in <code>config/elections.php</code>, so changing them only needs that file.</p>
 
 <?php foreach ($byGroup as $group => $rows) : ?>
     <h2 class="open-positions__committee"><?= e($group) ?></h2>
@@ -83,7 +83,7 @@ $needs = static fn (array $seat): string => $seat['group'] === 'Executive Board'
     <?= $this->partial('partials/student_details', ['contactHelp' => 'For example, 09171234567. Saved to their account.']) ?>
     <?= $this->partial('partials/form_field', ['name' => 'academic_year', 'label' => 'Academic year of the term', 'value' => (string) old('academic_year', $academicYear), 'help' => 'For example, 2026-2027. Used for the term limit.']) ?>
     <fieldset class="field">
-        <legend class="field__label">Qualifications (Article VI, Section 2) <span class="field__required" aria-hidden="true">*</span></legend>
+        <legend class="field__label">Qualifications <span class="field__required" aria-hidden="true">*</span></legend>
         <?php foreach ($confirmations as $key => $text) : ?>
             <label class="check"><input type="checkbox" name="confirmations[]" value="<?= e($key) ?>" required<?= in_array($key, $oldConfirmations, true) ? ' checked' : '' ?>> <span><?= e($text) ?></span></label>
         <?php endforeach; ?>

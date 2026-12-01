@@ -42,6 +42,10 @@ return static function (Router $router): void {
         $router->post('/register/restart', 'AuthController@restartRegister', 'register.restart');
         $router->get('/login', 'AuthController@showLogin', 'login');
         $router->post('/login', 'AuthController@login');
+        $router->get('/login/code', 'AuthController@showLoginCode', 'login.code');
+        $router->post('/login/code', 'AuthController@verifyLoginCode');
+        $router->post('/login/code/resend', 'AuthController@resendLoginCode', 'login.code.resend');
+        $router->post('/login/code/cancel', 'AuthController@cancelLoginCode', 'login.code.cancel');
         $router->get('/forgot-password', 'AuthController@showForgot', 'password.forgot');
         $router->post('/forgot-password', 'AuthController@forgot');
         $router->get('/reset-password', 'AuthController@showReset', 'password.reset');
@@ -65,10 +69,9 @@ return static function (Router $router): void {
     $router->post('/cms/{id}/return', 'CmsController@returnToAuthor', 'cms.return')->middleware('perm:content.publish');
     $router->post('/cms/{id}/archive', 'CmsController@archive', 'cms.archive')->middleware('perm:content.publish');
 
-    $router->get('/applications', 'ApplicationsController@index', 'applications')->middleware('perm:evaluation.view');
+    $router->get('/applications', 'ApplicationsController@index', 'applications')->middleware('perm:application.view');
     $router->get('/applications/my-committee', 'ApplicationsController@committee', 'applications.committee')->middleware('perm:application.decide');
-    $router->get('/applications/{id}', 'ApplicationsController@show', 'applications.show')->middleware('perm:evaluation.view');
-    $router->get('/applications/{id}/drawer', 'ApplicationsController@drawer', 'applications.drawer')->middleware('perm:evaluation.view');
+    $router->get('/applications/{id}', 'ApplicationsController@show', 'applications.show')->middleware('perm:application.view');
     $router->post('/applications/{id}/documents/{documentId}/verify', 'ApplicationsController@verifyDocument', 'applications.verify_document')->middleware('perm:document.verify');
     $router->post('/applications/{id}/under-review', 'ApplicationsController@markUnderReview', 'applications.under_review')->middleware('perm:application.update_status');
     $router->post('/applications/{id}/return', 'ApplicationsController@returnForRevision', 'applications.return')->middleware('perm:application.return');
@@ -92,9 +95,10 @@ return static function (Router $router): void {
     $router->post('/accounts/approvals/{id}/reject', 'AccountApprovalsController@reject', 'accounts.reject')->middleware('perm:account.approve');
 
     $router->get('/members', 'MembersController@index', 'members')->middleware('perm:member.view');
+    $router->get('/members/export', 'MembersController@export', 'members.export')->middleware('perm:report.export');
     $router->get('/members/{id}', 'MembersController@show', 'members.show')->middleware('perm:member.view');
-    $router->post('/members/{id}/resend-registration', 'MembersController@resendRegistration', 'members.resend_registration')->middleware('perm:admin.users');
-    $router->post('/members/{id}/committee', 'MembersController@committee', 'members.committee')->middleware('perm:admin.settings');
+    $router->post('/members/{id}/resend-registration', 'MembersController@resendRegistration', 'members.resend_registration')->middleware('perm:member.manage');
+    $router->post('/members/{id}/committee', 'MembersController@committee', 'members.committee')->middleware('perm:member.manage');
     $router->post('/members/{id}/reissue', 'MembersController@reissue', 'members.reissue')->middleware('perm:credential.reissue');
 
     $router->get('/recruitment/hr-requests', 'HrRequestsController@index', 'hr_requests')->middleware('perm:hr_request.submit');
@@ -116,15 +120,12 @@ return static function (Router $router): void {
     $router->post('/recruitment/vacancies/{id}/publish', 'VacanciesController@publish', 'vacancies.publish')->middleware('perm:vacancy.manage');
     $router->post('/recruitment/vacancies/{id}/reopen', 'VacanciesController@reopen', 'vacancies.reopen')->middleware('perm:vacancy.manage');
     $router->post('/recruitment/vacancies/{id}/cancel', 'VacanciesController@cancel', 'vacancies.cancel')->middleware('perm:vacancy.manage');
-
-    $router->post('/applications/{id}/evaluation', 'EvaluationsController@submit', 'applications.evaluate')->middleware('perm:evaluation.submit');
     $router->post('/applications/{id}/interviews', 'InterviewsController@schedule', 'applications.interviews')->middleware('perm:interview.manage');
     $router->post('/applications/{id}/interviews/{interviewId}/reschedule', 'InterviewsController@reschedule', 'applications.interviews.reschedule')->middleware('perm:interview.manage');
     $router->post('/applications/{id}/interviews/{interviewId}/result', 'InterviewsController@recordResult', 'applications.interviews.result')->middleware('perm:interview.manage');
+    $router->post('/applications/{id}/assessment', 'InterviewsController@assess', 'applications.assessment')->middleware('perm:interview.manage');
     $router->post('/applications/{id}/interviews/{interviewId}/checklist', 'InterviewsController@checklist', 'applications.interviews.checklist')->middleware('perm:interview.manage');
-
-    $router->get('/recruitment/evaluations', 'EvaluationsController@index', 'evaluations')->middleware('perm:evaluation.view');
-    $router->get('/recruitment/committee', 'EvaluationsController@committee', 'committee_recruitment')->middleware('perm:hr_request.submit');
+    $router->get('/recruitment/committee', 'MyCommitteeController@show', 'committee_recruitment')->middleware('perm:hr_request.submit');
     $router->get('/recruitment/interviews', 'InterviewsController@index', 'interviews')->middleware('perm:interview.manage');
 
     $router->get('/recruitment/appointments', 'AppointmentsController@index', 'appointments')->middleware('perm:appointment.prepare');
@@ -156,7 +157,6 @@ return static function (Router $router): void {
     $router->post('/eligibility/terms/{id}/current', 'EligibilityController@makeCurrent', 'eligibility.terms.current')->middleware('perm:eligibility.manage');
     $router->get('/eligibility/start', 'EligibilityController@showStart', 'eligibility.start')->middleware('perm:eligibility.manage');
     $router->post('/eligibility/start', 'EligibilityController@start')->middleware('perm:eligibility.manage');
-    $router->post('/eligibility/review/{id}/suggest', 'EligibilityController@suggest', 'eligibility.review.suggest')->middleware('perm:eligibility.manage');
 
     $router->get('/admin/users', 'AdminUsersController@index', 'admin.users')->middleware('perm:admin.users');
     $router->get('/admin/users/create', 'AdminUsersController@create', 'admin.users.create')->middleware('perm:admin.users');
@@ -179,8 +179,8 @@ return static function (Router $router): void {
     $router->post('/admin/candidacies/{id}/elected', 'CandidaciesController@elected', 'admin.candidacies.elected')->middleware('perm:admin.users');
     $router->get('/admin/elected-officers', 'ElectedOfficersController@index', 'admin.elected_officers')->middleware('perm:admin.users');
     $router->post('/admin/elected-officers', 'ElectedOfficersController@store')->middleware('perm:admin.users');
-    $router->get('/admin/open-positions', 'OpenPositionsController@index', 'admin.open_positions')->middleware('perm:admin.settings');
-    $router->post('/admin/open-positions', 'OpenPositionsController@save')->middleware('perm:admin.settings');
+    $router->get('/admin/open-positions', 'OpenPositionsController@index', 'admin.open_positions')->middleware('perm:recruitment.open_positions');
+    $router->post('/admin/open-positions', 'OpenPositionsController@save')->middleware('perm:recruitment.open_positions');
 
     $router->get('/admin/committees', 'AdminCommitteesController@index', 'admin.committees')->middleware('perm:admin.settings');
     $router->post('/admin/committees', 'AdminCommitteesController@store')->middleware('perm:admin.settings');
@@ -249,9 +249,25 @@ return static function (Router $router): void {
         // Own records only, like applications. A linked guest case stays visible whatever the role.
         $router->get('/my-welfare-cases', 'WelfareController@index', 'my_welfare_cases');
         $router->get('/my-welfare-cases/{id}', 'WelfareController@show', 'my_welfare_cases.show');
+        // Service requests. The owner or MSW staff; ServiceRequestService checks which.
+        $router->get('/requests', 'ServiceRequestsController@index', 'requests')->middleware('perm:service_request.submit');
+        $router->post('/requests', 'ServiceRequestsController@store', 'requests.store')->middleware('perm:service_request.submit');
+        $router->get('/service-requests', 'ServiceRequestsController@queue', 'requests.queue')->middleware('perm:service_request.manage');
+        $router->post('/requests/{id}/manage', 'ServiceRequestsController@manage', 'requests.manage')->middleware('perm:service_request.manage');
+        $router->get('/requests/{id}', 'ServiceRequestsController@show', 'requests.show');
+        $router->post('/requests/{id}/reply', 'ServiceRequestsController@reply', 'requests.reply');
+        $router->post('/requests/{id}/cancel', 'ServiceRequestsController@cancel', 'requests.cancel');
+        // Event registration. Members only; EventRegistrationService checks membership and the event.
+        $router->post('/events/{id}/register', 'EventRegistrationsController@register', 'events.register');
+        $router->post('/events/{id}/cancel', 'EventRegistrationsController@cancel', 'events.cancel');
+        $router->get('/events/attendance', 'EventAttendanceController@index', 'events.attendance')->middleware('perm:event.attendance');
+        $router->get('/events/attendance/{id}', 'EventAttendanceController@show', 'events.attendance.show')->middleware('perm:event.attendance');
+        $router->post('/events/attendance/{id}/check-in', 'EventAttendanceController@checkIn', 'events.attendance.check_in')->middleware('perm:event.attendance');
+        $router->post('/events/attendance/{id}/undo/{registrationId}', 'EventAttendanceController@undo', 'events.attendance.undo')->middleware('perm:event.attendance');
+        $router->get('/events/attendance/{id}/export', 'EventAttendanceController@export', 'events.attendance.export')->middleware('perm:event.attendance');
         // Run for office (Article VI). Members only; CandidacyService checks membership, and the file route its owner.
-        $router->get('/elections/candidacy', 'CandidaciesController@form', 'candidacy');
-        $router->post('/elections/candidacy', 'CandidaciesController@file');
+        $router->get('/elections/candidacy', 'CandidaciesController@form', 'candidacy')->middleware('perm:candidacy.file');
+        $router->post('/elections/candidacy', 'CandidaciesController@file')->middleware('perm:candidacy.file');
         $router->post('/elections/candidacy/{id}/withdraw', 'CandidaciesController@withdraw', 'candidacy.withdraw');
         $router->get('/elections/candidacy/{id}/files/{kind}', 'CandidaciesController@document', 'candidacy.document');
         $router->get('/my-eligibility', 'EligibilityController@mine', 'my_eligibility');
@@ -270,33 +286,25 @@ return static function (Router $router): void {
         $router->post('/notifications/{id}/read', 'NotificationController@markRead', 'notifications.read');
         $router->get('/account', 'AccountController@show', 'account');
         $router->post('/account/contact', 'AccountController@updateContact', 'account.contact');
+        $router->post('/account/notifications', 'AccountController@updateNotifications', 'account.notifications');
         $router->post('/account/credential-requests', 'CredentialRequestsController@request', 'account.credential_request');
         $router->post('/account/credential-requests/{id}/cancel', 'CredentialRequestsController@cancel', 'account.credential_request.cancel');
         $router->post('/account/photo', 'AccountController@updatePhoto', 'account.photo');
         $router->post('/account/password', 'AccountController@changePassword', 'account.password');
+        $router->get('/files/credential/{id}/pdf', 'FileController@credentialPdf', 'files.credential_pdf');
         $router->get('/files/{type}/{id}', 'FileController@show', 'files.show');
         $router->get('/my-submissions', 'MySubmissionsController@index', 'my_submissions');
     });
 
-    // Must not exist outside local development: styleguide pages and passwordless demo login.
+    // Must not exist outside local development: the styleguide pages. There is no passwordless login.
     if (config('app.env') === 'local') {
         $router->get('/styleguide', 'StyleguideController@public', 'styleguide');
         $router->get('/styleguide/dashboard', 'StyleguideController@dashboard', 'styleguide.dashboard');
         $router->get('/styleguide/auth', 'StyleguideController@auth', 'styleguide.auth');
         $router->get('/styleguide/upload', 'StyleguideController@showUpload', 'styleguide.upload');
         $router->post('/styleguide/upload', 'StyleguideController@upload');
-        $router->post('/dev/login-as', 'AuthController@devLogin', 'dev.login')->middleware(GuestMiddleware::class);
     }
 
-    // Temporary pages for sidebar items not built yet. They stay last because the first matching route wins,
-    // so a real route declared above replaces its placeholder. Remove this block when the last one is gone.
-    $router->get('/admin', 'PlaceholderController@show')->middleware('perm:admin.users');
-
-    foreach (config('menu.dashboard', []) as $group) {
-        foreach ($group['items'] as $item) {
-            if ($item['permission'] !== null) {
-                $router->get($item['url'], 'PlaceholderController@show')->middleware('perm:' . $item['permission']);
-            }
-        }
-    }
+    // /admin opens the first administration page.
+    $router->get('/admin', 'AdminUsersController@home')->middleware('perm:admin.users');
 };

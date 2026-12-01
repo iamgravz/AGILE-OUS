@@ -5,9 +5,9 @@
  * @var array<string, mixed> $dash
  */
 ?>
-<?php $this->start('title') ?>All modules at a glance<?php $this->end() ?>
+<?php $this->start('title') ?>All modules<?php $this->end() ?>
 <?php $this->start('page_eyebrow') ?>Overview<?php $this->end() ?>
-<?php $this->start('page_title') ?>All modules at a glance<?php $this->end() ?>
+<?php $this->start('page_title') ?>All modules<?php $this->end() ?>
 <?php $this->start('page_actions') ?><span class="badge badge--gold">View only</span><?= $this->partial('dashboard/_actions') ?><?php $this->end() ?>
 <?php $this->start('head') ?>
 <script src="<?= e(asset('vendor/chartjs/chart.umd.js')) ?>" defer></script>

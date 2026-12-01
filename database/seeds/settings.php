@@ -3,17 +3,6 @@
 declare(strict_types=1);
 
 return static function (PDO $db): void {
-    $rubric = [
-        'scale' => ['min' => 1, 'max' => 5],
-        'criteria' => [
-            ['key' => 'qualifications', 'label' => 'Qualifications and experience', 'weight' => 25],
-            ['key' => 'skills', 'label' => 'Skills relevant to the position', 'weight' => 25],
-            ['key' => 'communication', 'label' => 'Communication', 'weight' => 20],
-            ['key' => 'commitment', 'label' => 'Commitment and availability', 'weight' => 20],
-            ['key' => 'teamwork', 'label' => 'Teamwork and attitude', 'weight' => 10],
-        ],
-    ];
-
     $settings = [
         'upload.max_mb' => '5',
         'eligibility.grace_days' => '7',
@@ -22,8 +11,8 @@ return static function (PDO $db): void {
         // The official email (Constitution letterhead). The MSW Committee's own address is ORG_MSW_EMAIL in .env.
         'org.contact_email' => 'agile.pupous@gmail.com',
         'org.full_name' => 'AGILE OUS — Academic Guild of IT Learners and Experts',
-        'org.facebook_url' => '', // The page is not published yet (Nov 23, 2026).
-        // Sample signatory. Replace it with the real Committee Head.
+        'org.facebook_url' => '', // Left empty until AGILE publishes its page.
+        // Seeded signatory. Replace it with the real Committee Head.
         'email.signatory_name' => 'Elena Ramos',
         'email.signatory_position' => 'Committee Head',
         'email.signatory_committee' => 'Membership and Student Welfare Committee',
@@ -37,7 +26,6 @@ return static function (PDO $db): void {
             . "To conduct IT-focused workshops, study sessions, and industry networking events.\n"
             . "To promote ethical practices, open-source collaboration, and digital innovation.\n"
             . 'To represent and advocate for the general welfare and academic interests of the BSIT distance-learning community.',
-        'evaluation.rubric' => json_encode($rubric, JSON_THROW_ON_ERROR),
     ];
 
     foreach ($settings as $key => $value) {

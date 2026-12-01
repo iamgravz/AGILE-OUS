@@ -39,3 +39,9 @@ Router::setInstance($router);
 (require Config::basePath('config/routes.php'))($router);
 
 $router->dispatch($request)->send();
+
+// Hosts without cron (MAIL_SEND_AFTER_RESPONSE=true): hand the page to the browser first, then send queued emails, so
+// a sign-up code arrives without making anyone wait for the mail server.
+if (config('app.mail.send_after_response')) {
+    \App\Services\EmailQueueService::sendAfterResponse();
+}

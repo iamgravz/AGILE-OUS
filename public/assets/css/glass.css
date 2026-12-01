@@ -1,0 +1,87 @@
+/*
+ * Frosted glass, only where docs/PROJECT_CONTEXT.md §12.1 allows it: the public header, the dashboard top bar, and
+ * dropdowns and dialogs. (The home hero and the login, registration and Track Status cards have their own glass in
+ * landing.css and the robot styles.) Never on tables, forms, reading text, welfare screens or the ID. Loaded after
+ * modern.css. Without blur support, or for people who ask for less transparency, tokens.css turns --glass-filter off
+ * and these surfaces become nearly solid.
+ */
+
+:root {
+    --frost-strong: rgb(255 255 255 / 86%);
+    --frost-edge: rgb(255 255 255 / 75%);
+    --frost-line: rgb(18 34 58 / 10%);
+    --frost-dark: rgb(13 19 34 / 82%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --frost-strong: rgb(255 255 255 / 98%);
+        --frost-dark: rgb(13 19 34 / 97%);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --frost-strong: #fff;
+        --frost-dark: #0d1322;
+    }
+}
+
+.site-body .site-header {
+    background: var(--frost-dark);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+.topbar {
+    border-bottom-color: var(--frost-line);
+    background: var(--frost-strong);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+:is(.dropdown__menu, .modal__box) {
+    border-color: var(--frost-edge);
+    background: var(--frost-strong);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+/*
+ * Counts carry their state instead of a decorative stripe: waiting (maroon number, a "Waiting" pill) when there is
+ * something to act on, clear (muted, "Nothing waiting") at zero, plain otherwise.
+ */
+.app-main .stat-card {
+    position: relative;
+}
+
+.stat-card__state {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--on-primary);
+    font: 600 0.7rem/1.6 var(--font-body);
+    letter-spacing: 0.02em;
+}
+
+.stat-card--waiting .stat-card__value {
+    color: var(--primary);
+}
+
+.stat-card--clear .stat-card__value {
+    color: var(--color-text-muted);
+}
+
+.stat-card__sub--clear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--success-fg);
+}
+
+.stat-card--waiting .stat-card__label {
+    padding-right: 4.75rem;
+}

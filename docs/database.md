@@ -23,7 +23,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 
 **Indexes:** every foreign key is indexed. Composite indexes serve the queries that run most: `notifications (user_id, channel, read_at)` for the bell count, `notifications (channel, status, scheduled_at)` for the email queue, `welfare_cases (status, priority)` for the case queue, and `vacancies (status, closes_at)` for open positions. `created_at` is indexed only where lists are sorted or filtered by date: `audit_logs`, `notifications`, `membership_applications`, `welfare_cases` and `content_posts`.
 
-**References without a foreign key (by design):** `audit_logs.entity_id` and `ai_extractions.source_id` point at different tables depending on `entity_type` / `source_type`, so no single foreign key can describe them. The audit log must also outlive the rows it describes. The application always writes them together with their type.
+**Reference without a foreign key (by design):** `audit_logs.entity_id` points at different tables depending on `entity_type`, so no single foreign key can describe it. The audit log must also outlive the rows it describes. The application always writes them together with their type.
 
 **Deliberate copy:** `committees.head_user_id` repeats who holds the committee's Committee Head position, so the decision rules (BR-20) need one lookup. `MembershipService::changeRole()` updates both, and `database/report.php` prints a check that should always be 0.
 
@@ -39,7 +39,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 |---|---|
 | `schema_migrations` | Which migration files have run on this database |
 | `roles` | The 7 system roles, including `guest` for the public (no account, no permissions) |
-| `permissions` | The 34 permission codes |
+| `permissions` | The 37 permission codes |
 | `role_permissions` | Which permissions each role has |
 | `users` | Login accounts and profile basics |
 | `user_permissions` | Extra permissions granted to one user |
@@ -61,13 +61,19 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `vacancies` | Approved openings created from HR requests |
 | `membership_applications` | Applications, with tracking codes and decisions |
 | `application_status_history` | Status timeline of each application |
-| `application_questions` | Common and role-specific questions |
+| `application_questions` | The questions of AGILE's registration form, by what the person applies for; older questions are kept inactive |
 | `application_answers` | Applicants' answers |
-| `application_documents` | Uploaded documents and their verification results |
-| `ai_extractions` | AI-suggested values awaiting human confirmation |
-| `evaluations` | Rubric scores, one per evaluator per application |
+| `application_documents` | Uploaded documents, their verification results and current version number |
+| `document_versions` | Earlier files of a re-uploaded document, with the review each had |
+| `evaluations` | History only: rubric scores saved before the rubric was replaced by `applicant_assessments` |
+| `interview_questions` | AGILE's interview question bank (65 questions) by applicant type, committee and position |
 | `interviews` | Interview schedules and results |
+| `applicant_assessments` | The MSW interviewer's assessment after the interview: ratings per criterion, totals, recommendation |
 | `appointments` | Appointment records awaiting or having MSW Head approval |
+| `member_committees` | A member's second committee, besides the one from their position |
+| `credential_requests` | A member's request for an ID or certificate, with the half-body photo; the MSW Committee Head uploads the file |
+| `officer_terms` | Terms served by elected officers, for the term limit in `config/elections.php` |
+| `election_candidacies` | Candidacies for elected offices (Article VI), with COR and grades |
 
 ### Welfare
 
@@ -95,6 +101,10 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `eligibility_screenings` | Screening record per officer per term (its unused `document_path` was dropped) |
 | `eligibility_documents` | Files an officer submitted for a screening |
 | `eligibility_reviews` | MSW Head decision on a flagged screening |
+| `event_registrations` | Members registered for an event, walk-ins, and who checked them in |
+| `notification_preferences` | Which optional notices a person turned off, by channel |
+| `service_requests` | Requests to the MSW Committee that are not welfare concerns |
+| `service_request_messages` | The reply thread of a service request |
 
 ## Additions to the SAD data dictionary
 
@@ -111,6 +121,15 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `email_drafts` | FR-COM-02 requires saved email drafts addressed to selected groups. |
 | `applicants` | BR-18: people apply with no account, so their details live here. One row per email. |
 | `application_access_links` | BR-18: emailed links to continue a draft, revise or withdraw. Only hashes are stored. |
+| `officer_terms` | Article VI term limits: each term an elected officer served (Nov 23, 2026). |
+| `election_candidacies` | Article VI: members file candidacy with their COR and grades; the MSW Committee Head qualifies or disqualifies (Nov 23, 2026). |
+| `member_committees` | A member may serve in a second committee (Nov 23, 2026). |
+| `credential_requests` | IDs and certificates are made from AGILE's own template; members request, the MSW Committee Head uploads (Nov 23, 2026). |
+| `interview_questions`, `applicant_assessments` | AGILE's interview question bank and its Applicant Evaluation sheet; replaces rubric scoring (Nov 23, 2026). |
+| `document_versions` | A re-uploaded document keeps its earlier files and their review (Nov 23, 2026). |
+| `event_registrations` | Event registration and attendance (Nov 23, 2026). |
+| `notification_preferences` | People choose which optional notices they get (Nov 23, 2026). |
+| `service_requests`, `service_request_messages` | Requests to the MSW Committee that are not welfare concerns, with a reply thread (Nov 23, 2026). |
 
 ### New columns
 
@@ -133,7 +152,6 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `vacancies.slots` | The system must know how many slots exist to mark a vacancy as Filled (FR-REC-09). |
 | `application_questions.options_json` | Select-type questions need a list of choices. |
 | `application_documents.verification_remarks` | Applicants need to know why a document needs correction. |
-| `ai_extractions.source_type` | Extractions can come from application documents or eligibility screenings. |
 | `interviews.reminder_sent_at` | Prevents the hourly reminder job from sending the 24-hour reminder twice. |
 | `interviews.identity_verified`, `role_confirmed`, `privacy_reminder_given`, `conflict_of_interest`, `checklist_by`, `checklist_at` | BR-25: the interview checklist from AGILE's INTERVIEW_CONTROL sheet. A CHECK constraint (`chk_interviews_checklist`) refuses a confirmed checklist with an item missing. |
 | `appointments.status` | Separates a prepared appointment from one the MSW Head approved or returned (FR-REC-08). |
@@ -157,6 +175,11 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `academic_terms.grace_days` | Sets how long after the deadline a screening is marked Incomplete. |
 | `academic_terms.current_flag` | Generated from `is_current` so a UNIQUE index allows only one current term. |
 | `positions.committee_key` | Generated `IFNULL(committee_id, 0)` so a UNIQUE index covers executive posts too. |
+| `users.year_level`, `users.section`; `welfare_cases.submitter_contact_no`, `submitter_year_level`, `submitter_section` | Every form with a contact number also asks year level and section (Nov 23, 2026). |
+| `members.verify_token` | The token in the QR printed on AGILE's ID; `/verify/member/{token}` shows whether the member is active. |
+| `application_questions.is_active` | Questions replaced by AGILE's registration form stay, inactive, so earlier answers keep their question. |
+| `application_documents.version_no` | The current version of a document (see `document_versions`). |
+| `content_posts.registration_open`, `content_posts.capacity` | Whether members can register for an event, and its slots (blank = no limit). |
 
 ## Other changes
 
@@ -174,9 +197,9 @@ These are not marked *(addition)* in section 9, but they also differ from the SA
 `database/seed.php` loads the reference data in `database/seeds/`. Running it again leaves existing rows unchanged.
 
 - Five email templates are added to the 23 listed in section 10, because the jobs and recruitment flow it describes need them: `WELFARE_FOLLOWUP_REMINDER`, `APP_PENDING_REMINDER`, `APP_DOCUMENT_CORRECTION`, `HR_REQUEST_APPROVED` and `HR_REQUEST_RETURNED`.
-- Demo users, the 3 demo applicants and the approved applicant who has not registered (`2024-00114-OU-0`) are skipped when `APP_ENV=production`, because they share a published password. There is no applicant role. `nomember@agile.test` is a test account with no member record.
-- Committees and positions are AGILE's real structure (update R6): the 7 committees, each with Committee Head, Deputy Committee Head and Committee Member; The Source Code with Editor-in-Chief, Managing Editor, News Editor, Feature Editor, Writer, Head Cartoonist, Cartoonist, Layout Editor, Head Photojournalist, Photojournalist and Videographer/Editor; and the Executive Committee positions (President, Vice President for Internal Affairs, Vice President for External Affairs, Secretary, Assistant Secretary, Treasurer, Auditor). The Source Code has no committee head, so the MSW Committee Head decides its applications, and an application for a Committee Head position also goes to the MSW Committee Head. Migration `2026_11_18_dba_hardening.php` renamed the old sample rows (Academic, Events, Communications, Deputy Head) on existing databases.
-- `demo_organization.php` fills every real position with made-up sample people (names, emails, student numbers and phone numbers are invented): the rest of the Executive Committee, a head for each committee (with an account, so they can decide applications), deputies, members and The Source Code. Like the other demo seeders it is skipped when `APP_ENV=production`. Real members' details are never put in seeders, imports or the repository; they register or are added in the app.
-- `demo_bulk.php` adds 100 more made-up people when `DEMO_BULK=true` in `.env` (off by default, forced off in `phpunit.xml` because tests count the smaller set, and skipped in production): 7 former Executive Committee officers whose role has expired, 3 deputies, 7 Source Code staff, 21 committee members, 22 general members with an approved application (6 of them registered, password `Password123!`), and 40 applicants (10 submitted, 9 under review, 5 for revision, 6 waitlisted, 5 rejected, 3 withdrawn, 2 drafts). Student numbers start at `2025-00500-OU-0` and tracking codes with `DEMBLK`.
+- Seeded users, the 3 seeded applicants and the approved applicant who has not registered (`2024-00114-OU-0`) are skipped when `APP_ENV=production`, because they share a published password. There is no applicant role. `nomember@agile.test` is a test account with no member record.
+- Committees and positions are AGILE's real structure (update R6): the 7 committees, each with Committee Head, Deputy Committee Head and Committee Member; The Source Code with Editor-in-Chief, Managing Editor, News Editor, Feature Editor, Writer, Head Cartoonist, Cartoonist, Layout Editor, Head Photojournalist, Photojournalist and Videographer/Editor; and the Executive Committee positions (President, Vice President for Internal Affairs, Vice President for External Affairs, Secretary, Assistant Secretary, Treasurer, Auditor). The Source Code has no committee head, so the MSW Committee Head decides its applications, and an application for a Committee Head position also goes to the MSW Committee Head. Migration `2026_11_18_dba_hardening.php` renamed the old seeded rows (Academic, Events, Communications, Deputy Head) on existing databases.
+- `seed_organization.php` fills every real position with made-up seeded people (names, emails, student numbers and phone numbers are invented): the rest of the Executive Committee, a head for each committee (with an account, so they can decide applications), deputies, members and The Source Code. Like the other seeded seeders it is skipped when `APP_ENV=production`. Real members' details are never put in seeders, imports or the repository; they register or are added in the app.
+- `seed_bulk.php` adds 100 more made-up people when `SEED_BULK=true` in `.env` (off by default, forced off in `phpunit.xml` because tests count the smaller set, and skipped in production): 7 former Executive Committee officers whose role has expired, 3 deputies, 7 Source Code staff, 21 committee members, 22 general members with an approved application (6 of them registered, password `Password123!`), and 40 applicants (10 submitted, 9 under review, 5 for revision, 6 waitlisted, 5 rejected, 3 withdrawn, 2 drafts). Student numbers start at `2025-00500-OU-0` and tracking codes from `seed_code()` in `database/seed.php`, in the same format as real ones.
 - `guest@agile.test` represents the guest role and is `disabled`, because guests do not log in (section 5). The `guest` role has no permissions and also holds the disabled accounts retired by migration 003.
-- `org.mission` and `org.vision` hold sample wording until AGILE's official text is available.
+- `org.mission` and `org.vision` hold seeded wording until AGILE's official text is available.

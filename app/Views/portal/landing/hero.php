@@ -11,11 +11,9 @@
 $eyebrow = 'PUP Open University System';
 ?>
 <section class="hero hero--landing" data-hero>
-    <?php /* PUP campus photos, crossfading slowly behind the hero. Decorative, so hidden from screen readers. */ ?>
+    <?php /* A PUP campus photo behind the hero. Decorative, so hidden from screen readers. */ ?>
     <div class="hero__campus" aria-hidden="true">
-        <?php foreach ([1, 2, 3, 4] as $photo) : ?>
-            <span class="hero__campus-slide hero__campus-slide--<?= $photo ?>"></span>
-        <?php endforeach; ?>
+        <span class="hero__campus-slide"></span>
     </div>
     <span class="glass-glows" aria-hidden="true"></span>
     <div class="container hero__inner">
@@ -35,5 +33,5 @@ $eyebrow = 'PUP Open University System';
             </div>
         </div>
     </div>
-<?php /* The scroll arrow and the Pause animation button were removed on request (Nov 23, 2026). The photos still stay still for anyone whose device asks for reduced motion. */ ?>
+<?php /* No scroll arrow or Pause button. The photos stay still for anyone whose device asks for reduced motion. */ ?>
 </section>

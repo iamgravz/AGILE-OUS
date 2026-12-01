@@ -38,6 +38,65 @@ final class MemberRecordsService
         return $this->members->search($filters, $page);
     }
 
+    /**
+     * The lifecycle strip above the list: members per stage, with the list's search and committee filters.
+     *
+     * @param array{q?: string, committee_id?: int} $filters
+     * @return array{all: int, general: int, officer: int, active: int, expired: int, unregistered: int}
+     */
+    public function lifecycleCounts(array $filters): array
+    {
+        authorize('member.view');
+
+        return $this->members->lifecycleCounts($filters);
+    }
+
+    /** The most rows one export holds. AGILE has a few hundred members, so a filter is only needed far beyond that. */
+    public const EXPORT_LIMIT = 5000;
+
+    /**
+     * The Members list as CSV or PDF, with the list's filters and every matching row, not just one page.
+     * Personal data leaves the system here, so it needs report.export as well (MSW Committee Head), and is audit-logged.
+     *
+     * @param array<string, string|int> $filters
+     * @return array{filename: string, contents: string, mime: string}
+     */
+    public function export(array $filters, string $format): array
+    {
+        authorize('member.view');
+        authorize('report.export');
+
+        if (!in_array($format, ReportService::FORMATS, true)) {
+            throw new DomainException('Please choose CSV or PDF.');
+        }
+
+        $result = $this->members->search($filters, 1, self::EXPORT_LIMIT);
+        $rows = array_map(static fn (array $member): array => [
+            $member['last_name'] . ', ' . $member['first_name'],
+            (string) $member['member_no'],
+            (string) ($member['student_no'] ?? ''),
+            MembershipService::roleLabel($member),
+            ucfirst((string) $member['membership_type']),
+            $member['role_status'] === null ? 'None' : ucfirst((string) $member['role_status']),
+            date_ph((string) $member['joined_at']),
+        ], $result['data']);
+
+        $report = [
+            'title' => 'Member records',
+            'subtitle' => $result['total'] . ' ' . ($result['total'] === 1 ? 'member' : 'members') . ($filters === [] ? '' : ', filtered'),
+            'columns' => ['Name', 'Member number', 'Student number', 'Role and position', 'Type', 'Role status', 'Joined'],
+            'rows' => $rows,
+        ];
+
+        AuditService::log('member.exported', 'member', null, ['format' => $format, 'filters' => $filters, 'rows' => count($rows)]);
+
+        return [
+            'filename' => 'agile-member-records-' . date('Y-m-d') . '.' . $format,
+            'contents' => $format === 'csv' ? ReportService::toCsv($report) : (new ReportService())->toPdf($report),
+            'mime' => $format === 'csv' ? 'text/csv; charset=UTF-8' : 'application/pdf',
+        ];
+    }
+
     /** @return list<array<string, mixed>> */
     public function committeeOptions(): array
     {
@@ -71,7 +130,7 @@ final class MemberRecordsService
      */
     public function resendRegistration(int $memberId): void
     {
-        authorize('admin.users');
+        authorize('member.manage');
 
         Database::transaction(function () use ($memberId): void {
             $member = $this->members->findDetailed($memberId);

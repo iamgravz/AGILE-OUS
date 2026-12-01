@@ -20,14 +20,26 @@ $bell = isset($notifications) || $user === null
     : ['live' => true, 'unread' => (new \App\Services\NotificationService())->unreadCount((int) $user['user_id'])];
 $menu = $sidebarMenu ?? sidebar_menu();
 
-// The eyebrow names the sidebar group this page belongs to.
+// The sidebar link for this page (a record's page counts as its list's), and the group it is in names the eyebrow.
+$activeUrl = sidebar_active_url($menu);
 $eyebrow = $this->section('page_eyebrow');
+$activeGroup = null;
 foreach ($menu as $group) {
     foreach ($group['items'] as $item) {
-        if ($eyebrow === '' && is_current_path($item['url'])) {
-            $eyebrow = e($group['heading']);
+        if ($activeGroup === null && $item['url'] === $activeUrl) {
+            $activeGroup = $group;
         }
     }
+}
+if ($eyebrow === '' && $activeGroup !== null) {
+    $eyebrow = e($activeGroup['heading']);
+}
+// Each module gets its own treatment in saas.css (app-main--student-welfare, app-main--administration, ...).
+$module = $activeGroup === null ? 'none' : trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($activeGroup['heading'])), '-');
+// Workspace and System scroll in the middle; Account sits at the bottom.
+$sections = ['workspace' => [], 'system' => [], 'account' => []];
+foreach ($menu as $groupIndex => $group) {
+    $sections[$group['section'] ?? 'workspace'][$groupIndex] = $group;
 }
 $crumbs = $breadcrumbs ?? [
     ['label' => 'Home', 'url' => route('dashboard')],
@@ -58,26 +70,32 @@ $avatar = static function () use ($user, $account): string {
                 </a>
                 <button type="button" class="icon-btn sidebar__close" data-sidebar-close aria-label="Close menu"><?= icon('close') ?></button>
             </div>
-            <nav class="sidebar__nav" aria-label="Dashboard">
-                <?php foreach ($menu as $group) : ?>
-                    <h2 class="sidebar__heading"><?= e($group['heading']) ?></h2>
-                    <ul class="sidebar__list">
-                        <?php foreach ($group['items'] as $item) : ?>
-                            <li>
-                                <a class="sidebar__link" href="<?= e($item['url']) ?>" title="<?= e($item['label']) ?>"<?= is_current_path($item['url']) ? ' aria-current="page"' : '' ?>>
-                                    <?= icon($item['icon']) ?>
-                                    <span><?= e($item['label']) ?></span>
-                                    <?php $badge = isset($item['badge']) ? sidebar_badge($item['badge']) : 0; ?>
-                                    <?php if ($badge > 0) : ?>
-                                        <span class="sidebar__badge"><?= e($badge) ?><span class="sr-only"> waiting</span></span>
-                                    <?php endif; ?>
-                                </a>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
+            <nav class="sidebar__nav" aria-label="Main">
+                <?php foreach (['workspace', 'system'] as $section) : ?>
+                    <?php if ($sections[$section] === []) {
+                        continue;
+                    } ?>
+                    <?php if ($section === 'system') : ?>
+                        <?php // Administration is a supporting area, set apart from the daily work and folded unless in use. ?>
+                        <p class="sidebar__section"><?= icon('settings') ?><span>System</span></p>
+                    <?php endif; ?>
+                    <?php foreach ($sections[$section] as $groupIndex => $group) : ?>
+                        <?= $this->partial('partials/sidebar_group', ['group' => $group, 'groupIndex' => $groupIndex, 'activeUrl' => $activeUrl, 'foldedByDefault' => $section === 'system']) ?>
+                    <?php endforeach; ?>
                 <?php endforeach; ?>
             </nav>
-            <?php // The name and role live in the top bar's account menu only (removed from the sidebar foot, Nov 23, 2026). ?>
+            <?php if ($sections['account'] !== []) : ?>
+                <nav class="sidebar__account" aria-label="Account">
+                    <?php foreach ($sections['account'] as $groupIndex => $group) : ?>
+                        <ul class="sidebar__list">
+                            <?php foreach ($group['items'] as $item) : ?>
+                                <li><?= $this->partial('partials/sidebar_link', ['item' => $item, 'activeUrl' => $activeUrl]) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
+            <?php // The name and role live in the top bar's account menu, not in the sidebar. ?>
         </aside>
         <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
 
@@ -120,7 +138,7 @@ $avatar = static function () use ($user, $account): string {
                 </div>
             </header>
 
-            <main id="main" class="app-main" tabindex="-1">
+            <main id="main" class="app-main app-main--<?= e($module) ?>" tabindex="-1">
                 <?php if ($pageTitle !== '') : ?>
                     <div class="page-header">
                         <div>

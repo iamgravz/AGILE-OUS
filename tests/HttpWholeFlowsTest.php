@@ -50,8 +50,13 @@ final class HttpWholeFlowsTest extends TestCase
 
         $browser->follow($browser->post("/apply/{$id}/step/2", $this->answers('academic', '2nd Year') + ['enrolled' => '1', 'intent' => 'next']));
         $this->assertStringContainsString('value="general" checked', $browser->get("/apply/{$id}/step/3")['body'], 'The first page\'s choice is already selected.');
-        $browser->follow($browser->post("/apply/{$id}/step/3", ['membership_type' => 'general', 'intent' => 'next']));
-        $browser->follow($browser->post("/apply/{$id}/step/4", $this->answers('common', '5 hours a week') + ['intent' => 'next']));
+        // General Membership asks no questions: the membership type goes straight to the documents.
+        $typeChosen = $browser->post("/apply/{$id}/step/3", ['membership_type' => 'general', 'intent' => 'next']);
+        $this->assertStringEndsWith("/apply/{$id}/step/5", $typeChosen['location']);
+        $this->assertStringEndsWith("/apply/{$id}/step/5", $browser->get("/apply/{$id}/step/4")['location'], 'The questions step is skipped.');
+        $documentsPage = $browser->follow($typeChosen)['body'];
+        $this->assertStringNotContainsString('>Questions<', $documentsPage, 'The stepper has no questions step.');
+        $this->assertStringContainsString("/apply/{$id}/step/3", $documentsPage, 'Back goes to the membership type.');
 
         // General Membership: the current COR only. A School ID is no longer asked for, so its upload is refused; a new
         // COR replaces the one from the first page, which is still pending.
@@ -61,6 +66,22 @@ final class HttpWholeFlowsTest extends TestCase
         }
 
         $this->assertSame(1, $this->rowCount('application_documents', 'application_id = ?', [$id]));
+        // Version history: the COR from the first page is kept as version 1; the new one is version 2.
+        $this->assertSame(1, $this->rowCount('application_documents', 'application_id = ? AND version_no = 2', [$id]));
+        $this->assertSame(1, $this->rowCount('document_versions v JOIN application_documents d ON d.document_id = v.document_id', 'd.application_id = ? AND v.version_no = 1', [$id]));
+        $versionId = (int) TestServer::db()->query("SELECT v.version_id FROM document_versions v JOIN application_documents d ON d.document_id = v.document_id WHERE d.application_id = {$id}")->fetchColumn();
+        $this->assertSame(200, TestServer::loggedIn('mswmember@agile.test')->get("/files/document_version/{$versionId}")['status'], 'MSW staff open earlier versions.');
+        $this->assertSame(403, TestServer::loggedIn('member@agile.test')->get("/files/document_version/{$versionId}")['status'], 'Someone else cannot.');
+
+        // Removing a draft document removes its earlier versions too; a new upload starts again at version 1.
+        $corId = (int) TestServer::db()->query("SELECT document_id FROM application_documents WHERE application_id = {$id} AND doc_type = 'cor'")->fetchColumn();
+        $browser->get("/apply/{$id}/step/5");
+        $browser->follow($browser->post("/apply/{$id}/documents/{$corId}/remove", []));
+        $this->assertSame(0, $this->rowCount('application_documents', 'application_id = ?', [$id]));
+        $this->assertSame(0, $this->rowCount('document_versions', 'document_id = ?', [$corId]));
+        $browser->get("/apply/{$id}/step/5");
+        $browser->upload("/apply/{$id}/documents/cor", [], 'document', 'cor.pdf', self::PDF, 'application/pdf');
+        $this->assertSame(1, $this->rowCount('application_documents', 'application_id = ? AND version_no = 1', [$id]));
         $browser->get("/apply/{$id}/step/5");
         $browser->follow($browser->post("/apply/{$id}/step/5", ['intent' => 'next']));
 
@@ -83,7 +104,10 @@ final class HttpWholeFlowsTest extends TestCase
         $db->prepare("UPDATE membership_applications SET status = 'under_review' WHERE application_id = ?")->execute([$id]);
         $db->prepare("UPDATE application_documents SET verification_status = 'verified' WHERE application_id = ?")->execute([$id]);
         $head = TestServer::loggedIn('mswhead@agile.test');
-        $head->get("/applications/{$id}");
+        $page = $head->get("/applications/{$id}")['body'];
+        $this->assertStringContainsString('Applicant profile', $page);
+        $this->assertStringNotContainsString('Answers to the registration form', $page, 'General Membership has no written answers.');
+        $this->assertStringNotContainsString('Why do you want to join AGILE?', $page);
         $head->follow($head->post("/applications/{$id}/approve", ['remarks' => 'Welcome to AGILE']));
 
         $this->assertSame('approved', $this->application($id)['status']);
@@ -153,7 +177,7 @@ final class HttpWholeFlowsTest extends TestCase
     /** @return array<string, string> */
     private function answers(string $roleType, string $value): array
     {
-        $statement = TestServer::db()->prepare('SELECT question_id FROM application_questions WHERE role_type = ? AND is_required = 1');
+        $statement = TestServer::db()->prepare('SELECT question_id FROM application_questions WHERE role_type = ? AND is_required = 1 AND is_active = 1');
         $statement->execute([$roleType]);
         $answers = [];
 

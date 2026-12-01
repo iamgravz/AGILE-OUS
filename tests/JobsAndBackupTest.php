@@ -88,7 +88,7 @@ final class JobsAndBackupTest extends TestCase
     {
         $this->inRollback(function (): void {
             $db = Database::connection();
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $notifications = new NotificationRepository();
             $templateId = (int) $db->query("SELECT template_id FROM email_templates WHERE code = 'APP_REJECTED'")->fetchColumn();
             $good = $notifications->insert(['recipient_email' => 'a@example.test', 'template_id' => $templateId, 'channel' => 'email', 'title' => 'T', 'payload_json' => '{"name":"A","tracking_code":"X","remarks":"R"}', 'status' => 'failed', 'attempts' => 3, 'last_error' => 'Boom']);
@@ -107,9 +107,10 @@ final class JobsAndBackupTest extends TestCase
         });
     }
 
-    public function testTheHealthPageIsForTheMswHeadOnly(): void
+    public function testTheHealthPageIsForTheAdministratorOnly(): void
     {
-        $this->signIn('mswmember@agile.test');
+        // Not even the MSW Committee Head: system health moved to the Administrator (Dec 1, 2026).
+        $this->signIn('mswhead@agile.test');
         $this->expectException(\App\Core\ForbiddenException::class);
         (new SystemHealthService())->overview();
     }
@@ -117,7 +118,7 @@ final class JobsAndBackupTest extends TestCase
     public function testEveryJobIsListedWithItsLastRun(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $runs = new JobRunRepository();
             $id = $runs->start('close_vacancies');
             $runs->finish($id, true, '0 closed');
@@ -135,7 +136,7 @@ final class JobsAndBackupTest extends TestCase
     {
         $this->inRollback(function (): void {
             $db = Database::connection();
-            $id = (int) $db->query("SELECT application_id FROM membership_applications WHERE tracking_code = 'DEMAPPREV2SE'")->fetchColumn();
+            $id = (int) $db->query("SELECT application_id FROM membership_applications WHERE tracking_code = 'FTAVJNRA69R4'")->fetchColumn();
             $db->prepare('DELETE FROM application_access_links WHERE application_id = ?')->execute([$id]);
             $service = new \App\Services\ApplicationReminderService();
             $log = static function (): void {

@@ -8,7 +8,6 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
-use App\Services\AiExtractionService;
 use App\Services\EligibilityService;
 use App\Services\FileRejectedException;
 use App\Services\FileStorageService;
@@ -161,12 +160,7 @@ final class EligibilityController
             return Response::error(Response::HTTP_NOT_FOUND);
         }
 
-        $ai = new AiExtractionService();
-
         return $this->page('eligibility/review', $details + [
-            'aiEnabled' => $ai->isEnabled(),
-            // A suggestion saved before AI was turned off is no longer offered, and the President has no AI (section 6).
-            'suggestion' => $ai->isEnabled() && can('eligibility.manage') ? $ai->currentSuggestion((int) $id) : null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('dashboard')],
                 ['label' => 'Screening reviews', 'url' => route('eligibility.review')],
@@ -195,25 +189,13 @@ final class EligibilityController
         }
 
         try {
-            $result = $this->eligibility->verify((int) $id, $failed === 'yes', $enrolled === 'yes', $request->text('used_suggestion') === '1');
+            $result = $this->eligibility->verify((int) $id, $failed === 'yes', $enrolled === 'yes');
             flash('success', $result === 'eligible' ? 'The officer is Eligible and was notified.' : 'The officer was flagged and notified. A decision is now needed.');
         } catch (DomainException $exception) {
             flash('error', $exception->getMessage());
         }
 
         return redirect($back);
-    }
-
-    public function suggest(Request $request, string $id): Response
-    {
-        try {
-            (new AiExtractionService())->suggest((int) $id);
-            flash('success', 'Suggestions are ready. Nothing is saved until you press Save verification.');
-        } catch (DomainException $exception) {
-            flash('warning', $exception->getMessage());
-        }
-
-        return redirect(route('eligibility.review.show', ['id' => (int) $id]));
     }
 
     public function decide(Request $request, string $id): Response

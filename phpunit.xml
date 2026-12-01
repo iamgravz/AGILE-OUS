@@ -11,19 +11,17 @@
     <php>
         <!-- tests/bootstrap.php drops and rebuilds this database before every run. Its name must end in _test. -->
         <env name="DB_NAME_TEST" value="agile_ams_test" force="true"/>
-        <!-- Whatever .env says, tests send no email, call no AI provider and use their own encryption key. -->
+        <!-- Whatever .env says, tests send no email and use their own encryption key. -->
         <env name="APP_ENV" value="local" force="true"/>
         <!-- "0", not "false": PHPUnit turns "false" into an empty value, and on Windows an empty variable is removed,
              so the child processes (database rebuild, test server) would read .env instead. -->
         <env name="APP_DEBUG" value="0" force="true"/>
-        <env name="DEMO_BULK" value="0" force="true"/>
+        <env name="SEED_BULK" value="0" force="true"/>
         <!-- The older credential tests cover the generated PDFs; CredentialRequestsTest switches to manual. -->
         <env name="CREDENTIAL_MODE" value="generated" force="true"/>
         <env name="APP_URL" value="http://localhost" force="true"/>
         <env name="MAIL_DRIVER" value="log" force="true"/>
         <env name="SMTP_HOST" value="invalid.invalid" force="true"/>
-        <env name="AI_PROVIDER" value="none" force="true"/>
-        <env name="AI_API_KEY" value="" force="true"/>
         <env name="ENCRYPTION_KEY" value="dGVzdC1rZXktZm9yLXBocHVuaXQtb25seS0zMi1ieXQ=" force="true"/>
     </php>
 </phpunit>

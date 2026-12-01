@@ -5,7 +5,8 @@
  *
  * @var \App\Core\View $this
  * @var list<array<string, mixed>> $credentials approved, current copies
- * @var bool $forOwner the owner downloads; staff only preview
+ * @var bool $forOwner the owner's own page ("your ID") or a member's record seen by the MSW Committee Head ("this ID");
+ *      both may download and print, because only they reach these cards
  * @var int $headingLevel the level of each card's title
  */
 $whose = $forOwner ? 'your' : 'this';
@@ -43,11 +44,19 @@ $whose = $forOwner ? 'your' : 'this';
                     <div><dt>Issued</dt><dd><?= e(date_ph($credential['issued_at'])) ?></dd></div>
                     <div><dt>Serial number</dt><dd><code><?= e($credential['serial_no']) ?></code></dd></div>
                 </dl>
-                <div class="cluster">
-                    <?php if ($forOwner) : ?>
-                        <a class="btn btn--secondary btn--sm" href="<?= e($fileUrl) ?>">Download<span class="sr-only"> <?= e($typeName) ?></span></a>
-                    <?php endif; ?>
-                    <a class="btn btn--<?= $forOwner ? 'ghost' : 'secondary' ?> btn--sm" href="<?= e($fileUrl) ?>?inline=1" target="_blank" rel="noopener">View full size<span class="sr-only"> <?= e($typeName) ?> (opens in a new tab)</span></a>
+                <?php $pdfUrl = route('files.credential_pdf', ['id' => (int) $credential['credential_id']]); ?>
+                <div class="credential-card__foot">
+                    <div class="credential-card__actions">
+                        <a class="btn btn--primary btn--sm" href="<?= e($pdfUrl) ?>"><?= icon('file') ?> Download PDF<span class="sr-only"> of <?= e($whose . ' ' . $typeName) ?></span></a>
+                        <?php // Prints the PDF copy, so a picture and a PDF come out at the same real size. Without JavaScript it opens the PDF to print from there. ?>
+                        <a class="btn btn--secondary btn--sm" href="<?= e($pdfUrl) ?>?inline=1" target="_blank" rel="noopener" data-print-url="<?= e($pdfUrl) ?>?inline=1">Print<span class="sr-only"> <?= e($typeName) ?></span></a>
+                    </div>
+                    <p class="credential-card__links">
+                        <a href="<?= e($fileUrl) ?>?inline=1" target="_blank" rel="noopener">View full size<span class="sr-only"> <?= e($typeName) ?> (opens in a new tab)</span></a>
+                        <?php if ($isImage) : ?>
+                            <a href="<?= e($fileUrl) ?>">Download image<span class="sr-only"> of <?= e($typeName) ?></span></a>
+                        <?php endif; ?>
+                    </p>
                 </div>
             </div>
         </article>

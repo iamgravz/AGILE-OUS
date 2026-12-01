@@ -397,6 +397,7 @@ CREATE TABLE IF NOT EXISTS application_questions (
     options_json JSON NULL,
     question_text VARCHAR(255) NOT NULL,
     is_required TINYINT(1) NOT NULL DEFAULT 1,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -426,6 +427,7 @@ CREATE TABLE IF NOT EXISTS application_documents (
     stored_path VARCHAR(255) NOT NULL,
     mime_type VARCHAR(100) NOT NULL,
     size_bytes INT UNSIGNED NOT NULL,
+    version_no SMALLINT UNSIGNED NOT NULL DEFAULT 1,
     verification_status ENUM('pending','verified','needs_correction','rejected') NOT NULL DEFAULT 'pending',
     verification_remarks TEXT NULL,
     verified_by INT UNSIGNED NULL,
@@ -438,24 +440,6 @@ CREATE TABLE IF NOT EXISTS application_documents (
     KEY idx_application_documents_verification_status (verification_status),
     CONSTRAINT fk_application_documents_application FOREIGN KEY (application_id) REFERENCES membership_applications (application_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT fk_application_documents_verified_by FOREIGN KEY (verified_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS ai_extractions (
-    extraction_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    source_type ENUM('application_document','eligibility_screening') NOT NULL,
-    source_id INT UNSIGNED NOT NULL,
-    extracted_json JSON NOT NULL,
-    confidence DECIMAL(4,3) NULL,
-    status ENUM('suggested','confirmed','discarded') NOT NULL DEFAULT 'suggested',
-    verified_by INT UNSIGNED NULL,
-    verified_at DATETIME NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (extraction_id),
-    KEY idx_ai_extractions_source (source_type, source_id),
-    KEY idx_ai_extractions_verified_by (verified_by),
-    KEY idx_ai_extractions_status (status),
-    CONSTRAINT fk_ai_extractions_verified_by FOREIGN KEY (verified_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS evaluations (
@@ -557,6 +541,35 @@ CREATE TABLE IF NOT EXISTS guest_verifications (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (verification_id),
     KEY idx_guest_verifications_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The emailed sign-in code for staff and officer accounts (Dec 1, 2026). Only its hash is kept.
+CREATE TABLE IF NOT EXISTS login_codes (
+    code_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (code_id),
+    KEY idx_login_codes_user (user_id, code_id),
+    CONSTRAINT fk_login_codes_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A browser the person chose to trust after a code, so it skips the code for 30 days. Only the cookie's hash is kept.
+CREATE TABLE IF NOT EXISTS trusted_devices (
+    device_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    user_agent VARCHAR(255) NOT NULL DEFAULT '',
+    expires_at DATETIME NOT NULL,
+    last_used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (device_id),
+    UNIQUE KEY uq_trusted_devices_token (token_hash),
+    KEY idx_trusted_devices_user (user_id),
+    CONSTRAINT fk_trusted_devices_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS welfare_cases (
@@ -722,6 +735,8 @@ CREATE TABLE IF NOT EXISTS content_posts (
     event_start DATETIME NULL,
     event_end DATETIME NULL,
     venue_or_link VARCHAR(255) NULL,
+    registration_open TINYINT(1) NOT NULL DEFAULT 1,
+    capacity SMALLINT UNSIGNED NULL,
     cover_image VARCHAR(255) NULL,
     status ENUM('draft','for_approval','published','returned','archived') NOT NULL DEFAULT 'draft',
     review_remarks TEXT NULL,
@@ -960,6 +975,128 @@ CREATE TABLE IF NOT EXISTS credential_requests (
     CONSTRAINT fk_credential_requests_handled_by FOREIGN KEY (handled_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 ;
+
+-- AGILE's interview question bank, and the MSW interviewer's assessment of each applicant (Nov 23, 2026).
+CREATE TABLE IF NOT EXISTS interview_questions (
+    question_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    applicant_type VARCHAR(30) NOT NULL,
+    committee VARCHAR(100) NULL,
+    position VARCHAR(100) NULL,
+    code VARCHAR(10) NOT NULL,
+    question VARCHAR(500) NOT NULL,
+    competency VARCHAR(100) NOT NULL,
+    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (question_id),
+    KEY idx_interview_questions_type (applicant_type, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS applicant_assessments (
+    assessment_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    application_id INT UNSIGNED NOT NULL,
+    evaluator_id INT UNSIGNED NOT NULL,
+    ratings_json JSON NOT NULL,
+    application_score TINYINT UNSIGNED NOT NULL,
+    interview_score TINYINT UNSIGNED NOT NULL,
+    role_score TINYINT UNSIGNED NOT NULL,
+    total_score TINYINT UNSIGNED NOT NULL,
+    recommendation ENUM('highly_recommended','recommended','recommended_with_considerations','further_evaluation','not_recommended') NOT NULL,
+    strengths TEXT NULL,
+    development TEXT NULL,
+    remarks TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (assessment_id),
+    UNIQUE KEY uq_applicant_assessments_application_id (application_id),
+    KEY idx_applicant_assessments_evaluator_id (evaluator_id),
+    CONSTRAINT fk_applicant_assessments_application FOREIGN KEY (application_id) REFERENCES membership_applications (application_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_applicant_assessments_evaluator FOREIGN KEY (evaluator_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Event registration and attendance (Nov 23, 2026).
+CREATE TABLE IF NOT EXISTS event_registrations (
+    registration_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    post_id INT UNSIGNED NOT NULL,
+    member_id INT UNSIGNED NOT NULL,
+    status ENUM('registered','cancelled') NOT NULL DEFAULT 'registered',
+    walk_in TINYINT(1) NOT NULL DEFAULT 0,
+    registered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cancelled_at DATETIME NULL,
+    attended_at DATETIME NULL,
+    checked_in_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (registration_id),
+    UNIQUE KEY uq_event_registrations_post_member (post_id, member_id),
+    KEY idx_event_registrations_member_id (member_id),
+    KEY idx_event_registrations_checked_in_by (checked_in_by),
+    CONSTRAINT fk_event_registrations_post FOREIGN KEY (post_id) REFERENCES content_posts (post_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_event_registrations_member FOREIGN KEY (member_id) REFERENCES members (member_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_event_registrations_checked_in_by FOREIGN KEY (checked_in_by) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Notification preferences (Nov 23, 2026). No row means every channel is on.
+CREATE TABLE IF NOT EXISTS notification_preferences (
+    user_id INT UNSIGNED NOT NULL,
+    category VARCHAR(30) NOT NULL,
+    email TINYINT(1) NOT NULL DEFAULT 1,
+    in_app TINYINT(1) NOT NULL DEFAULT 1,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, category),
+    CONSTRAINT fk_notification_preferences_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Document version history (Nov 23, 2026): earlier files of a re-uploaded application document.
+CREATE TABLE IF NOT EXISTS document_versions (
+    version_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    document_id INT UNSIGNED NOT NULL,
+    version_no SMALLINT UNSIGNED NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    stored_path VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    size_bytes INT UNSIGNED NOT NULL,
+    verification_status ENUM('pending','verified','needs_correction','rejected') NOT NULL,
+    verification_remarks TEXT NULL,
+    uploaded_at DATETIME NOT NULL,
+    replaced_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (version_id),
+    UNIQUE KEY uq_document_versions_document_version (document_id, version_no),
+    CONSTRAINT fk_document_versions_document FOREIGN KEY (document_id) REFERENCES application_documents (document_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Service requests (Nov 23, 2026).
+CREATE TABLE IF NOT EXISTS service_requests (
+    request_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NOT NULL,
+    type ENUM('record_update','document','inquiry','technical','other') NOT NULL,
+    subject VARCHAR(150) NOT NULL,
+    status ENUM('open','in_progress','resolved','closed','cancelled') NOT NULL DEFAULT 'open',
+    assigned_to INT UNSIGNED NULL,
+    resolved_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (request_id),
+    KEY idx_service_requests_user_id (user_id),
+    KEY idx_service_requests_status (status, created_at),
+    KEY idx_service_requests_assigned_to (assigned_to),
+    CONSTRAINT fk_service_requests_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_service_requests_assigned_to FOREIGN KEY (assigned_to) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS service_request_messages (
+    message_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    request_id INT UNSIGNED NOT NULL,
+    author_id INT UNSIGNED NOT NULL,
+    from_staff TINYINT(1) NOT NULL DEFAULT 0,
+    body TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (message_id),
+    KEY idx_service_request_messages_request (request_id, created_at),
+    KEY idx_service_request_messages_author_id (author_id),
+    CONSTRAINT fk_service_request_messages_request FOREIGN KEY (request_id) REFERENCES service_requests (request_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_service_request_messages_author FOREIGN KEY (author_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS job_runs (
     run_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

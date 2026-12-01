@@ -28,7 +28,7 @@ $facts = [
     ['Account', $member['user_id'] === null ? 'Not registered yet' : 'Registered'],
 ];
 $resend = '';
-if ($member['user_id'] === null && can('admin.users')) {
+if ($member['user_id'] === null && can('member.manage')) {
     $resend = '<form method="post" action="' . e(route('members.resend_registration', ['id' => (int) $member['member_id']])) . '">'
         . csrf_field()
         . '<button type="submit" class="btn btn--secondary btn--sm">Resend registration instructions</button></form>';
@@ -48,14 +48,14 @@ if ($member['user_id'] === null && can('admin.users')) {
         <section class="plain-section" aria-labelledby="member-second-committee">
             <div class="card__header"><h2 class="card__title" id="member-second-committee">Second committee</h2></div>
             <div class="card__body">
-                <p class="text-muted">A Committee Member or Year-Level Representative may also be a Committee Member of one other standing committee (Article VI, Section 4-A).</p>
+                <p class="text-muted">A Committee Member or Year-Level Representative may also be a Committee Member of one other standing committee.</p>
                 <?php foreach ($extraCommittees as $extra) : ?>
                     <form class="cluster" method="post" action="<?= e(route('members.committee', ['id' => (int) $member['member_id']])) ?>" data-confirm="They stop being a member of this committee. Their main position stays." data-confirm-title="Remove the second committee?" data-confirm-action="Remove">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="committee_id" value="<?= e($extra['committee_id']) ?>">
                         <span>Committee Member, <strong><?= e($extra['name']) ?></strong> since <?= e(date_ph($extra['joined_at'])) ?></span>
-                        <?php if (can('admin.settings')) : ?>
+                        <?php if (can('member.manage')) : ?>
                             <label class="sr-only" for="remove-reason-<?= e($extra['committee_id']) ?>">Reason</label>
                             <input class="input" id="remove-reason-<?= e($extra['committee_id']) ?>" name="reason" maxlength="255" required placeholder="Reason">
                             <button type="submit" class="btn btn--ghost btn--sm">Remove</button>

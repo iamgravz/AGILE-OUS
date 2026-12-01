@@ -15,17 +15,17 @@ return [
     // Constitution, Article I Section 3 (domicile).
     'address' => (string) env('ORG_ADDRESS', 'PUP Open University System, Ninoy Aquino Library and Learning Resources Center (NALLRC), PUP Main Campus, Anonas St., Sta. Mesa, Manila'),
     'timezone' => env('APP_TIMEZONE', 'Asia/Manila'),
-    // Adds database/seeds/demo_bulk.php (100 more made-up people) when seeding outside production.
-    'demo_bulk' => env('DEMO_BULK', false),
+    // Adds database/seeds/seed_bulk.php (100 more made-up people) when seeding outside production.
+    'seed_bulk' => env('SEED_BULK', false),
     'session_idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
+    // The emailed 6-digit sign-in code for every account except General Member. Needs working email (SMTP).
+    'login_code' => filter_var(env('LOGIN_CODE', true), FILTER_VALIDATE_BOOL),
     'encryption_key' => env('ENCRYPTION_KEY', ''),
-    'ai' => [
-        'provider' => env('AI_PROVIDER', 'none'),
-        'api_key' => (string) env('AI_API_KEY', ''),
-        'base_url' => env('AI_BASE_URL', ''),
-    ],
     'mail' => [
         'driver' => env('MAIL_DRIVER', 'log'),
+        // For hosts without cron (free hosting): after each page is sent, the same request delivers up to 10 queued
+        // emails. Off by default; where cron runs jobs/send_email_queue.php, leave it off.
+        'send_after_response' => filter_var(env('MAIL_SEND_AFTER_RESPONSE', false), FILTER_VALIDATE_BOOL),
         'from_address' => env('MAIL_FROM_ADDRESS', 'no-reply@agile.test'),
         'from_name' => env('MAIL_FROM_NAME', 'AGILE'),
         // Public URL of the banner, used only when public/assets/img/email-banner.jpg is missing. Emails show a text header when both are.

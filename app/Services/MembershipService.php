@@ -56,6 +56,11 @@ final class MembershipService
     ) {
     }
 
+    private function documentFiles(): ApplicationDocumentService
+    {
+        return new ApplicationDocumentService($this->documents, $this->files);
+    }
+
     public static function generateTrackingCode(): string
     {
         $code = '';
@@ -301,7 +306,7 @@ final class MembershipService
             $questionId = (int) $question['question_id'];
 
             if ($question['input_type'] === 'file' && isset($uploads[$questionId])) {
-                $document = $this->replaceDocument($application, "question_{$questionId}", $uploads[$questionId]);
+                $document = $this->documentFiles()->replace($application, "question_{$questionId}", $uploads[$questionId]);
                 Database::transaction(function () use ($id, $questionId, $document): void {
                     $this->answers->put($id, $questionId, $document['original_name']);
                 });
@@ -331,9 +336,7 @@ final class MembershipService
             throw new DomainException('This document is not asked for in your application.');
         }
 
-        return $docType === 'certificate'
-            ? $this->addDocument($application, $docType, $file)
-            : $this->replaceDocument($application, $docType, $file);
+        return $this->documentFiles()->replace($application, $docType, $file);
     }
 
     public function removeDocument(int $id, int $documentId): void
@@ -349,9 +352,7 @@ final class MembershipService
             throw new DomainException('This document was already reviewed, so it cannot be removed.');
         }
 
-        $this->documents->delete($documentId);
-        $this->files->delete($document['stored_path']);
-        AuditService::log('application.document_removed', 'application_document', $documentId, ['doc_type' => $document['doc_type']]);
+        $this->documentFiles()->remove($document);
     }
 
     /**
@@ -454,11 +455,23 @@ final class MembershipService
     {
         $id = (int) $application['application_id'];
 
+        $answers = $this->answers->forApplication($id);
+        $questions = $this->stepFourQuestions($application);
+
+        // A General Membership application from before the questions were dropped keeps showing what it answered.
+        if ($questions === [] && $answers !== []) {
+            $questions = array_values(array_filter(
+                $this->questions->forRoleTypes(['general']),
+                static fn (array $question): bool => trim((string) ($answers[(int) $question['question_id']] ?? '')) !== '',
+            ));
+        }
+
         return [
             'academicQuestions' => $this->questions->forRoleTypes(['academic']),
-            'questions' => $this->stepFourQuestions($application),
-            'answers' => $this->answers->forApplication($id),
+            'questions' => $questions,
+            'answers' => $answers,
             'documents' => $this->documents->forApplication($id),
+            'documentVersions' => $this->documents->versionsForApplication($id),
             'requiredDocuments' => $this->requiredDocuments($application),
             'documentsToAsk' => $this->documentsToAsk($application),
             'firstYearFirstSemester' => $this->isFirstYearFirstSemester($application),
@@ -497,7 +510,7 @@ final class MembershipService
      */
     public function listForStaff(array $filters, string $sort, string $direction, int $page): array
     {
-        authorize('evaluation.view');
+        authorize('application.view');
 
         if (!can('application.update_status')) {
             $filters['reviewed_only'] = true;
@@ -506,10 +519,44 @@ final class MembershipService
         return $this->applications->searchForStaff($filters, $sort, $direction, $page);
     }
 
+    /**
+     * The pipeline strip above the staff list: how many applications are at each status, with the same scope as the
+     * list (committee heads see only what they may review) and its other filters.
+     *
+     * @param array{type?: string, vacancy_id?: int, from?: string, to?: string, q?: string} $filters
+     * @return array<string, int>
+     */
+    public function stageCountsForStaff(array $filters): array
+    {
+        authorize('application.view');
+
+        if (!can('application.update_status')) {
+            $filters['reviewed_only'] = true;
+        }
+
+        return $this->applications->statusCountsForStaff($filters);
+    }
+
+    /**
+     * "Next application" on the detail page, for those who act on applications (application.update_status), so it never
+     * leads anyone to an application outside what they may open. Null for everyone else.
+     *
+     * @param array<string, mixed> $application
+     * @return array{id: int|null, waiting: int}|null
+     */
+    public function nextWaitingFor(array $application): ?array
+    {
+        if (!can('application.update_status')) {
+            return null;
+        }
+
+        return $this->applications->nextWaiting((int) $application['application_id'], $application['submitted_at'] ?? null);
+    }
+
     /** @return list<array<string, mixed>> */
     public function vacancyFilterOptions(): array
     {
-        authorize('evaluation.view');
+        authorize('application.view');
 
         return $this->applications->vacanciesWithApplications();
     }
@@ -522,7 +569,7 @@ final class MembershipService
      */
     public function openForStaff(int $id): ?array
     {
-        authorize('evaluation.view');
+        authorize('application.view');
 
         $application = $this->applications->findDetailed($id);
 
@@ -531,7 +578,7 @@ final class MembershipService
         }
 
         // A committee head may read approved or already evaluated applications, and position applications they can evaluate.
-        $canEvaluate = $application['vacancy_id'] !== null && in_array($application['status'], EvaluationService::OPEN_STATUSES, true);
+        $canEvaluate = $application['vacancy_id'] !== null && in_array($application['status'], ['submitted', 'under_review', 'for_revision'], true);
 
         if (!can('application.update_status') && $application['status'] !== 'approved' && !$canEvaluate && !$this->isOwnCommitteeHead($application) && !$this->applications->hasEvaluation($id)) {
             throw new ForbiddenException('application.review_scope');
@@ -862,28 +909,11 @@ final class MembershipService
      * The COR and grades uploaded on the first apply page, before the email was confirmed, join the new draft. Each was
      * checked and saved then (FileStorageService::store); a type the draft already has is left alone.
      *
-     * @param array<string, array{stored_path: string, original_name: string, mime_type: string, size_bytes: int}> $documents doc_type => stored file
+     * @param array<string, mixed> $documents doc_type => stored file, read back from the session
      */
     public function attachFirstPageDocuments(int $id, array $documents): void
     {
-        $application = $this->editable($id);
-        $existing = array_column($this->documents->forApplication($id), 'doc_type');
-
-        foreach ($documents as $type => $stored) {
-            if (!in_array($type, ['cor', 'grades'], true) || in_array($type, $existing, true) || !isset($stored['stored_path'])) {
-                continue;
-            }
-
-            $documentId = $this->documents->insert([
-                'application_id' => $application['application_id'],
-                'doc_type' => $type,
-                'stored_path' => (string) $stored['stored_path'],
-                'original_name' => (string) $stored['original_name'],
-                'mime_type' => (string) $stored['mime_type'],
-                'size_bytes' => (int) $stored['size_bytes'],
-            ]);
-            AuditService::log('application.document_uploaded', 'application_document', $documentId, ['doc_type' => $type, 'from' => 'apply page']);
-        }
+        $this->documentFiles()->attachFirstPage($this->editable($id), $documents);
     }
 
     /** @return list<string> */
@@ -1328,12 +1358,56 @@ final class MembershipService
         return $errors;
     }
 
-    /** @param array<string, mixed> $application */
+    /**
+     * The written questions of step 4: those of AGILE's own registration form for what the person applies for
+     * (general membership when no position is chosen).
+     *
+     * @param array<string, mixed> $application
+     * @return list<array<string, mixed>>
+     */
     private function stepFourQuestions(array $application): array
     {
+        if ($application['vacancy_id'] === null && ($application['position_id'] ?? null) === null) {
+            return [];
+        }
+
         $roleType = $application['role_type'] ?? null;
 
-        return $this->questions->forRoleTypes($roleType === null ? ['common'] : ['common', $roleType]);
+        return $this->questions->forRoleTypes([is_string($roleType) && $roleType !== '' ? $roleType : 'general']);
+    }
+
+    /**
+     * General Membership asks no written questions: the applicant gives their details and the current COR, and the MSW
+     * Committee Head verifies it and decides. Its wizard goes from the membership type straight to the documents.
+     *
+     * @param array<string, mixed>|null $application
+     */
+    public static function skipsQuestions(?array $application): bool
+    {
+        return $application !== null
+            && (int) $application['wizard_step'] >= 4
+            && $application['vacancy_id'] === null
+            && ($application['position_id'] ?? null) === null;
+    }
+
+    /**
+     * The step after or before $step, passing over the questions for General Membership.
+     *
+     * @param array<string, mixed>|null $application
+     */
+    public static function nextStep(int $step, ?array $application = null): int
+    {
+        $next = $step + 1;
+
+        return $next === 4 && self::skipsQuestions($application) ? 5 : $next;
+    }
+
+    /** @param array<string, mixed>|null $application */
+    public static function previousStep(int $step, ?array $application = null): int
+    {
+        $previous = $step - 1;
+
+        return $previous === 4 && self::skipsQuestions($application) ? 3 : $previous;
     }
 
     /**
@@ -1366,50 +1440,6 @@ final class MembershipService
 
             $this->answers->put($id, $questionId, mb_substr($answer, 0, self::ANSWER_MAX_LENGTH));
         }
-    }
-
-    /** One copy per type. A new upload replaces the old one, and a needs_correction document returns to pending. */
-    private function replaceDocument(array $application, string $docType, array $file): array
-    {
-        $id = (int) $application['application_id'];
-        $existing = null;
-
-        foreach ($this->documents->forApplication($id) as $document) {
-            if ($document['doc_type'] === $docType && $document['verification_status'] !== 'rejected') {
-                $existing = $document;
-            }
-        }
-
-        if ($existing === null) {
-            return $this->addDocument($application, $docType, $file);
-        }
-
-        $status = $existing['verification_status'];
-
-        if ($status === 'verified') {
-            throw new FileRejectedException('This document is already verified, so it cannot be replaced.');
-        }
-
-        if ($status === 'needs_correction') {
-            DocumentStatus::assertTransition($status, 'pending');
-        }
-
-        $stored = $this->files->store($file, 'applications');
-        $values = $stored + ['verification_status' => 'pending', 'verification_remarks' => null, 'verified_by' => null, 'verified_at' => null];
-        $this->documents->update((int) $existing['document_id'], $values);
-        $this->files->delete($existing['stored_path']);
-        AuditService::log('application.document_replaced', 'application_document', (int) $existing['document_id'], ['doc_type' => $docType, 'from' => $status, 'to' => 'pending']);
-
-        return $values + ['document_id' => $existing['document_id'], 'doc_type' => $docType];
-    }
-
-    private function addDocument(array $application, string $docType, array $file): array
-    {
-        $stored = $this->files->store($file, 'applications');
-        $documentId = $this->documents->insert($stored + ['application_id' => $application['application_id'], 'doc_type' => $docType]);
-        AuditService::log('application.document_uploaded', 'application_document', $documentId, ['doc_type' => $docType]);
-
-        return $stored + ['document_id' => $documentId, 'doc_type' => $docType];
     }
 
     /**

@@ -11,8 +11,10 @@ return static function (PDO $db): void {
         'committee_head' => ['Committee Head', 'Files HR requests, evaluates applicants, reviews evaluations, drafts content.'],
         'execomm' => ['Executive Committee', 'View-only dashboards.'],
         'msw_member' => ['MSW Deputy Head / MSW Member', 'Processes applications, evaluations, interviews and appointment records.'],
-        'msw_head' => ['MSW Committee Head', 'System administrator. Final decisions and the only role that sees all data.'],
+        'msw_head' => ['MSW Committee Head', 'Runs membership, recruitment, welfare and eligibility: final decisions, account approval (BR-21) and the audit log.'],
         'president' => ['President', 'View-only dashboards and access to welfare cases.'],
+        // Added Dec 1, 2026: system administration, apart from the MSW's work. No member record and no welfare access.
+        'admin' => ['Administrator', 'Users and roles, settings, committees and positions, elections setup, archive and system health. No welfare access.'],
     ];
 
     $roleIds = [];

@@ -8,6 +8,18 @@ return [
         'description' => 'Submit a membership application',
         'roles' => ['general_member'],
     ],
+    'service_request.submit' => [
+        'description' => 'Send a service request to the MSW Committee',
+        'roles' => ['general_member', 'committee_head', 'execomm', 'msw_member', 'msw_head', 'president'],
+    ],
+    'service_request.manage' => [
+        'description' => 'Handle service requests',
+        'roles' => ['msw_member', 'msw_head'],
+    ],
+    'candidacy.file' => [
+        'description' => 'File a candidacy for an elected office',
+        'roles' => ['general_member', 'committee_head', 'execomm', 'msw_member', 'msw_head', 'president'],
+    ],
     'welfare.submit' => [
         'description' => 'Submit a welfare concern',
         'roles' => ['general_member', 'committee_head', 'execomm', 'msw_member', 'msw_head', 'president'],
@@ -36,12 +48,12 @@ return [
         'description' => 'Update application status',
         'roles' => ['msw_member', 'msw_head'],
     ],
-    'evaluation.submit' => [
-        'description' => 'Submit an applicant evaluation',
+    'application.view' => [
+        'description' => 'Read applications and their assessment',
         'roles' => ['committee_head', 'msw_member', 'msw_head'],
     ],
-    'evaluation.view' => [
-        'description' => 'Review evaluations and approved applications',
+    'event.attendance' => [
+        'description' => 'Check members in at events and export attendance',
         'roles' => ['committee_head', 'msw_member', 'msw_head'],
     ],
     'interview.manage' => [
@@ -109,7 +121,7 @@ return [
         'roles' => ['msw_head'],
     ],
     'eligibility.manage' => [
-        'description' => 'Manage terms, verify eligibility, decide, and use AI extraction',
+        'description' => 'Manage terms, verify eligibility and decide',
         'roles' => ['msw_head'],
     ],
     'eligibility.decide_msw_head' => [
@@ -124,20 +136,31 @@ return [
         'description' => 'Generate and export reports',
         'roles' => ['msw_head'],
     ],
+    // Membership and recruitment work that used to ride on admin.users / admin.settings, kept by the MSW Committee Head.
+    'member.manage' => [
+        'description' => 'Manage member records: second committees, registration instructions',
+        'roles' => ['msw_head'],
+    ],
+    'recruitment.open_positions' => [
+        'description' => 'Choose which positions are open for application',
+        'roles' => ['msw_head'],
+    ],
+    // System administration belongs to the Administrator (Dec 1, 2026); the MSW Committee Head keeps the
+    // membership and welfare work, account approval (BR-21) and the audit log.
     'admin.users' => [
         'description' => 'Manage users and roles',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
     'admin.settings' => [
         'description' => 'Manage system settings',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
     'audit.view' => [
         'description' => 'View audit logs',
-        'roles' => ['msw_head'],
+        'roles' => ['msw_head', 'admin'],
     ],
     'backup.manage' => [
         'description' => 'Manage database backups',
-        'roles' => ['msw_head'],
+        'roles' => ['admin'],
     ],
 ];

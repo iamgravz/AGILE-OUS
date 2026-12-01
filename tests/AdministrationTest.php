@@ -33,7 +33,7 @@ final class AdministrationTest extends TestCase
     {
         $this->inRollback(function (): void {
             $head = $this->userId('mswhead@agile.test');
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new UserAdminService();
 
             foreach ([static fn () => $service->changeRole($head, 'general_member', 'Test'), static fn () => $service->setEnabled($head, false, 'Test')] as $call) {
@@ -50,17 +50,17 @@ final class AdministrationTest extends TestCase
         });
     }
 
-    public function testAnMswHeadCannotRemoveTheirOwnAccessEvenWithAnother(): void
+    public function testAnAdministratorCannotRemoveTheirOwnAccessEvenWithAnother(): void
     {
         $this->inRollback(function (): void {
             $deputy = $this->userId('mswdeputy@agile.test');
-            Database::connection()->prepare("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE slug = 'msw_head') WHERE user_id = ?")->execute([$deputy]);
-            $head = $this->userId('mswhead@agile.test');
-            $this->signIn('mswhead@agile.test');
+            Database::connection()->prepare("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE slug = 'admin') WHERE user_id = ?")->execute([$deputy]);
+            $admin = $this->userId('admin@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new UserAdminService();
 
             try {
-                $service->changeRole($head, 'general_member', 'Test');
+                $service->changeRole($admin, 'general_member', 'Test');
                 $this->fail('They removed their own access.');
             } catch (DomainException $exception) {
                 $this->assertStringContainsString('your own admin access', $exception->getMessage());
@@ -71,11 +71,39 @@ final class AdministrationTest extends TestCase
         });
     }
 
+    public function testTheLastAdministratorCannotBeRemovedOrDisabled(): void
+    {
+        $this->inRollback(function (): void {
+            // A second Administrator acts on the only other one: they may not leave the system with none.
+            $deputy = $this->userId('mswdeputy@agile.test');
+            Database::connection()->prepare("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE slug = 'admin') WHERE user_id = ?")->execute([$deputy]);
+            $admin = $this->userId('admin@agile.test');
+            $this->signIn('mswdeputy@agile.test');
+            $service = new UserAdminService();
+            $service->setEnabled($admin, false, 'Leaving');
+
+            $this->signIn('mswdeputy@agile.test');
+            Database::connection()->prepare('UPDATE users SET status = ? WHERE user_id = ?')->execute(['active', $admin]);
+            Database::connection()->prepare("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE slug = 'msw_member') WHERE user_id = ?")->execute([$admin]);
+
+            foreach ([static fn () => $service->changeRole($deputy, 'general_member', 'Test'), static fn () => $service->setEnabled($deputy, false, 'Test')] as $call) {
+                try {
+                    $call();
+                    $this->fail('The last Administrator was removed.');
+                } catch (DomainException $exception) {
+                    $this->assertMatchesRegularExpression('/only active Administrator|your own/', $exception->getMessage());
+                }
+            }
+
+            $this->assertSame('admin', (new UserRepository())->findWithRole($deputy)['role_slug']);
+        });
+    }
+
     public function testAccountActionsAreLoggedWithBeforeAndAfter(): void
     {
         $this->inRollback(function (): void {
             $member = $this->userId('member@agile.test');
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new UserAdminService();
 
             $service->changeRole($member, 'execomm', 'Test');
@@ -96,7 +124,7 @@ final class AdministrationTest extends TestCase
         $this->inRollback(function (): void {
             $member = $this->userId('member@agile.test');
             (new UserRepository())->update($member, ['failed_logins' => 5, 'locked_until' => date('Y-m-d H:i:s', time() + 600)]);
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new UserAdminService();
 
             $service->unlock($member);
@@ -111,7 +139,7 @@ final class AdministrationTest extends TestCase
     {
         $this->inRollback(function (): void {
             $member = $this->userId('member@agile.test');
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new UserAdminService();
 
             $service->setExtraPermissions($member, ['report.export', 'not.a.code']);
@@ -119,39 +147,42 @@ final class AdministrationTest extends TestCase
             $this->signIn('member@agile.test');
             $this->assertTrue(can('report.export'));
 
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service->setExtraPermissions($member, []);
             $this->signIn('member@agile.test');
             $this->assertFalse(can('report.export'));
         });
     }
 
-    public function testTheMatrixKeepsTheMswHeadAdminPermissions(): void
+    public function testTheMatrixKeepsTheAdministratorsAdminPermissions(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
-            $roleId = (int) (new RoleRepository())->findBySlug('msw_head')['role_id'];
+            $this->signIn('admin@agile.test');
+            $roleId = (int) (new RoleRepository())->findBySlug('admin')['role_id'];
             $service = new RoleMatrixService();
             $current = $service->matrix()['granted'];
-            $current[$roleId] = [];
 
+            // Give the role one more permission, then try to clear everything.
+            $current[$roleId] = [...$current[$roleId], 'report.export'];
+            $service->save($current);
+            $current[$roleId] = [];
             $service->save($current);
 
             $kept = (new PermissionRepository())->codesForRole($roleId);
-            foreach (RoleMatrixService::LOCKED_FOR_MSW_HEAD as $code) {
+            foreach (RoleMatrixService::LOCKED_FOR_ADMIN as $code) {
                 $this->assertContains($code, $kept);
             }
-            $this->assertNotContains('content.publish', $kept);
+            $this->assertNotContains('report.export', $kept);
 
             $row = Database::connection()->query("SELECT details_json FROM audit_logs WHERE action = 'role.permissions_changed' ORDER BY log_id DESC LIMIT 1")->fetchColumn();
-            $this->assertContains('content.publish', json_decode($row, true)['before']);
+            $this->assertContains('report.export', json_decode($row, true)['before']);
         });
     }
 
     public function testACreatedHeadGetsTheRolePositionAndMenus(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $userId = (new AuthService())->createAccount('new.head@example.test', 'New', 'Head', 'general_member');
             $db = Database::connection();
             $committeeId = (int) $db->query("SELECT committee_id FROM committees WHERE name = 'Events and External Relations'")->fetchColumn();
@@ -171,7 +202,7 @@ final class AdministrationTest extends TestCase
     public function testReplacingAHeadEndsThePreviousRole(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $db = Database::connection();
             $committeeId = (int) $db->query("SELECT committee_id FROM committees WHERE name = 'Academics and Training'")->fetchColumn();
             $newHead = $this->userId('member@agile.test');
@@ -186,7 +217,7 @@ final class AdministrationTest extends TestCase
     public function testAnythingInUseCannotBeDeleted(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $db = Database::connection();
             $service = new CommitteeAdminService();
             $committeeId = (int) $db->query("SELECT committee_id FROM committees WHERE name = 'Academics and Training'")->fetchColumn();
@@ -261,7 +292,7 @@ final class AdministrationTest extends TestCase
         $this->assertStringNotContainsString('onclick', $clean);
     }
 
-    public function testThePreviewUsesSampleValuesInTheRealWrapper(): void
+    public function testThePreviewUsesSeedValuesInTheRealWrapper(): void
     {
         $this->inRollback(function (): void {
             $this->signIn('mswhead@agile.test');
@@ -315,7 +346,7 @@ final class AdministrationTest extends TestCase
             $committeeId = (int) Database::connection()->query("SELECT committee_id FROM committees WHERE name = 'Academics and Training'")->fetchColumn();
 
             $this->assertGreaterThan($service->recipientCount('officers'), $service->recipientCount('all_members'));
-            // The demo head, plus the sample deputy and member from seeds/demo_organization.php.
+            // The seeded head, plus the seeded deputy and member from seeds/seed_organization.php.
             $this->assertSame(3, $service->recipientCount("committee:{$committeeId}"));
             $this->assertGreaterThan(0, $service->recipientCount('applicants'));
             $this->assertSame(0, $service->recipientCount('everyone_else'));
@@ -325,7 +356,7 @@ final class AdministrationTest extends TestCase
     public function testSettingsAreCheckedBeforeAnythingIsSaved(): void
     {
         $this->inRollback(function (): void {
-            $this->signIn('mswhead@agile.test');
+            $this->signIn('admin@agile.test');
             $service = new SettingsService();
             $input = $this->validSettings($service);
 
@@ -334,10 +365,6 @@ final class AdministrationTest extends TestCase
             $this->assertArrayHasKey('upload_max_mb', $errors);
             $this->assertArrayHasKey('org_contact_email', $errors);
             $this->assertNotSame('Changed', (new SettingRepository())->value('org.mission'));
-
-            $weights = $input;
-            $weights['rubric_weight'][0] = '1';
-            $this->assertArrayHasKey('rubric', $service->save($weights));
 
             $this->assertSame([], $service->save(['org_mission' => 'Changed', 'session_idle_minutes' => '45', 'welfare_guest_submission' => '0'] + $input));
             $this->assertSame('Changed', (new SettingRepository())->value('org.mission'));
@@ -350,16 +377,10 @@ final class AdministrationTest extends TestCase
     private function validSettings(SettingsService $service): array
     {
         $current = $service->current();
-        $input = ['rubric_min' => (string) $current['rubric']['scale']['min'], 'rubric_max' => (string) $current['rubric']['scale']['max']];
+        $input = [];
 
         foreach ($current['values'] as $key => $value) {
             $input[SettingsService::fieldName($key)] = $value;
-        }
-
-        foreach ($current['rubric']['criteria'] as $i => $row) {
-            $input['rubric_key'][$i] = $row['key'];
-            $input['rubric_label'][$i] = $row['label'];
-            $input['rubric_weight'][$i] = (string) $row['weight'];
         }
 
         return $input;

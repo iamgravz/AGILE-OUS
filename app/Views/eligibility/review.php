@@ -6,8 +6,6 @@
  * @var array<string, mixed> $screening
  * @var list<array<string, mixed>> $documents
  * @var array<string, mixed>|null $review
- * @var bool $aiEnabled
- * @var array<string, mixed>|null $suggestion
  */
 use App\Services\EligibilityService;
 use App\Services\MembershipService;
@@ -26,11 +24,6 @@ $answer = static fn (mixed $value): string => $value === null ? 'Not answered' :
 <?php $this->start('title') ?><?= e($screening['officer_name']) ?><?php $this->end() ?>
 <?php $this->start('page_title') ?><?= e($screening['officer_name']) ?><?php $this->end() ?>
 <?php $this->start('page_actions') ?><?= status_badge($status) ?><?php $this->end() ?>
-<?php if ($suggestion !== null && $status === 'submitted') : ?>
-    <?php $this->start('head') ?>
-    <script src="<?= e(asset('js/eligibility-review.js')) ?>" defer></script>
-    <?php $this->end() ?>
-<?php endif; ?>
 
 <div class="review-grid">
     <section class="plain-section" aria-labelledby="review-documents">
@@ -75,15 +68,10 @@ $answer = static fn (mixed $value): string => $value === null ? 'Not answered' :
         </section>
 
         <?php if ($status === 'submitted') : ?>
-            <?php if (can('eligibility.manage')) : ?>
-                <?= $this->partial('eligibility/_ai_panel', ['id' => $id, 'aiEnabled' => $aiEnabled, 'suggestion' => $suggestion]) ?>
-            <?php endif; ?>
-
             <form class="plain-section" method="post" action="<?= e(route('eligibility.review.verify', ['id' => $id])) ?>">
                 <?= csrf_field() ?>
                 <div class="card__header"><h2 class="card__title">Verification</h2></div>
                 <div class="card__body">
-                    <input type="hidden" name="used_suggestion" value="0" data-ai-used>
                     <?php foreach ($questions as $name => [$question, $error]) : ?>
                         <fieldset class="field-group <?= $error !== null ? 'field--error' : '' ?>"<?= $error !== null ? ' aria-describedby="' . e($name) . '-error"' : '' ?>>
                             <legend class="field-group__legend"><?= e($question) ?> <span class="field__required" aria-hidden="true">*</span></legend>
@@ -91,17 +79,6 @@ $answer = static fn (mixed $value): string => $value === null ? 'Not answered' :
                                 <label class="check"><input type="radio" name="<?= e($name) ?>" value="yes" required> <span>Yes</span></label>
                                 <label class="check"><input type="radio" name="<?= e($name) ?>" value="no" required> <span>No</span></label>
                             </div>
-                            <?php if ($suggestion !== null) : ?>
-                                <?php $suggested = $suggestion['values'][$name]; ?>
-                                <p class="ai-suggestion">
-                                    <?php if ($suggested === null) : ?>
-                                        <span class="text-muted">AI could not tell from the documents.</span>
-                                    <?php else : ?>
-                                        <span>AI suggests: <strong><?= e(ucfirst($suggested)) ?></strong></span>
-                                        <button type="button" class="btn btn--ghost btn--sm" data-ai-use="<?= e($name) ?>" data-ai-value="<?= e($suggested) ?>">Use this value<span class="sr-only"> for <?= e($question) ?></span></button>
-                                    <?php endif; ?>
-                                </p>
-                            <?php endif; ?>
                             <?php if ($error !== null) : ?>
                                 <p class="field__error" id="<?= e($name) ?>-error"><?= icon('alert') ?> <?= e($error) ?></p>
                             <?php endif; ?>

@@ -1,28 +1,20 @@
 <?php
 /**
+ * A small centered card on a plain page. Only the style guide's auth sample uses it now; the login, password and
+ * registration pages use the public layout with Iskobot (auth/_robot_page.php).
+ *
  * @var \App\Core\View $this
  */
-// Registration pages ask for the glass card by setting this section.
-$glassPage = $this->section('auth_glass') !== '';
-// The login page and the registration steps ask for Iskobot: a maroon page, the robot holding the step banner, and their own card.
-$iskobotPage = $this->section('auth_style') === 'iskobot';
 ?>
 <!doctype html>
 <html lang="en">
 <head>
     <?= $this->partial('partials/head') ?>
-    <?php if ($iskobotPage) : ?>
-        <link rel="stylesheet" href="<?= e(asset('css/register-robot.css')) ?>">
-        <script src="<?= e(asset('js/register-robot.js')) ?>" defer></script>
-    <?php endif; ?>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
 
-    <?php if ($iskobotPage) : ?>
-        <?= $this->partial('partials/iskobot_page', ['content' => $this->section('content')]) ?>
-    <?php else : ?>
-    <div class="auth-page<?= $glassPage ? ' auth-page--glass' : '' ?>">
+    <div class="auth-page">
         <div class="auth-page__grid">
         <main id="main" class="auth-card" tabindex="-1">
             <div class="auth-card__brand">
@@ -32,7 +24,7 @@ $iskobotPage = $this->section('auth_style') === 'iskobot';
                 </a>
             </div>
             <?= $this->partial('partials/flash') ?>
-            <div class="card<?= $glassPage ? ' glass' : '' ?>">
+            <div class="card">
                 <div class="card__body">
                     <?= $this->section('content') ?>
                 </div>
@@ -44,7 +36,6 @@ $iskobotPage = $this->section('auth_style') === 'iskobot';
             <a href="/privacy">Privacy Notice</a>
         </p>
     </div>
-    <?php endif; ?>
 
     <?= $this->partial('partials/overlays') ?>
 </body>

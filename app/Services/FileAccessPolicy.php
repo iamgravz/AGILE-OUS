@@ -19,7 +19,7 @@ use App\Models\UserRepository;
  */
 final class FileAccessPolicy
 {
-    public const TYPES = ['avatar', 'application_document', 'welfare_attachment', 'eligibility_document', 'credential'];
+    public const TYPES = ['avatar', 'application_document', 'document_version', 'welfare_attachment', 'eligibility_document', 'credential'];
 
     public function __construct(private readonly UserRepository $users = new UserRepository())
     {
@@ -51,9 +51,9 @@ final class FileAccessPolicy
     /**
      * Someone without an account, for the one application they proved is theirs. Everyone else gets a 403.
      *
-     * @return FileRecord|null
+     * @return FileRecord
      */
-    public function applicantDocument(int $id): ?array
+    public function applicantDocument(int $id): array
     {
         $access = ApplicantAccessService::current();
         $document = (new ApplicationDocumentRepository())->find($id);
@@ -90,6 +90,29 @@ final class FileAccessPolicy
     }
 
     /**
+     * An earlier version of an application document: the same people as the document itself.
+     *
+     * @return FileRecord|null
+     */
+    public function document_version(int $id): ?array
+    {
+        $version = (new ApplicationDocumentRepository())->findVersion($id);
+        $isOwner = $version !== null && (int) $version['owner_id'] === current_user_id();
+        $application = $version === null ? null : (new MembershipApplicationRepository())->findDetailed((int) $version['application_id']);
+        $isCommitteeHead = $application !== null && (new MembershipService())->isOwnCommitteeHead($application);
+
+        if (!$isOwner && !can('document.verify') && !$isCommitteeHead) {
+            throw new ForbiddenException('file.document_version');
+        }
+
+        if ($version === null) {
+            return null;
+        }
+
+        return ['stored_path' => $version['stored_path'], 'download_name' => 'v' . $version['version_no'] . '-' . $version['original_name'], 'inline' => false, 'log' => true];
+    }
+
+    /**
      * The submitting user, and the MSW Committee Head and President. A guest has no account, so cannot download.
      *
      * @return array{contents: string, mime_type: string, download_name: string, inline: bool, log: bool}|null
@@ -113,7 +136,7 @@ final class FileAccessPolicy
      * The owner only, and only the current copy, because a revoked PDF still says it is valid.
      * Anyone else gets a 403 whether or not it exists.
      *
-     * @return array{absolute_path: string, download_name: string, inline: bool, log: bool}|null
+     * @return array{previewable: bool, absolute_path: string, download_name: string, inline: bool, log: bool}|null
      */
     public function credential(int $id): ?array
     {

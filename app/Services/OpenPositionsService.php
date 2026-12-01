@@ -76,7 +76,7 @@ final class OpenPositionsService
      */
     public function overview(): array
     {
-        authorize('admin.settings');
+        authorize('recruitment.open_positions');
         $positions = $this->membership->applicationPositions();
 
         return [
@@ -99,7 +99,7 @@ final class OpenPositionsService
      */
     public function save(array $openIds, array $targets): void
     {
-        authorize('admin.settings');
+        authorize('recruitment.open_positions');
 
         $open = array_map('intval', $openIds);
         $changes = [];
