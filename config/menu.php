@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Paths are plain strings because most of these routes arrive in later steps, and error pages must render
 // even when the router failed to load. A null permission means any signed-in user.
 return [
-    // Six links keep the bar readable (owner's choice, Nov 30, 2026). The logo goes home; Publications and Track Status
+    // Six links keep the bar readable (Nov 30, 2026). The logo goes home; Publications and Track Status
     // are in the footer (partials/site_footer.php), and News, Apply and Ask for Help link to them where they are needed.
     'public' => [
         ['label' => 'About', 'url' => '/about'],

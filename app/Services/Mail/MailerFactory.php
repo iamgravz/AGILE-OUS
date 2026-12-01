@@ -13,10 +13,9 @@ final class MailerFactory
         $driver = (string) config('app.mail.driver');
 
         // To add a driver, implement MailerInterface and add its MAIL_DRIVER value here.
-        // Step 24 adds 'gmail' => new GmailApiMailer().
         return match ($driver) {
             'log' => new LogMailer(),
-            'smtp' => new SmtpMailer(),
+            'smtp' => new TestDomainAwareMailer(new SmtpMailer()),
             default => throw new InvalidArgumentException("Unknown MAIL_DRIVER: {$driver}"),
         };
     }

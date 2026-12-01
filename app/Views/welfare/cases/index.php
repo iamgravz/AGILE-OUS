@@ -21,7 +21,7 @@ $open = static fn (array $case): bool => !in_array($case['status'], ['resolved',
     <p><strong>Confidential.</strong> Only the MSW Committee Head and the President see these cases, and every case opened is recorded in the audit log. Details stay on these pages; dashboards show counts only.</p>
 </div>
 
-<dl class="welfare-summary" aria-label="Open cases at a glance">
+<dl class="welfare-summary" aria-label="Open case counts">
     <div class="welfare-summary__item">
         <dt>Open cases</dt>
         <dd><?= e($summary['open']) ?></dd>

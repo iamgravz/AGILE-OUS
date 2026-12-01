@@ -7,7 +7,7 @@
 <?php $this->start('docs_updated') ?>Last updated November 1, 2026<?php $this->end() ?>
 <?php $this->start('docs_context') ?>
 <div class="card">
-    <div class="card__header"><h2 class="card__title">At a glance</h2></div>
+    <div class="card__header"><h2 class="card__title">In short</h2></div>
     <div class="card__body">
         <ul class="docs-card__list">
             <li>We collect only what your application, concern or screening needs.</li>

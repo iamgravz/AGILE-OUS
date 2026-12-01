@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// The Administrator role (Dec 1, 2026, owner's decision): system administration moves off the MSW Committee Head.
+// The Administrator role (Dec 1, 2026): system administration moves off the MSW Committee Head.
 //
 // - New role `admin`: users and roles (admin.users), settings, committees and positions (admin.settings), archive and
 //   system health (backup.manage), and the audit log (audit.view, which the MSW Committee Head keeps too).

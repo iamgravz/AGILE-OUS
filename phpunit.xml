@@ -11,7 +11,7 @@
     <php>
         <!-- tests/bootstrap.php drops and rebuilds this database before every run. Its name must end in _test. -->
         <env name="DB_NAME_TEST" value="agile_ams_test" force="true"/>
-        <!-- Whatever .env says, tests send no email, call no AI provider and use their own encryption key. -->
+        <!-- Whatever .env says, tests send no email and use their own encryption key. -->
         <env name="APP_ENV" value="local" force="true"/>
         <!-- "0", not "false": PHPUnit turns "false" into an empty value, and on Windows an empty variable is removed,
              so the child processes (database rebuild, test server) would read .env instead. -->

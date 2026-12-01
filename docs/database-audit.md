@@ -69,7 +69,7 @@ Run `php database/setup.php` (without `--fresh`) once. It keeps your data, runs 
 
 ### Outside the database
 
-The President also deciding Executive Committee applications (R6) needs a change to the permission matrix in SAD section 6 (`application.decide` and the pages behind it), so it stays with the R6 plan rather than this database fix.
+The President also deciding Executive Committee applications (R6) needs a change to the permission matrix in SAD section 6 (`application.decide` and the pages behind it), so it stays with R6 rather than this database fix.
 
 ---
 
@@ -158,7 +158,7 @@ Fix: run update R6 (7 real committees, The Source Code's 10 positions, decider r
 - **L3. `created_at` is indexed on almost every table** (about 40 indexes). Keep it only where lists are sorted or filtered by date (audit log, notifications, applications, cases, posts).
 - **L4. Unused column** `eligibility_screenings.document_path` (replaced by `eligibility_documents`). Drop it.
 - **L5. Docs out of date**: §9 says `referrals.referred_to VARCHAR(150)` (it is encrypted `TEXT`), and §9's seed line still describes seeded committees.
-- **L6. Two polymorphic references have no FK** (`ai_extractions.source_id`, `audit_logs.entity_id`). Acceptable by design; mention it in `database.md`.
+- **L6. A polymorphic reference has no FK** (`audit_logs.entity_id`). Acceptable by design; mention it in `database.md`.
 - **L7. `committees.head_user_id` repeats information** already in `members.position_id` (the committee head position). Either derive it or keep both in sync in one service method.
 - **L8. A `guest` role row exists** even though guests have no accounts. It holds retired placeholder users from migration 003. Rename it (e.g. `retired`) or document it, so the panel doesn't ask why "guest" is a role.
 
@@ -187,5 +187,5 @@ The PHP services do check most of these, but the database should be the last lin
 1. H1: commit to Git now.
 2. H2 + M1: migration order and `schema_migrations`.
 3. H3: run R6.
-4. M2–M4, L1–L4: one migration (see the D1 plan).
+4. M2–M4, L1–L4: one migration (see D1).
 5. M5: R5 after step 24.

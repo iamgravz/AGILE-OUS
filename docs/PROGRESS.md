@@ -15,7 +15,7 @@ A runnable PHP 8 MVC skeleton with no features yet: Composer autoloading, the §
 - `app/Views/`: `layouts/public.php`, `portal/home.php`, `errors/403.php`, `404.php`, `405.php`, `419.php`, `500.php`, `debug.php`
 - `.gitkeep` in every empty §4 folder
 
-### Additions beyond the step plan
+### Additions beyond the plan
 - `app/Core/ErrorHandler.php` holds the global handler, so `public/index.php` stays short.
 - `errors/405.php` and `errors/debug.php` are needed for 405 handling and the APP_DEBUG error page.
 - `public/assets/css/app.css` exists because the CSP blocks inline styles. Step 3 replaces it.
@@ -70,7 +70,7 @@ The full §9 schema (41 tables, 68 foreign keys), a shared PDO layer with transa
 3. Run `php database/report.php` to print the report again.
 
 ### Test results
-These ran on a temporary MySQL 8.0.45 server, not the real one, because the root password was not available at the time:
+These ran on a temporary MySQL 8.0.45 server, not the real one, because the root password was not available on this computer:
 - `setup.php --fresh` runs without errors. Running without `--fresh` afterward changes nothing. `--fresh` is refused in production.
 - `role_permissions` matches the §6 table parsed directly from `PROJECT_CONTEXT.md`: 30 codes, 60 rows.
 - Tables and columns match §9. All 31 additions are in `docs/database.md`.
@@ -165,7 +165,7 @@ One service for email and in-app notifications, a queue job with three attempts 
 - `config/app.php` (mail settings), `.env.example` (`MAIL_LOGO_URL`), `README.md`, `database/seeds/email_templates.php` (comment only)
 - Removed `app/Services/.gitkeep`, `jobs/.gitkeep` and the empty `app/Services/Mailer/` folder
 
-### Additions beyond the step plan
+### Additions beyond the plan
 - `EmailQueueService` holds the sending rules, because §2 keeps business rules out of scripts. `NotificationStatus` is the §8 transition map.
 - The plan names `app/Services/Mail/`, while §4 says `Mailer/*`. The plan was followed.
 
@@ -988,54 +988,10 @@ These ran on throwaway databases, which were then dropped.
 - Tested only in headless Chrome.
 
 ### Notes for later
-- Step 18 fills the empty "Suggest values (AI)" panel in `app/Views/eligibility/review.php`. Done in step 18.
 
-## Step 18 of 24: AI-assisted document extraction (optional) (Oct 31, 2026)
+## Step 18 of 24: Dropped from scope (Nov 23, 2026)
 
-### What was built
-
-### Files created
-- `app/Services/AiExtractionService.php`, `app/Models/AiExtractionRepository.php`
-- `app/Views/eligibility/_ai_panel.php`, `public/assets/js/eligibility-review.js`, `tests/AiExtractionTest.php`
-
-### Files changed
-- `config/app.php`, `config/routes.php`, `.env.example`
-- `app/Services/EligibilityService.php`, `app/Controllers/EligibilityController.php`, `app/Views/eligibility/review.php`
-- `docs/PROJECT_CONTEXT.md` (§3), `public/assets/css/app.css`
-
-### How to test
-```
-cd C:\laragon\www\agile
-composer install
-php -S localhost:8000 -t public
-```
-
-### Test results
-These ran on throwaway databases, which were then dropped.
-- PHPUnit: 158 tests pass, including that a suggestion leaves the screening row identical and that saving uses the form, not the suggestion.
-- 71 HTTP checks pass, with AI off and against a local stand-in for the API: the request sent, the screening row unchanged until Save, bad JSON, a refusal, a 500, a bad key, a real 30-second timeout, and a misspelled provider sending nothing.
-- 31 browser checks pass with real clicks at 360, 768 and 1366px.
-- The Step 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17 suites passed on the full run. After a small display fix, the Step 17 and 18 suites were rerun and pass. The Step 3 and 7 suites were not rerun.
-
-### Decisions made
-- **Three new Composer libraries,** used only by this optional feature. `symfony/http-client` and `nyholm/psr7` are there because the SDK needs an HTTP client, and it leaves the timeout to that client. §3 lists them as additions.
-- **No retries,** so the wait stays at 30 seconds per document.
-- **Every document in the screening is read,** one call each. In the merged result a failing grade in any document counts, and the lowest confidence stands. If any document fails, there are no suggestions.
-- **Confidence is the model's own estimate,** and the screen says so. The step's JSON list did not include it, so it was added to the request.
-- **`msw_head` only, as the step says,** using `eligibility.manage`. The President sees no AI panel, and an MSW Head cannot use it on their own screening.
-- **"Confirmed" means the reviewer pressed "Use this value" before saving.** Otherwise the suggestion is marked discarded. Either way the saved answers come only from the form.
-- **The model is told to ignore instructions inside a document,** and its answer can only fill the fixed fields, shown escaped.
-- **Failures show one friendly message.** The audit log records only the failure type, never document content.
-
-### Known issues
-- Not tried against the real API, as above.
-- **Using it with real student data needs approval from AGILE and the University.** The screen warns about this. It also needs an entry in the Privacy Notice, which does not yet mention an outside AI provider.
-- `ai_extractions.extracted_json` holds names and grades in plain text, like the documents it came from. Nothing deletes old rows.
-- Each document can take up to 30 seconds, so a screening with five files can take over two minutes, and the page waits.
-- Tested only in headless Chrome.
-
-### After step 18
-AI was turned off in `.env` at the owner's request (`AI_PROVIDER=none`, no key saved). The code and libraries stay in the project.
+This step was taken out of the project. Eligibility documents are read and decided only by people (BR-11), with the manual screening from step 17.
 
 ## Step 19 of 24: Personalized dashboards, search and reports (Oct 31, 2026)
 
@@ -1100,7 +1056,7 @@ The owner uploaded a new PROJECT_CONTEXT and then added rules for who decides an
 - **Apply without an account (BR-18).** `/apply` is public: name, email and student number, then a 6-digit code, then the same six steps. New tables `applicants` and `application_access_links`. `membership_applications.user_id` is now nullable, with `applicant_id` beside it. The `applicant` role and its dashboard are gone.
 - **Drafts and revisions by emailed link.** A draft link goes out when the draft is created and when one is saved with no live link. `/track` has "Email me an edit link" for an application returned For Revision. Links open one application, work once and expire in 72 hours. Opening a link shows a button first, because mail scanners open links. Code and email alone never allow editing.
 - **Who decides (BR-20).** The head of the vacancy's committee decides its applications. The MSW Head decides general membership, executive and MSW positions, committees with no head, and heads applying to their own committee. Others see no buttons and a forced attempt returns 403 and is logged. The decider is emailed when the application is under review and every required document is verified. Accepting is not appointing: the MSW Head still approves the appointment.
-- **Account approval (BR-21).** `/register` is back, on the owner's decision, with an email code first. Every new account is pending, including those created when an application is approved. The MSW Head uses "New accounts for approval" at `/accounts/approvals`. A rejection needs a reason.
+- **Account approval (BR-21).** `/register` is back, with an email code first. Every new account is pending, including those created when an application is approved. The MSW Head uses "New accounts for approval" at `/accounts/approvals`. A rejection needs a reason.
 - **Design (section 12.1).** Three self-hosted fonts in `public/assets/fonts/`, one type scale, PUP maroon with one gold rule, 4px corners, shadows only on dropdowns, modals and toasts. Sections are separated by rules and space, not cards. Dashboard tiles became one list of figures. No welcome card, no sidebar or button icons. Dense tables with sticky headers. PH date format. Page titles name the job. The login robot stays, as the owner decided.
 - **Migration.** `database/migrations/003_accounts_only_on_approval.php` moves people with the old applicant role to `applicants`. Their user rows stay, disabled, with a placeholder email and no student number, because the audit trail points at them and the real email must be free.
 
@@ -1143,7 +1099,7 @@ Full findings are in `docs/alignment-report.md`. Row numbers below refer to it.
 PHPUnit 179 tests pass. Rework suite: HTTP 157 and browser 688 pass. Migrations 003 and 004 were tested on a copy of the real database. The earlier suites are summarized in the report.
 
 ### Incident
-An old Step 7 test runner, rerun without its delete lines being read, removed everything in `storage/uploads`. The welfare attachment for case `574ZHA8FZ239` and an eligibility upload were restored from the owner's Downloads folder and verified. The line was removed from every copy of the runner.
+An old Step 7 test runner, rerun without its delete lines being read, removed everything in `storage/uploads`. The welfare attachment for case `574ZHA8FZ239` and an eligibility upload were restored from a local copy and verified. The line was removed from every copy of the runner.
 
 ### Decisions made
 - **Rows 8, 10 and 13 used the recommended options,** since "fix" did not name others.
@@ -1151,7 +1107,7 @@ An old Step 7 test runner, rerun without its delete lines being read, removed ev
 
 ### Known issues
 - **The real database needs `php database/setup.php`** (row 3). Until then `/apply`, `/register` and approvals fail.
-- **Row 12** (credentials approval), **row 14** (BR-19, TC-33) and **row 15** (R and P plans) need text from the owner.
+- **Row 12** (credentials approval), **row 14** (BR-19, TC-33) and **row 15** (R and P updates) need text from AGILE.
 - The Low rows in the report are still open, including `docs/database.md` and the README.
 - The test suites share `storage/` with the real site, so nobody should upload while they run.
 
@@ -1179,7 +1135,7 @@ Most of this was already built in the rework before Step 20: no applicant role, 
 
 ### Known issues
 - `nomember@agile.test` stays in the seeded users because the tests need a user with no member record. A logged-in user with no member record can still apply for general membership, which should no longer occur for real people.
-- Rows 12 and 14 in `docs/alignment-report.md` still need text from the owner. R2, R3, R4 and P1 have not been received as plans, though the rework may already cover parts of them.
+- Rows 12 and 14 in `docs/alignment-report.md` still need text from AGILE. R2, R3, R4 and P1 have not been received yet, though the rework may already cover parts of them.
 
 ## UPDATE R3: Approved applicants register their own account (Oct 31, 2026)
 
@@ -1194,13 +1150,13 @@ R1 already built approval with no account and the three-step `/register`. R3 add
 - Migration: `database/migrations/2026_10_31_member_self_registration.sql`.
 
 ### Decisions made
-- **Registering creates a pending account, not an active one.** R3 says active and logged in, but the owner chose to keep BR-21 and TC-35 when asked. After the MSW Head approves, the approval email links to the profile, through the login page.
+- **Registering creates a pending account, not an active one.** R3 says active and logged in, but BR-21 and TC-35 were kept. After the MSW Head approves, the approval email links to the profile, through the login page.
 - **The reminder job holds only the registration reminder.** The other two parts of `application_reminders.php` in section 10 (applications pending over 3 days, For Revision) belong to a later step.
 - **Resending uses `admin.users`,** the MSW Head's permission for managing accounts, because section 6 has no separate code for it.
 
 ### Known issues
 - The seeded applicant has no ID or certificate, because seeding does not generate PDFs. The MSW Head can issue them from the member page. Real approvals generate them.
-- R2, R4 and P1 have not been received as plans. Credentials still appear in the profile with no separate approval step (R3 item 7 applies only if R2 is done).
+- R2, R4 and P1 have not been received yet. Credentials still appear in the profile with no separate approval step (R3 item 7 applies only if R2 is done).
 
 ## UPDATE R2: Digital ID and certificate need MSW Head approval (Oct 31, 2026)
 
@@ -1340,7 +1296,7 @@ The full report is in `docs/alignment-report.md`. Verdict: ready for step 20. Th
 
 ### What changed
 - **Lost files:** the eligibility PDF and credentials 3 and 4 are back. No database rows changed.
-- **BR-10:** the only active MSW Committee Head cannot lose the role, by ineligibility or by appointment. Decided by the owner, and recorded in `docs/PROJECT_CONTEXT.md`.
+- **BR-10:** the only active MSW Committee Head cannot lose the role, by ineligibility or by appointment. Recorded in `docs/PROJECT_CONTEXT.md`.
 - **`jobs/application_reminders.php`:** now also reminds MSW staff about applications waiting over 3 days, and reminds people whose application is For Revision. Each at most once a day. Without an account, the person gets a fresh edit link, which replaces the old one.
 - **`authorize_any()` in `app/helpers.php`:** a permission check on `CredentialService::issueFor` and `reissue`, and `MembershipService::changeRole`, `expireRole` and `ensureMember`.
 - **Tests:** new `tests/RemindersAndGuardsTest.php`.
@@ -1379,7 +1335,7 @@ The owner kept the UI G1 look, so stat cards, the area chart, the trend chip and
 - **Files:** `DashboardRepository.php`, `DashboardService.php`, `dashboard/_cards.php`, `_charts.php`, new `_latest_applications.php`, `msw_head.php`, `msw_member.php`, `dashboards.js`.
 
 ### Known issues
-- Step 19's "at most 3 charts" and "bar charts" are not followed, by the owner's choice to keep G1.
+- Step 19's "at most 3 charts" and "bar charts" are not followed, to keep G1.
 
 ## Step 20 of 24: Administration and communications (Oct 31, 2026)
 
@@ -1472,7 +1428,6 @@ Views, CSS, JS and visible text only. No routes, permissions or database changes
   - **M-04:** seeded login works only from this computer, and the debug page never shows in production.
   - **M-05:** at most 50 failed logins per IP in 15 minutes, across all emails.
   - **M-06:** an https `APP_URL` also sets the Secure cookie flag, and HSTS is sent over HTTPS.
-  - **M-07:** the Privacy Notice and the eligibility page disclose the outside AI provider.
 - **`tests/SecurityReviewTest.php`:** fails if a POST route lacks CSRF, or a route has no login check and is not on the public list.
 
 ### Decisions made
@@ -1687,7 +1642,6 @@ Re-audit 10/10 (was 7/10). Details and evidence in [database-audit.md](database-
 
 ### Known issues
 - `public/.htaccess` compression and caching only work under Apache with `mod_deflate` and `mod_headers`; `php -S` ignores them. Not tested under Apache.
-- `AI_API_KEY` is forced empty in `phpunit.xml`, which Windows also removes, so child processes see the key from `.env`. Harmless while `AI_PROVIDER=none` is forced, which it is.
 - The Step 3 to Step 23 browser suites were not rerun; only the header and committee pages were measured.
 
 ### After Step 24 (Nov 22, 2026)
@@ -1720,13 +1674,13 @@ Re-audit 10/10 (was 7/10). Details and evidence in [database-audit.md](database-
 On branch `feat/agile-redesign`. The SAD-level changes are in `sad-updates.md`; the look is in `design-system.md`.
 
 ### What was built
-- **Look:** a clean, minimal enterprise SaaS design system (tokens, components, `saas.css` scoped to signed-in pages). Owner's choice.
+- **Look:** a clean, minimal enterprise SaaS design system (tokens, components, `saas.css` scoped to signed-in pages).
 - **My Account** in tabs; ID and certificate as PDF, with Print (`files.credential_pdf`). Staff get the same from a member's record.
 - **Member records:** Download CSV, Download PDF and Print, with the list's filters (`members.export`, needs `report.export`, audit-logged).
 - **Applications:** opening one goes straight to its full page; **Next application** goes to the next one waiting.
 - **Dashboards:** greeting, action center, four main figures, breakdowns, charts with a table view, quick actions.
 - **Sidebar:** the MSW workspace, System (Administration, folded by default) and Account sections, remembered folding, highlight of the current page, tooltips on the icon rail.
-- **Administrator role** (`admin`, owner's decision): users and roles, settings, committees and positions, elections, archive, system health and the audit log move off the MSW Committee Head. New codes `member.manage` and `recruitment.open_positions` keep two operational permissions with the MSW Committee Head. Migration `2026_12_01_administrator_role.php`. The last Administrator cannot be removed, and nobody removes their own admin access. Recording an elected officer now issues credentials under `admin.users`.
+- **Administrator role** (`admin`): users and roles, settings, committees and positions, elections, archive, system health and the audit log move off the MSW Committee Head. New codes `member.manage` and `recruitment.open_positions` keep two operational permissions with the MSW Committee Head. Migration `2026_12_01_administrator_role.php`. The last Administrator cannot be removed, and nobody removes their own admin access. Recording an elected officer now issues credentials under `admin.users`.
 - **Going live:** `deployment.md` step 5 creates the Administrator too, and `jobs/preflight.php` fails without one.
 
 ### Tests
@@ -1739,7 +1693,7 @@ On branch `feat/agile-redesign`. The SAD-level changes are in `sad-updates.md`; 
 
 ## Emailed sign-in code (Dec 1, 2026)
 
-Owner's request ("pede ba tayo mag add ng authentication like otp"), emailed code chosen over SMS and an authenticator app: no cost, no outside service, nothing for officers to set up.
+A second sign-in step for staff accounts. An emailed code was chosen over SMS and an authenticator app: no cost, no outside service, nothing for officers to set up.
 
 ### What was built
 - **Second step after the password** for every account except General Member: a 6-digit code emailed to the account (`LOGIN_CODE` template). `/login/code` shows the address masked, takes the code, offers **Send a new code** (once a minute, 5 per 15 minutes) and **Use a different account**.
@@ -1753,3 +1707,10 @@ Owner's request ("pede ba tayo mag add ng authentication like otp"), emailed cod
 ### Tests
 - `LoginCodeTest` (7): which roles need it, a member logs in with the password alone, the password alone does not log staff in, only the hash is stored, a code works once, 5 wrong codes end the sign-in, an expired code is refused, resend waits a minute, a trusted browser skips the code for its own account only and is forgotten after a password reset.
 - The test browser enters the code from the queued email when a staff account signs in (`TestServer::loggedIn`).
+
+## General Membership without questions (Dec 2, 2026)
+
+- **The wizard skips the Questions step for General Membership:** Personal info, Academic info, Membership type, Documents (current COR only), Review. The stepper numbers the steps 1 to 5, Back from Documents goes to Membership type, and a saved draft on the old Questions step moves on to Documents. `MembershipService::skipsQuestions()`, `nextStep()` and `previousStep()` take the application.
+- **Staff side:** the application page leaves out "Answers to the registration form" when there are none. Older General Membership applications keep showing the answers they gave.
+- **Unchanged:** the MSW Committee verifies the COR and the MSW Committee Head decides (BR-20). Positions keep their questions, grades and interviews.
+- **Tests:** `HttpWholeFlowsTest` checks that choosing General Membership goes straight to Documents and that the Questions address redirects there. `composer test`: 426 tests pass, 1 skipped. PHPStan: no errors.

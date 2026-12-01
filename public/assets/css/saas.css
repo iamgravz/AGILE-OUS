@@ -1,8 +1,5 @@
 /*
- * Enterprise SaaS look for the signed-in area (Nov 30, 2026): dense, flat and calm, in the manner of Linear, Vercel and
- * Stripe dashboards. Neutral greys carry the page; maroon is kept for the main action and the current page.
- * Everything is scoped to .app-shell, so the public site is untouched. Loaded after clean.css (partials/head.php);
- * remove that one link to go back.
+ Enterprise SaaS 
  */
 
 .app-shell {
@@ -1350,7 +1347,7 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
 }
 
 /* ==========================================================================
-   Use the whole width (Dec 1, 2026, owner's request: "maximize the space").
+   Use the whole width (Dec 1, 2026).
    Signed-in pages drop the reading-width caps on forms and page sections (components.css). Kept on purpose:
    paragraph text (80ch, readable lines), filter fields (24rem), number inputs (10rem).
    ========================================================================== */

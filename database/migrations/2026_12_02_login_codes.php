@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// The emailed sign-in code (Dec 1, 2026, owner's decision): every account except General Member enters a 6-digit code
+// The emailed sign-in code (Dec 1, 2026): every account except General Member enters a 6-digit code
 // after the password, unless the browser was trusted in the last 30 days. Two tables; the LOGIN_CODE email template
 // comes from the seeds. Safe to run twice.
 return static function (PDO $db): void {

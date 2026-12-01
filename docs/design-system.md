@@ -72,5 +72,5 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 3. Numbers on a dashboard come from `DashboardService`. Never a sample or a made-up trend.
 4. Welfare details stay on welfare screens. Dashboards show counts only, and only to roles with `welfare.view`.
 5. New CSS goes in the layer it belongs to, uses tokens, and is scoped (`.app-shell …` for signed-in pages).
-6. Signed-in pages use the whole width (owner's request, Dec 1, 2026): no width caps on forms or sections, two short fields per row on wide screens, number cards stretch, dashboard rows pack at the top and a card left alone takes the whole row. Only paragraph text (80ch) and filter fields (24rem) keep a width.
+6. Signed-in pages use the whole width (Dec 1, 2026): no width caps on forms or sections, two short fields per row on wide screens, number cards stretch, dashboard rows pack at the top and a card left alone takes the whole row. Only paragraph text (80ch) and filter fields (24rem) keep a width.
 7. Pages do not cite the Constitution and By-Laws ("Article VI, Section 2"); they state the rule itself. Citations stay in code comments and `config/` for maintainers.

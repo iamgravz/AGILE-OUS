@@ -2,7 +2,7 @@
 
 These are the changes from the project's updates that the SAD document (v1.2, October 2026) should say. The newest are first. Each names the SAD section it changes; `PROJECT_CONTEXT.md` already has them.
 
-## §5 Roles and §6 Permissions: the Administrator (December 1, 2026, owner's decision)
+## §5 Roles and §6 Permissions: the Administrator (December 1, 2026)
 
 **What changed.** A new role, **Administrator** (`admin`), runs the system itself. The MSW Committee Head is no longer the system administrator; they keep every decision about the organization's work.
 
@@ -31,7 +31,7 @@ Before this, both used `admin.users` or `admin.settings`. They got their own cod
 
 **Going live:** after the migration, create the first Administrator with `php jobs/create_user.php email First Last admin` (see `deployment.md`, step 5).
 
-## §4.7 UI design: enterprise look and navigation (December 1, 2026, owner's choice)
+## §4.7 UI design: enterprise look and navigation (December 1, 2026)
 
 This replaces the "UI G1" note below.
 
@@ -52,8 +52,9 @@ The technology stack does not change: PHP 8 views, plain CSS, vanilla JavaScript
 - **ID and certificate:** a member downloads either as a PDF or prints it, from My Account, which is now arranged in tabs. Staff can do the same from a member's record.
 - **Member records export:** Download CSV, Download PDF and Print, with the list's current filters. It needs `report.export`, and every export is written to the audit log.
 - **Applications:** opening an application goes straight to its full page, and **Next application** moves to the next one waiting for this reviewer.
+- **General Membership asks no written questions.** The applicant gives their personal and academic details and the current COR; the MSW Committee verifies the COR and the MSW Committee Head decides. The wizard goes from Membership type straight to Documents. Positions keep their questions and interviews. Older General Membership applications still show the answers they gave.
 
-## §11 Security: emailed sign-in code (December 1, 2026, owner's decision)
+## §11 Security: emailed sign-in code (December 1, 2026)
 
 - **Who:** every account except General Member (Administrator, MSW Committee Head, MSW Committee members, President, Executive Committee, committee heads). These accounts reach member records, decisions and confidential welfare cases.
 - **How:** after the right password, a 6-digit code is emailed to the account. It is stored only as a hash, works once, expires in 10 minutes and allows 5 tries; a new code can be asked for once a minute. Nobody is logged in until the code is entered.

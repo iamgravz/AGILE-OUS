@@ -121,7 +121,7 @@ return [
         'roles' => ['msw_head'],
     ],
     'eligibility.manage' => [
-        'description' => 'Manage terms, verify eligibility, decide, and use AI extraction',
+        'description' => 'Manage terms, verify eligibility and decide',
         'roles' => ['msw_head'],
     ],
     'eligibility.decide_msw_head' => [
@@ -145,7 +145,7 @@ return [
         'description' => 'Choose which positions are open for application',
         'roles' => ['msw_head'],
     ],
-    // System administration belongs to the Administrator (Dec 1, 2026, owner's decision); the MSW Committee Head keeps the
+    // System administration belongs to the Administrator (Dec 1, 2026); the MSW Committee Head keeps the
     // membership and welfare work, account approval (BR-21) and the audit log.
     'admin.users' => [
         'description' => 'Manage users and roles',

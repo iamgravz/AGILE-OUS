@@ -9,7 +9,7 @@ use App\Models\LoginCodeRepository;
 use App\Models\TrustedDeviceRepository;
 
 /**
- * The second sign-in step (Dec 1, 2026, owner's decision): after the right password, every account except General
+ * The second sign-in step (Dec 1, 2026): after the right password, every account except General
  * Member enters a 6-digit code sent to its email. These accounts reach member records, decisions and confidential
  * welfare cases, so a stolen password alone is not enough. Only the code's hash is kept, it works once, and it expires.
  *

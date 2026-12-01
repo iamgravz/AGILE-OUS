@@ -2,7 +2,7 @@
 
 Step 22, November 1, 2026. Reviewed against `docs/PROJECT_CONTEXT.md` §6, §7, §11, §13 and the OWASP Top 10 (2021).
 
-**Result:** 8 High or Medium findings, all fixed. 12 Low findings: 4 fixed, 8 open and accepted, with the reason beside each. One of the 8, the retention schedule (L-05), needs a decision from AGILE.
+**Result:** 7 High or Medium findings, all fixed. 12 Low findings: 4 fixed, 8 open and accepted, with the reason beside each. One of the 8, the retention schedule (L-05), needs a decision from AGILE.
 
 ## Findings
 
@@ -49,7 +49,7 @@ Severity: **High** = could expose confidential data or accounts as things stand 
 | Errors | With the database down: `APP_ENV=production` shows the plain page and no details, with `APP_DEBUG` on or off. `zend.exception_ignore_args` keeps arguments out of logs. |
 | CSP | `default-src 'self'` with no inline code, confirmed in a real browser with no CSP errors on every page in the suite. Previews set their own stricter policy. |
 | Secrets | `.env`, `storage/*` and `vendor/` are ignored by git. The only password in the repo is the seeded one, and seeded users are not seeded in production. |
-| Other OWASP items | Open redirect: `intended_url` is a local path only. SSRF: the AI endpoint comes from `.env`, and Dompdf has remote files off. CSV injection: `ReportService::safeCell`. Components: `composer audit` found no advisories. Timing: the dummy hash takes as long as a real one (45 ms each). Host header: links use `APP_URL`. |
+| Other OWASP items | Open redirect: `intended_url` is a local path only. SSRF: Dompdf has remote files off. CSV injection: `ReportService::safeCell`. Components: `composer audit` found no advisories. Timing: the dummy hash takes as long as a real one (45 ms each). Host header: links use `APP_URL`. |
 
 A lead that turned out fine: notifications do not poll the server, so they cannot keep a session alive past the idle timeout.
 
@@ -88,7 +88,6 @@ Roles follow §6. People without an account see their own records through a code
 | **Digital ID and certificate** | Name, member number, role, serial number | The person, once approved. MSW Head. Anyone with the QR link sees name, member number, role and validity only. |
 | **Welfare cases** | Subject, description, notes, referrals, follow-ups, resolution, file names and files, all encrypted. Guests also give a name, email and optional student number, not encrypted, because tracking matches the email. Category, priority and status are not encrypted, so the queue can filter them. | **Only the MSW Head and President** (BR-06). The submitter sees status and student-visible updates. Execomm sees counts only. The technical maintainer cannot read the text. |
 | **Eligibility** | Grades and enrollment documents, results, remarks | The officer. The MSW Head, or the President for the MSW Head's own screening (BR-10). |
-| ~~AI suggestions~~ | **Removed on Nov 23, 2026 (BR-11).** Eligibility documents are read and decided only by a person; nothing is sent to an outside AI provider. | — |
 | **Notifications and email** | Email address, name, message values | The recipient. Failed sends show on System health as counts only. |
 | **Audit log** | User, action, IP address, browser, details | MSW Head and Administrator (`audit.view`). |
 | **Reports** | Membership, recruitment and eligibility lists, and the member records export (CSV, PDF). Welfare statistics are counts only. | MSW Head (`report.export`). Every export is logged. |
@@ -124,7 +123,7 @@ Proposed schedule, for AGILE to decide (L-05). These are suggestions, not legal 
 | Guest welfare form (`welfare/guest/start.php`) | Ticks consent before the email code | Required by `GuestWelfareController` |
 | Member welfare form (`welfare/_concern_form.php`) | Ticks consent to submit | Required on submit |
 | Registration (`auth/register_password.php`) | Ticks consent to create the account | `audit_logs`, `member.registered` |
-| Eligibility documents (`eligibility/mine.php`) | Ticks consent to submit, with an AI warning if the feature is on | Required by `EligibilityController` |
+| Eligibility documents (`eligibility/mine.php`) | Ticks consent to submit | Required by `EligibilityController` |
 
 Every one links to the Privacy Notice at `/privacy`, which lists the rights under RA 10173 and the right to complain to the National Privacy Commission.
 

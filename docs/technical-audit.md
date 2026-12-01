@@ -54,7 +54,7 @@ Entry point: `public/index.php` sets security headers, starts the session, and d
 The repository root has an `.htaccess` that denies everything, so only `public/` can be served.
 
 Dependencies (`composer.json`): dompdf (PDF reports and certificates), endroid/qr-code, HTMLPurifier (content and
-email HTML), PHPMailer (SMTP), phpdotenv. The optional AI extraction and its three packages were removed in Phase 3.
+email HTML), PHPMailer (SMTP), phpdotenv.
 Dev: PHPUnit, PHPStan.
 
 Files that do not belong to the application (see C-1): `attendance/` (one spreadsheet), `banner/` (17 MB of
@@ -71,7 +71,7 @@ and possibly other personal data, against the project's own rule that real peopl
 The `banner/` and `zoom-background/` folders are design files for AGILE's social media, not part of the system.
 *Fix:* move all three folders out of the repository (keep the files locally), add them to `.gitignore`. If the
 spreadsheet holds personal data and the GitHub repository is public or shared, removing it from history needs a
-history rewrite, which is the owner's decision.
+history rewrite, which is a project decision.
 
 **H-1 (High): rubric scoring was removed, but its settings screen and code remain.**
 Rubric scoring was replaced by the MSW interviewer's assessment (`AssessmentService`), yet:
@@ -164,8 +164,6 @@ Not tested: penetration testing by a third party, and brute-force behaviour unde
 
 Findings:
 - **H-1 (database part):** `evaluations` (6 rows) and `settings.evaluation.rubric` belong to the removed rubric.
-- **L-4 (resolved):** `ai_extractions` (0 rows) and the optional AI extraction were removed in Phase 3 at the owner's
-  request (migration `2026_11_23_remove_ai_extraction`).
 
 ---
 
@@ -241,7 +239,7 @@ None during the inspection. Changes made afterward, one item at a time, each fol
 | M-3 | `config/permissions.php`, `config/menu.php`, `config/routes.php`, `CandidacyService::file()`, `MembershipService`, `RecruitmentService`, `SearchService`, two views, `docs/PROJECT_CONTEXT.md` §6, `docs/database.md`, `AccessMatrixTest`; migration `2026_11_23_permission_names` | `evaluation.view` is renamed `application.view` (same row, same grants). New `candidacy.file` guards Run for office (menu, both routes, and the service), granted to exactly the holders of `welfare.submit`. On the real database a before/after snapshot of every role's and user's permissions showed the same access. |
 | M-2 | New `app/Services/ApplicationDocumentService.php` (add, replace with versions, remove with versions, take over first-page files); `MembershipService` delegates to it; `HttpWholeFlowsTest` now also removes a draft document | Document storage lives in one class. `MembershipService`'s public methods, permission checks and staff verification are unchanged, so no controller changed. Honest result: 1,590 → 1,525 lines. The class stays large because it holds the apply wizard and staff decisions; splitting those touches every application path and is left for after the evaluation. Removing a document had no test before; it has one now. |
 | L-1 | `composer.json` (dev: phpstan/phpstan; script `analyse`), `phpstan.neon`, `README.md`; fixes in `ApplicantAccessService`, `ElectedOfficersController`, `ElectedOfficerService`, `ApplicationDocumentService`, `MembershipService`, `DashboardService`, `FileAccessPolicy`, `WelfareService`, `InterviewService`, `jobs/preflight.php` | First run found 30 issues. The 11 in `app/` and `jobs/`: no runtime bug; docblocks that did not match the code (6), a list passed to the text validator, an unused injected property, a redundant `??`, and a PHP-version check in `preflight.php` that can never fail because Composer's platform check stops earlier. The session value read by `ApplicantAccessService::current()` is now checked for shape instead of trusted. The 19 in `database/seeds` were false positives (PHPStan treats live rows of literal arrays as impossible, e.g. the `guest` row); seeders are excluded from analysis, with the reason in `phpstan.neon`. No ignore comments or baseline were used. |
-| M-6 (UI) | `public/assets/css/portal.css`, `modern.css`, `glass.css`, `landing.css`, `components.css`, `public/assets/js/landing.js`, six views in `app/Views/portal/`, `tests/PortalPagesTest.php`, `docs/PROJECT_CONTEXT.md` §12.1 | Measured against the project's own design rules (§12.1) and brought back to them, as the owner chose: decorative gradients removed (portal 13, modern 6, glass 4; the photo overlays and the allowed hero spotlight stay), glass only on the public header, top bar, dropdowns and dialogs (it had spread to tables, cards, the sidebar and the footer), no lift on hover, 8px corners instead of 12-18px, uppercase mono eyebrows instead of "// ", unused scroll-arrow CSS removed. The off-screen pause of the hero animations had stopped working when the Pause button was removed (it sat inside the button's code); it works again. The rolling notice bar is recorded in §12.1 as the owner's exception. Not yet checked in a browser. |
+| M-6 (UI) | `public/assets/css/portal.css`, `modern.css`, `glass.css`, `landing.css`, `components.css`, `public/assets/js/landing.js`, six views in `app/Views/portal/`, `tests/PortalPagesTest.php`, `docs/PROJECT_CONTEXT.md` §12.1 | Measured against the project's own design rules (§12.1) and brought back to them: decorative gradients removed (portal 13, modern 6, glass 4; the photo overlays and the allowed hero spotlight stay), glass only on the public header, top bar, dropdowns and dialogs (it had spread to tables, cards, the sidebar and the footer), no lift on hover, 8px corners instead of 12-18px, uppercase mono eyebrows instead of "// ", unused scroll-arrow CSS removed. The off-screen pause of the hero animations had stopped working when the Pause button was removed (it sat inside the button's code); it works again. The rolling notice bar is recorded in §12.1 as an exception. Not yet checked in a browser. |
 | M-6 (motion) | `app/Views/portal/landing/hero.php`, `public/assets/css/landing.css`, `public/assets/js/landing.js`, `docs/PROJECT_CONTEXT.md` §12.1 | WCAG 2.2.2 without a Pause button: the 48 s grid loop and the 28 s four-photo slideshow became a 5 s drift and one photo that settles and holds. The off-screen pause and the Pause button's leftover CSS were removed, since nothing loops any more. An earlier suggestion to stop "after one loop" was corrected before building: one loop still lasted 28 to 48 s. |
 | H-1 (tests) | `AppointmentFlowTest`, `AdministrationTest`, `LandingPageTest`, `AccessMatrixTest`, `docs/test-cases.md` (BR-05) | Tests of the removed code were removed (414 → 404); BR-05 now points to the assessment test. |
 
@@ -250,7 +248,7 @@ None during the inspection. Changes made afterward, one item at a time, each fol
 ## J. Remaining issues and risks
 
 - Everything in sections C to H until fixed.
-- **Accessibility (WCAG 2.2.2): resolved.** The owner chose to keep the hero without a Pause button, so everything on it that moves by itself now stops within 5 seconds: the grid drifts once, and one campus photo fades in from a slight zoom and holds (the four-photo slideshow is gone). People who ask for reduced motion see no motion at all.
+- **Accessibility (WCAG 2.2.2): resolved.** The hero is kept without a Pause button, so everything on it that moves by itself now stops within 5 seconds: the grid drifts once, and one campus photo fades in from a slight zoom and holds (the four-photo slideshow is gone). People who ask for reduced motion see no motion at all.
 - Real email delivery has been tested only through the queue; sending through AGILE's SMTP account needs the App
   Password in the host's `.env` and `php jobs/test_notify.php`.
 - Scheduled jobs must be set up on the host (`docs/scheduling.md`); without them, reminders and the email queue do

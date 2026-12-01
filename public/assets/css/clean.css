@@ -764,16 +764,22 @@ a.px-card:hover,
     grid-template-columns: minmax(0, 38rem);
 }
 
-/* Every Iskobot page (Log in, Forgot password, Register, Track Status, Apply, Ask for Help) shares one card width (owner's choice). */
+/* Every Iskobot page (Log in, Forgot password, Register, Track Status, Apply, Ask for Help) shares one card width. */
 .robot-stage > :is(.robot-card, form.card, .robot) {
     width: 100%;
     max-width: 28rem;
     margin-inline: auto;
 }
 
-.robot-stage > .alert {
+.robot-stage > .alert,
+.glass-stage > .container:has(.robot-stage) > .alert {
     max-width: 28rem;
     margin-inline: auto;
+}
+
+/* The message fills its box, so the close button sits at the box's edge. */
+.glass-stage > .container:has(.robot-stage) > .alert .alert__text {
+    flex: 1;
 }
 
 /* ---------- Motion ---------- */
