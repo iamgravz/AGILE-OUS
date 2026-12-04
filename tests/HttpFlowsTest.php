@@ -146,6 +146,23 @@ final class HttpFlowsTest extends TestCase
         $this->assertSame(403, $browser->post('/recruitment/vacancies/create', ['title' => 'x'])['status']);
     }
 
+    public function testTheOverviewDashboardsFollowThePeriodWithATableAndInsights(): void
+    {
+        foreach (['mswhead@agile.test', 'president@agile.test', 'execomm@agile.test'] as $email) {
+            $browser = TestServer::loggedIn($email);
+            $page = $browser->get('/dashboard?period=12')['body'];
+
+            $this->assertStringContainsString('href="?period=12" aria-current="page"', $page, $email);
+            $this->assertStringContainsString('id="dashboard-by-month"', $page, $email);
+            $this->assertStringContainsString('id="dashboard-insights"', $page, $email);
+            // Twelve months in the table, newest first, plus the total.
+            $this->assertSame(12, substr_count(explode('<tfoot>', explode('id="dashboard-by-month"', $page)[1])[0], '<th scope="row">'), $email);
+        }
+
+        // A period the page does not offer falls back to six months.
+        $this->assertStringContainsString('href="?period=6" aria-current="page"', TestServer::loggedIn('president@agile.test')->get('/dashboard?period=99')['body']);
+    }
+
     public function testTc21AMissingTokenGets419(): void
     {
         $browser = new TestServer();

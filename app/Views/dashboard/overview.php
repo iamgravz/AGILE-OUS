@@ -14,5 +14,5 @@
 <script src="<?= e(asset('js/dashboards.js')) ?>" defer></script>
 <?php $this->end() ?>
 <?= $this->partial('dashboard/_numbers', ['cards' => $dash['cards']]) ?>
-<?= $this->partial('dashboard/_charts', ['charts' => $dash['charts']]) ?>
+<?= $this->partial('dashboard/_charts', ['charts' => $dash['charts'], 'trend' => $dash['trend'] ?? null, 'insights' => $dash['insights'] ?? [], 'period' => $dash['period'] ?? 6]) ?>
 <?= $this->partial('dashboard/_overview', ['dash' => $dash]) ?>

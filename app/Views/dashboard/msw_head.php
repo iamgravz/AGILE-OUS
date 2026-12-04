@@ -21,7 +21,7 @@ $dash['cards'] = array_values(array_filter(
 <script src="<?= e(asset('js/dashboards.js')) ?>" defer></script>
 <?php $this->end() ?>
 <?= $this->partial('dashboard/_cards', ['user' => $user, 'dash' => $dash]) ?>
-<?= $this->partial('dashboard/_charts', ['charts' => $dash['charts']]) ?>
+<?= $this->partial('dashboard/_charts', ['charts' => $dash['charts'], 'trend' => $dash['trend'] ?? null, 'insights' => $dash['insights'] ?? [], 'period' => $dash['period'] ?? 6]) ?>
 <?= $this->partial('dashboard/_overview', ['dash' => $dash]) ?>
 <div class="grid grid--2 dashboard-section">
     <section class="card" aria-labelledby="dashboard-by-status">

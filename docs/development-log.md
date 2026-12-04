@@ -1761,3 +1761,12 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **Bug:** `SessionGuard` wrote the "session ended" audit entry under the signed-in user's id before ending the session. When that account no longer existed (removed while signed in, or a cookie from another copy of the system on the same host), the audit log's foreign key refused it and every page showed a database error.
 - **Fix:** the session ends first, and the entry has no user, with `account_missing` as the reason.
 - **Test:** `SecurityReviewTest::testALoginForAnAccountThatNoLongerExistsEndsWithoutAnError`.
+
+## Dashboards: period, received vs approved, month table, insights (Dec 5, 2026)
+
+- **Period switch** (3, 6 or 12 months) as links (`?period=`), so the chart, the table and the insights follow it. Anything else falls back to 6. `DashboardService::forPeriod()`, `PERIODS`.
+- **Chart:** applications received as bars, approved as a green line (`DashboardRepository::decisionsPerMonth()`). `dashboards.js` draws only this chart.
+- **Month by month:** received, approved, rejected and approval rate per month, newest first, with a total.
+- **What the numbers say:** sentences written from the same counts: change against the period before, approval rate, busiest month, applications still waiting, open welfare cases (counts only). A sentence appears only when it has numbers behind it.
+- On the MSW Committee Head's, President's and Executive Committee's dashboards (and All Modules).
+- **Test:** `HttpFlowsTest::testTheOverviewDashboardsFollowThePeriodWithATableAndInsights`.

@@ -1,4 +1,4 @@
-/* The dashboard's applications-per-month line chart, in the theme's colors. The canvas carries its own data, and the same numbers are in a table for screen readers. */
+/* The dashboard's applications chart: received as bars, approved as a line, in the theme's colors. The canvas carries its own data, and the same numbers are in the month-by-month table. */
 (() => {
     'use strict';
 
@@ -25,7 +25,7 @@
             animation: false,
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
             scales: {
                 x: { title: { display: true, text: 'Month', color: text }, ticks: { color: text }, grid: { color: 'transparent' } },
                 y: { beginAtZero: true, title: { display: true, text: `Number of ${data.unit}`, color: text }, ticks: { precision: 0, color: text }, grid: { color: grid } },
@@ -33,41 +33,25 @@
         };
     }
 
-    function dataset(data) {
+    /** Received as bars in a tint of the accent; approved, when the data has it, as a green line over them. */
+    function datasets(data) {
         const color = token('--color-link');
+        const green = token('--success');
+        const sets = [{ type: 'bar', label: 'Received', data: data.values, backgroundColor: tint(color, 55), hoverBackgroundColor: color, borderRadius: 3, maxBarThickness: 28, order: 2 }];
 
-        return { label: data.unit, data: data.values, borderColor: color, backgroundColor: tint(color, 14), borderWidth: 2, pointBackgroundColor: color, pointRadius: 3, fill: true, tension: 0.3 };
+        if (Array.isArray(data.approved)) {
+            sets.push({ type: 'line', label: 'Approved', data: data.approved, borderColor: green, backgroundColor: green, borderWidth: 2, pointRadius: 3, tension: 0.3, order: 1 });
+        }
+
+        return sets;
     }
 
     document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
         const data = JSON.parse(canvas.dataset.chart);
-        const chart = new Chart(canvas, {
-            type: 'line',
-            data: { labels: data.labels, datasets: [dataset(data)] },
+        new Chart(canvas, {
+            type: 'bar',
+            data: { labels: data.labels, datasets: datasets(data) },
             options: options(data),
-        });
-
-        // The range buttons only narrow the months already on the page.
-        const card = canvas.closest('.card');
-
-        card?.querySelectorAll('[data-chart-range]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const months = Number(button.dataset.chartRange);
-
-                chart.data.labels = data.labels.slice(-months);
-                chart.data.datasets[0].data = data.values.slice(-months);
-                chart.update();
-
-                const heading = card.querySelector('[data-chart-heading]');
-                const shown = chart.data.labels;
-                const [fromMonth, fromYear] = shown[0].split(' ');
-                const [toMonth, toYear] = shown[shown.length - 1].split(' ');
-
-                heading.textContent = `${data.title}, ${fromYear === toYear ? `${fromMonth}–${toMonth} ${toYear}` : `${fromMonth} ${fromYear}–${toMonth} ${toYear}`}`;
-                card.querySelectorAll('[data-chart-range]').forEach((other) => {
-                    other.setAttribute('aria-pressed', String(other === button));
-                });
-            });
         });
     });
 })();
