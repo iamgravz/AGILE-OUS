@@ -12,7 +12,7 @@
                     <h2 class="site-footer__heading">Contact</h2>
                     <?php /* From .env (ORG_*), not Settings: error pages use this footer and must render with the database down. */ ?>
                     <div class="site-footer__contact">
-                        <p><a href="mailto:<?= e(config('app.contact_email')) ?>"><?= e(config('app.contact_email')) ?></a></p>
+                        <p>Email: <a href="mailto:<?= e(config('app.contact_email')) ?>"><?= e(config('app.contact_email')) ?></a></p>
                         <?php if (config('app.msw_email') !== '') : ?>
                             <p><abbr title="Membership and Student Welfare Committee">MSW</abbr>: <a href="mailto:<?= e(config('app.msw_email')) ?>"><?= e(config('app.msw_email')) ?></a></p>
                         <?php endif; ?>

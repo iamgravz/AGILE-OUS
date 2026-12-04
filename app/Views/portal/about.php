@@ -1,6 +1,6 @@
 <?php
 /**
- * About AGILE: who the guild is, its Article II vision, mission and objectives, and the people who lead it.
+ * About AGILE: who the guild is, its Article II vision, mission and objectives, and the people who lead it (css/site.css).
  *
  * @var \App\Core\View $this
  * @var string $mission one commitment per line (Constitution, Article II Section 2)
@@ -17,100 +17,84 @@ $missionLines = $lines($mission);
 $objectiveLines = $lines($objectives);
 $initials = static fn (string $name): string => implode('', array_map(static fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)), array_slice(preg_split('/\s+/', trim($name)) ?: [], 0, 2)));
 $person = static function (array $officer, bool $lead = false) use ($initials): string {
-    return '<li class="px-person' . ($lead ? ' px-person--lead' : '') . '"><span class="px-avatar" aria-hidden="true">' . e($initials($officer['name'])) . '</span>'
-        . '<b>' . e($officer['name']) . '</b><span>' . e($officer['title']) . ($officer['committee'] !== '' && $officer['committee'] !== \App\Services\ElectedOfficerService::COUNCIL ? ', ' . e($officer['committee']) : '') . '</span></li>';
-};
-?>
+    $committee = $officer['committee'] !== '' && $officer['committee'] !== \App\Services\ElectedOfficerService::COUNCIL ? $officer['committee'] : '';
+
+    return '<li class="officer' . ($lead ? ' officer--lead' : '') . '"><span class="officer__initials" aria-hidden="true">' . e($initials($officer['name'])) . '</span>'
+        . '<span class="officer__text"><b class="officer__name">' . e($officer['name']) . '</b><span class="officer__title">' . e($officer['title']) . '</span>'
+        . ($committee !== '' ? '<span class="officer__committee">' . e($committee) . '</span>' : '') . '</span></li>';
+};?>
 <?php $this->start('title') ?>About<?php $this->end() ?>
 <?php $this->start('description') ?><?= e($vision !== '' ? $vision : ($missionLines[0] ?? '')) ?><?php $this->end() ?>
-<?php $this->start('head') ?><link rel="stylesheet" href="<?= e(asset('css/portal.css')) ?>"><?php $this->end() ?>
 <?php $this->start('hero') ?>
-<?= $this->partial('portal/_hero', [
-    'eyebrow' => 'about agile',
+<?= $this->partial('portal/_masthead', [
+    'kicker' => 'About AGILE',
     'title' => 'Academic Guild of IT Learners and Experts',
     'lead' => 'The BSIT student organization of the PUP Open University System: we learn together, build together, and look after each other.',
-    'stats' => [
-        [$facts['members'], 'active members'],
-        [$facts['committees'], 'standing committees'],
-        [$facts['officers'], 'officers this term'],
-        ['NALLRC', 'PUP Sta. Mesa, Manila'],
-    ],
+    'note' => "{$facts['members']} members, {$facts['committees']} standing committees and {$facts['officers']} officers this term. Based at NALLRC, PUP Sta. Mesa, Manila.",
 ]) ?>
 <?php $this->end() ?>
 
-<section class="px-section" aria-labelledby="who-we-are">
-    <header><div><p class="px-eyebrow">who we are</p><h2 id="who-we-are">What we stand for</h2></div></header>
-    <div class="px-bento">
-        <article class="px-card px-tile--vision">
-            <p class="px-eyebrow">vision</p>
-            <blockquote><?= e($vision) ?></blockquote>
-        </article>
-        <article class="px-card">
-            <p class="px-eyebrow">mission</p>
-            <?php if (count($missionLines) > 1) : ?>
-                <p>The Organization commits to:</p>
-                <ul class="px-list"><?php foreach ($missionLines as $line) : ?><li><?= e($line) ?></li><?php endforeach; ?></ul>
-            <?php else : ?>
-                <p><?= e($mission) ?></p>
-            <?php endif; ?>
-        </article>
-        <article class="px-card px-tile--gold">
-            <p class="px-eyebrow">what agile does</p>
-            <ul class="px-list">
-                <li><b>Membership</b>: member records, digital IDs and certificates for BSIT-OU students.</li>
-                <li><b>Recruitment</b>: committee positions through applications, interviews and decisions.</li>
-                <li><b>Student welfare</b>: a confidential way to ask for help.</li>
-                <li><b>News and events</b>: announcements, activities and The Source Code.</li>
-            </ul>
-        </article>
+<?php if ($vision !== '') : ?>
+    <section class="statement" aria-labelledby="vision">
+        <h2 class="directory__heading" id="vision">Our vision</h2>
+        <blockquote class="statement__text"><?= e($vision) ?></blockquote>
+    </section>
+<?php endif; ?>
+
+<div class="pillars">
+    <section aria-labelledby="mission">
+        <h2 class="directory__heading" id="mission">Our mission</h2>
+        <?php if (count($missionLines) > 1) : ?>
+            <p class="pillars__intro">The Organization commits to:</p>
+            <ol class="numbered"><?php foreach ($missionLines as $line) : ?><li><?= e($line) ?></li><?php endforeach; ?></ol>
+        <?php else : ?>
+            <p><?= e($mission) ?></p>
+        <?php endif; ?>
+    </section>
+    <section class="pillars__side" aria-labelledby="what-we-do">
+        <h2 class="directory__heading" id="what-we-do">What AGILE does</h2>
+        <dl class="duties">
+            <div><dt>Membership</dt><dd>Member records, digital IDs and certificates for BSIT-OU students.</dd></div>
+            <div><dt>Recruitment</dt><dd>Committee positions through applications, interviews and decisions.</dd></div>
+            <div><dt>Student welfare</dt><dd>A confidential way to ask for help.</dd></div>
+            <div><dt>News and events</dt><dd>Announcements, activities and The Source Code.</dd></div>
+        </dl>
+    </section>
+</div>
+
+<?php if ($objectiveLines !== []) : ?>
+    <section class="objectives" aria-labelledby="objectives">
+        <h2 class="directory__heading" id="objectives">Objectives</h2>
+        <ol class="objectives__list">
+            <?php foreach ($objectiveLines as $line) : ?><li><?= e($line) ?></li><?php endforeach; ?>
+        </ol>
+    </section>
+<?php endif; ?>
+
+<section class="people" aria-labelledby="officers">
+    <div class="people__head">
+        <h2 class="people__title" id="officers">The people behind AGILE</h2>
+        <a class="people__link" href="<?= e(route('committees')) ?>">Meet the committees <?= icon('arrow-right') ?></a>
     </div>
-
-    <?php if ($objectiveLines !== []) : ?>
-        <h3 class="px-subhead">objectives</h3>
-        <ul class="px-objectives" role="list">
-            <?php foreach ($objectiveLines as $index => $line) : ?>
-                <li class="px-card px-card--lift"><p class="px-eyebrow">(<?= e(chr(97 + $index % 26)) ?>)</p><p><?= e($line) ?></p></li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
-</section>
-
-<section class="px-section" aria-labelledby="officers">
-    <header>
-        <div><p class="px-eyebrow">officers</p><h2 id="officers">The people behind AGILE</h2></div>
-        <a class="btn btn--secondary btn--sm" href="<?= e(route('committees')) ?>">Meet the committees</a>
-    </header>
     <?php if ($officers['executive'] === [] && $officers['council'] === [] && $officers['heads'] === []) : ?>
-        <div class="px-empty">The officer list appears here once appointments are approved.</div>
+        <p class="directory__empty">The officer list appears here once appointments are approved.</p>
     <?php else : ?>
-        <?php if ($officers['executive'] !== []) : ?>
-            <h3 class="px-subhead">executive board</h3>
-            <ul class="px-people" role="list">
-                <?php foreach ($officers['executive'] as $index => $officer) : ?><?= $person($officer, $index === 0 && $officer['title'] === 'President') ?><?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-        <?php if ($officers['council'] !== []) : ?>
-            <h3 class="px-subhead">year-level council</h3>
-            <ul class="px-people" role="list">
-                <?php foreach ($officers['council'] as $officer) : ?><?= $person($officer) ?><?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-        <?php if ($officers['heads'] !== []) : ?>
-            <h3 class="px-subhead">committee heads</h3>
-            <ul class="px-people" role="list">
-                <?php foreach ($officers['heads'] as $officer) : ?><?= $person($officer) ?><?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
+        <?php foreach (['executive' => 'Executive Board', 'council' => 'Year-Level Council', 'heads' => 'Committee Heads'] as $group => $label) : ?>
+            <?php if ($officers[$group] !== []) : ?>
+                <h3 class="directory__heading"><?= e($label) ?></h3>
+                <ul class="officers" role="list">
+                    <?php foreach ($officers[$group] as $index => $officer) : ?><?= $person($officer, $group === 'executive' && $index === 0 && $officer['title'] === 'President') ?><?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        <?php endforeach; ?>
     <?php endif; ?>
 </section>
 
-<section class="px-section" aria-labelledby="reach-us">
-    <div class="px-callout">
-        <div>
-            <p class="px-eyebrow">reach us</p>
-            <h2 id="reach-us" class="px-callout__title">Visit or write to AGILE</h2>
-            <p><?= e(config('app.address')) ?> · <a href="mailto:<?= e(org_contact_email()) ?>"><?= e(org_contact_email()) ?></a></p>
-        </div>
-        <a class="btn btn--primary" href="<?= e(route('apply')) ?>">Become a member</a>
+<section class="contact-strip" aria-labelledby="reach-us">
+    <div>
+        <h2 id="reach-us" class="contact-strip__title">Visit or write to AGILE</h2>
+        <p><strong>Address:</strong> <?= e(config('app.address')) ?></p>
+        <p><strong>Email:</strong> <a href="mailto:<?= e(org_contact_email()) ?>"><?= e(org_contact_email()) ?></a></p>
     </div>
+    <a class="btn btn--gold" href="<?= e(route('apply')) ?>">Become a member</a>
 </section>

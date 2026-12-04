@@ -86,7 +86,7 @@ final class PortalController
             'author' => (new \App\Models\UserRepository())->find((int) $post['author_id']),
             'related' => $related,
             'registration' => $isEvent ? (new \App\Services\EventRegistrationService())->summary($post) : null,
-        ], 'layouts/docs');
+        ], 'layouts/public');
     }
 
     public function positions(Request $request): Response

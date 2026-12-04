@@ -16,15 +16,15 @@
  * Pages where someone submits something keep their own card and Iskobot exactly as designed: login and
  * registration, apply, Track Status, Ask for Help, Run for office. Nothing below reaches inside these.
  */
-:where(.app-main, .site-main:has(.px-hero), .docs__main) .btn:not(:where(.glass-stage, .robot-stage, .auth-page, .wizard-form, .welfare-page, .centered-page) .btn) {
+:where(.app-main, .site-main:has(:is(.masthead, .press)), .docs__main) .btn:not(:where(.glass-stage, .robot-stage, .auth-page, .wizard-form, .welfare-page, .centered-page) .btn) {
     border-radius: var(--radius-sm);
 }
 
-:where(.app-main, .site-main:has(.px-hero), .docs__main) :is(.input, .select, .textarea):not(:where(.glass-stage, .robot-stage, .auth-page, .wizard-form, .welfare-page, .centered-page) *) {
+:where(.app-main, .site-main:has(:is(.masthead, .press)), .docs__main) :is(.input, .select, .textarea):not(:where(.glass-stage, .robot-stage, .auth-page, .wizard-form, .welfare-page, .centered-page) *) {
     border-radius: var(--radius-control);
 }
 
-:where(.app-main, .site-main:has(.px-hero), .docs__main) .badge {
+:where(.app-main, .site-main:has(:is(.masthead, .press)), .docs__main) .badge {
     border-radius: var(--radius-full);
 }
 

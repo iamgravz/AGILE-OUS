@@ -75,3 +75,25 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 5. New CSS goes in the layer it belongs to, uses tokens, and is scoped (`.app-shell …` for signed-in pages).
 6. Signed-in pages use the whole width (Dec 1, 2026): no width caps on forms or sections, two short fields per row on wide screens, number cards stretch, dashboard rows pack at the top and a card left alone takes the whole row. Only paragraph text (80ch) and filter fields (24rem) keep a width.
 7. Pages do not cite the Constitution and By-Laws ("Article VI, Section 2"); they state the rule itself. Citations stay in code comments and `config/` for maintainers.
+
+## Public site (Dec 2026)
+
+The public pages have their own look in `public/assets/css/site.css`, loaded last and scoped to `.site-body`, so the signed-in area is unchanged. It reads as a PUP campus organization, not a software product.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Header | `partials/site_header.php` | Maroon bar with a 3px gold rule, white links, the current page in gold with a thick underline. "Apply" is a gold button (`.btn--gold`). One brand line: AGILE-OUS / PUP Open University System. Over the home photo it is clear until the page scrolls. |
+| Masthead | `portal/_masthead.php` | The opening of About, Committees, News, Events and Open Positions: a cream band, the page's name in a maroon tag, a large maroon title, a lead, and one plain status line with a link. No figure boxes. |
+| Directory | Committees | A numbered list (01–07), one row per committee; the whole row is the link. |
+| Nameplate | Committees | The Source Code, dark with gold double rules, set like a newspaper's name. |
+| Newsroom | News (`portal/list.php`) | Top story, then a list of stories with small photos; search and the notice board on the side. |
+| Agenda | Events (`portal/list.php`) | Grouped by month, a day block per event, an Online (blue) or Onsite (gold) label. A venue that is a link or starts with "Online" is online. |
+| Roster tables | Open Positions | Positions grouped by committee in one table, slots left and a gold Apply button on each row; vacancies with a deadline in a second table. |
+| About | `portal/about.php` | Vision as a large statement, mission numbered, objectives lettered, officers as a roster with initials (the President first and larger), contact as a maroon strip. Officers' photos are not shown: they are private uploads. |
+| Home sections | `portal/landing/*.php` | A maroon number strip under the photo, numbered join steps, positions and dated events side by side, announcements as a list, a maroon closing strip. |
+
+| Committee page | `portal/committee.php` | Masthead, a table of the positions open in it, and a side panel with who leads it. |
+| Post page | `portal/post.php` (public layout) | Masthead with the date, time or byline; the article; a side panel with event details, calendar and registration, or more posts of the same kind. |
+| Publications | `portal/list.php` | The Source Code's dark nameplate band, then the newsroom layout. |
+
+Track Status, Ask for Help and the sign-in pages keep Iskobot and their own card. The Privacy Notice keeps the documentation layout with its table of contents. `portal.css` and the `px-` classes are gone.

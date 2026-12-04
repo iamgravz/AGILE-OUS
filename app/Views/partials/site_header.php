@@ -5,7 +5,7 @@
                 <img class="brand__logo" src="<?= e(asset('img/logo-small.png')) ?>" alt="" width="48" height="48">
                 <span class="brand__text">
                     <span class="brand__name">AGILE-OUS</span>
-                    <span class="brand__tag">Academic Guild of IT Learners and Experts<br>PUP Open University System</span>
+                    <span class="brand__tag">PUP Open University System</span>
                 </span>
             </a>
             <div class="site-header__tools">
@@ -23,10 +23,10 @@
                 </ul>
                 <div class="site-nav__auth">
                     <?php if (current_user_id() === null) : ?>
-                        <a class="btn btn--ghost btn--sm" href="/login">Member log in</a>
-                        <a class="btn btn--primary btn--sm" href="/apply">Apply</a>
+                        <a class="site-nav__login" href="/login">Member log in</a>
+                        <a class="btn btn--gold btn--sm" href="/apply">Apply</a>
                     <?php else : ?>
-                        <a class="btn btn--primary btn--sm" href="/dashboard">Dashboard</a>
+                        <a class="btn btn--gold btn--sm" href="/dashboard">Dashboard</a>
                     <?php endif; ?>
                 </div>
             </nav>

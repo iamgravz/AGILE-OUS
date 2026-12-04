@@ -15,6 +15,7 @@ use App\Services\SessionGuard;
 use App\Services\WelfareService;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\RouteList;
+use Tests\Support\TestServer;
 
 /** Step 22. These keep the review's findings closed, including for routes added later. */
 final class SecurityReviewTest extends TestCase
@@ -62,6 +63,30 @@ final class SecurityReviewTest extends TestCase
         // A forced reset empties the hash.
         $this->assertSame(SessionGuard::REASON_PASSWORD_CHANGED, SessionGuard::reasonToEnd(['password_hash' => ''] + $user, $now, 1800, $print, $now));
         $this->assertSame(SessionGuard::REASON_PASSWORD_CHANGED, SessionGuard::reasonToEnd($user, $now, 1800, null, $now));
+    }
+
+    public function testALoginForAnAccountThatNoLongerExistsEndsWithoutAnError(): void
+    {
+        // A cookie from another copy of the system on the same host, or an account removed while signed in.
+        $browser = TestServer::loggedIn('member@agile.test');
+        $db = TestServer::db();
+        $userId = (int) $db->query("SELECT user_id FROM users WHERE email = 'member@agile.test'")->fetchColumn();
+        $db->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $db->exec("UPDATE users SET user_id = 999999 WHERE user_id = {$userId}");
+        $db->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+        try {
+            $page = $browser->get('/');
+            $this->assertSame(200, $page['status']);
+            $this->assertSame(302, $browser->get('/dashboard')['status'], 'The login ended.');
+            $logged = $db->query("SELECT user_id, details_json FROM audit_logs WHERE action = 'session.ended' ORDER BY log_id DESC LIMIT 1")->fetch();
+            $this->assertNull($logged['user_id']);
+            $this->assertStringContainsString('account_missing', (string) $logged['details_json']);
+        } finally {
+            $db->exec('SET FOREIGN_KEY_CHECKS = 0');
+            $db->exec("UPDATE users SET user_id = {$userId} WHERE user_id = 999999");
+            $db->exec('SET FOREIGN_KEY_CHECKS = 1');
+        }
     }
 
     public function testOneAddressCannotTryAPasswordOnManyAccounts(): void

@@ -45,13 +45,21 @@ final class SessionGuard
             return;
         }
 
+        // An account that no longer exists (removed, or a cookie from another copy of the system on the same host)
+        // cannot be named in the audit log, so the session ends first and the entry has no user.
+        if ($user === null) {
+            Session::destroy();
+        }
+
         if ($reason === self::REASON_IDLE) {
             AuditService::log('session.timeout', 'user', $userId);
         } else {
-            AuditService::log('session.ended', 'user', $userId, ['reason' => $reason]);
+            AuditService::log('session.ended', 'user', $userId, ['reason' => $user === null ? 'account_missing' : $reason]);
         }
 
-        Session::destroy();
+        if ($user !== null) {
+            Session::destroy();
+        }
         self::$ended = true;
         flash('warning', match ($reason) {
             self::REASON_IDLE => 'You were logged out because your session was idle. Please log in again.',

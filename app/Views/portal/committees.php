@@ -5,65 +5,55 @@
  * @var \App\Core\View $this
  * @var array{standing: list<array<string, mixed>>, sourceCode: array<string, mixed>|null} $cards
  * @var array{members: int, committees: int, officers: int, open: int} $facts
+ * The page is a numbered directory (css/site.css), not a grid of cards.
  */
 $hiring = count(array_filter($cards['standing'], static fn (array $c): bool => $c['slots'] > 0));
 ?>
 <?php $this->start('title') ?>Committees<?php $this->end() ?>
 <?php $this->start('description') ?>AGILE's seven standing committees and The Source Code: what each does, who leads it, and where slots are open.<?php $this->end() ?>
-<?php $this->start('head') ?><link rel="stylesheet" href="<?= e(asset('css/portal.css')) ?>"><?php $this->end() ?>
 <?php $this->start('hero') ?>
-<?= $this->partial('portal/_hero', [
-    'eyebrow' => 'committees',
+<?php $slots = array_sum(array_column($cards['standing'], 'slots')); ?>
+<?= $this->partial('portal/_masthead', [
+    'kicker' => 'Committees',
     'title' => 'Find where you fit',
     'lead' => 'Seven standing committees run AGILE day to day. Each is led by a Committee Head and a Deputy, and takes Committee Members every semester.',
-    'stats' => [
-        [$facts['committees'], 'standing committees'],
-        [$hiring, $hiring === 1 ? 'committee hiring now' : 'committees hiring now'],
-        [$facts['open'], 'slots open'],
-    ],
+    'note' => $hiring === 0 ? 'No committee is taking members right now.' : "{$hiring} of {$facts['committees']} committees are taking members this semester, with {$slots} " . ($slots === 1 ? 'slot' : 'slots') . ' open.',
+    'action' => $hiring === 0 ? null : ['See open positions', route('positions')],
 ]) ?>
 <?php $this->end() ?>
 
-<section class="px-section" aria-labelledby="standing">
-    <header>
-        <div><p class="px-eyebrow">our committees</p><h2 id="standing">Standing committees</h2></div>
-        <a class="btn btn--secondary btn--sm" href="<?= e(route('positions')) ?>">See open positions</a>
-    </header>
+<section class="directory" aria-labelledby="standing">
+    <h2 class="directory__heading" id="standing">Standing committees</h2>
     <?php if ($cards['standing'] === []) : ?>
-        <div class="px-empty">The committee list appears here once the MSW Committee adds it.</div>
+        <p class="directory__empty">The committee list appears here once the MSW Committee adds it.</p>
     <?php else : ?>
-        <ul class="px-grid" role="list">
-            <?php foreach ($cards['standing'] as $committee) : ?>
-                <li>
-                    <a class="px-card" href="<?= e(route('committees.show', ['id' => $committee['committee_id']])) ?>">
-                        <div class="px-committee__top">
-                            <?= $this->partial('portal/_committee_mark', ['name' => $committee['name']]) ?>
-                            <h3><?= e($committee['name']) ?></h3>
-                        </div>
-                        <p><?= e($committee['description']) ?></p>
-                        <span class="px-committee__foot">
-                            <span><?= $committee['head'] !== null ? 'Head: ' . e($committee['head']) : 'Head to be named' ?></span>
-                            <?php if ($committee['slots'] > 0) : ?>
-                                <span class="px-chip px-chip--gold"><?= e($committee['slots']) ?> <?= $committee['slots'] === 1 ? 'slot' : 'slots' ?> open</span>
-                            <?php else : ?>
-                                <span><?= e($committee['members']) ?> <?= $committee['members'] === 1 ? 'member' : 'members' ?></span>
-                            <?php endif; ?>
-                        </span>
-                    </a>
+        <ol class="directory__list">
+            <?php foreach ($cards['standing'] as $index => $committee) : ?>
+                <li class="directory__row">
+                    <span class="directory__number" aria-hidden="true"><?= e(sprintf('%02d', $index + 1)) ?></span>
+                    <div class="directory__body">
+                        <h3 class="directory__name"><a href="<?= e(route('committees.show', ['id' => $committee['committee_id']])) ?>"><?= e($committee['name']) ?></a></h3>
+                        <p class="directory__text"><?= e($committee['description']) ?></p>
+                        <p class="directory__meta"><?= $committee['head'] !== null ? 'Led by ' . e($committee['head']) : 'Head to be named' ?> · <?= e($committee['members']) ?> <?= $committee['members'] === 1 ? 'member' : 'members' ?></p>
+                    </div>
+                    <span class="directory__status<?= $committee['slots'] > 0 ? ' directory__status--open' : '' ?>">
+                        <?= $committee['slots'] > 0 ? e($committee['slots']) . ' ' . ($committee['slots'] === 1 ? 'slot' : 'slots') . ' open' : 'Not hiring' ?>
+                    </span>
+                    <?= icon('arrow-right', 'directory__arrow') ?>
                 </li>
             <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
-
-    <?php if ($cards['sourceCode'] !== null) : ?>
-        <?php $tsc = $cards['sourceCode']; ?>
-        <div class="px-band">
-            <?= $this->partial('portal/_committee_mark', ['name' => $tsc['name']]) ?>
-            <div>
-                <h3>The Source Code</h3>
-                <p>AGILE's student publication: writers, editors, cartoonists, photojournalists and video editors.<?= $tsc['head'] !== null ? ' Led by ' . e($tsc['head']) . '.' : '' ?></p>
-            </div>
-            <a class="btn btn--primary" href="<?= e(route('committees.show', ['id' => $tsc['committee_id']])) ?>"><?= $tsc['slots'] > 0 ? 'Join the staff' : 'Meet the staff' ?></a>
-        </div>
+        </ol>
     <?php endif; ?>
 </section>
+
+<?php if ($cards['sourceCode'] !== null) : ?>
+    <?php $tsc = $cards['sourceCode']; ?>
+    <section class="nameplate" aria-labelledby="the-source-code">
+        <div class="nameplate__text">
+            <p class="nameplate__kicker">AGILE's student publication</p>
+            <h2 class="nameplate__title" id="the-source-code">The Source Code</h2>
+            <p>Writers, editors, cartoonists, photojournalists and video editors.<?= $tsc['head'] !== null ? ' Led by ' . e($tsc['head']) . '.' : '' ?></p>
+        </div>
+        <a class="btn btn--gold" href="<?= e(route('committees.show', ['id' => $tsc['committee_id']])) ?>"><?= $tsc['slots'] > 0 ? 'Join the staff' : 'Meet the staff' ?></a>
+    </section>
+<?php endif; ?>

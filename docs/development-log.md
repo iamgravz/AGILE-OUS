@@ -1743,3 +1743,21 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **Run for office:** a message that explains the page no longer has a close button; closing it left an empty card. Only one-time (flash) messages can be closed.
 - **Tests:** `MemberRoleTest::testAnAccountMadeOnTheCommandLineCanBeMadeAMemberWithItsPosition`; `CandidaciesTest` checks the non-member message has no close button.
 - **Docs:** `README.md`, `docs/README.md`, `deployment.md`, `scheduling.md`.
+
+## Public pages get their own look (Dec 5, 2026)
+
+- **Why:** the public pages read as a SaaS template: the same eyebrow, heading and grey number boxes on every page, and grids of identical cards.
+- **New:** `public/assets/css/site.css` (scoped to `.site-body`, loaded last) and `portal/_masthead.php`. See `design-system.md`, Public site.
+- **Pages:** header on every public page; Home sections, About, Committees, News, Events and Open Positions rebuilt (directory, newsroom, agenda by month, roster tables).
+- **Fixed:** an event whose venue reads "Online (link emailed ...)" was labelled Onsite; only a web link counted as online.
+- **Contact labels:** the About contact strip shows "Address:" and "Email:", and the footer "Email:".
+- **Removed:** `portal/_committee_mark.php`, `portal/_position_card.php`, `portal/_post_card.php` and the committee card styles in `portal.css`, which nothing used any more.
+- **Also:** a committee's own page (positions table, who leads it), a post's page (moved from the documentation layout to the public one, with a side panel), and Publications (a dark nameplate; its title had been white on white).
+- **Removed as well:** `portal/_hero.php`, `portal/_post_list_item.php`, `portal/_open_position.php`, `public/assets/css/portal.css` and the `px-` rules left in `clean.css`; `modern.css` now looks for `.masthead`/`.press` instead of `.px-hero`.
+- **Tests:** `PortalPagesTest` checks the mastheads and the numbered committee directory. `composer test`: 428 tests pass, 1 skipped. PHPStan: no errors.
+
+## A login for an account that no longer exists (Dec 5, 2026)
+
+- **Bug:** `SessionGuard` wrote the "session ended" audit entry under the signed-in user's id before ending the session. When that account no longer existed (removed while signed in, or a cookie from another copy of the system on the same host), the audit log's foreign key refused it and every page showed a database error.
+- **Fix:** the session ends first, and the entry has no user, with `account_missing` as the reason.
+- **Test:** `SecurityReviewTest::testALoginForAnAccountThatNoLongerExistsEndsWithoutAnError`.

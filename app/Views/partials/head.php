@@ -18,4 +18,6 @@
 <link rel="stylesheet" href="<?= e(asset('css/clean.css')) ?>">
 <?php /* Enterprise SaaS look for the signed-in area only (scoped to .app-shell). Remove this line to go back. */ ?>
 <link rel="stylesheet" href="<?= e(asset('css/saas.css')) ?>">
+<?php /* The public site's own look: maroon header, page mastheads, directories (scoped to .site-body). */ ?>
+<link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
