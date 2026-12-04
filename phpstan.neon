@@ -10,8 +10,7 @@ parameters:
     excludePaths:
         # Templates, analysed through the tests that render them.
         - app/Views
-        # Seeded-data scripts. PHPStan narrows the literal rows of their foreach loops wrongly and reports live
-        # branches as dead (for example the 'guest' row in seed_users.php); the tests run every one of them.
+        # Reference-data scripts: plain row lists that the tests load on every run.
         - database/seeds
     bootstrapFiles:
         - app/helpers.php

@@ -51,9 +51,10 @@ Every text and background pair meets WCAG 2.2 AA (4.5:1). Check a new pair befor
 |---|---|---|
 | Page header | `layouts/dashboard.php` (`page_eyebrow`, `page_title`, `page_actions`) | Small label above a 22px title; actions on the right. Dashboards put the greeting in the title and the page's job in the label. |
 | Sidebar | `config/menu.php`, `layouts/dashboard.php`, `partials/sidebar_group.php`, `partials/sidebar_link.php`, `app.js` | Dark ink. Three sections: the MSW workspace (Overview, Membership, Recruitment and HR, Student Welfare, Academic Eligibility, Organization and Content, Reports and Analytics), System (Administration, set apart by a rule and label, folded by default), and Account at the bottom. Groups fold (remembered; the group with the current page always opens). The current page is a maroon pill, and stays lit on a record's own page (`sidebar_active_url()`, longest match). Each item has its own Lucide icon. Icon rail with tooltips on hover and keyboard focus; a drawer on phones. Items show by permission; the routes check the same permission. |
-| KPI cards | `dashboard/_numbers.php` | Four main figures as cards; any more in one "More figures" card. Real counts only. |
+| KPI cards | `dashboard/_numbers.php` | Four main figures as cards, each with its icon on the right; any more in one "More figures" card. The number is amber with "Waiting for action" when something waits, green with "Nothing waiting" at zero. Real counts only. |
 | Action required | `dashboard/_cards.php` | "Needs your action", oldest first, with how long each has waited. |
-| Charts | `dashboard/_charts.php` | Chart.js, self-hosted. Each has a "View as table" with the same numbers. |
+| Charts | `dashboard/_charts.php` | Applications per month is a Chart.js line chart (self-hosted) with "View as table". |
+| Bar lists | `dashboard/_bars.php` | A row per item: name and count, a bar under it. Shares of a whole (statuses, priorities) show a percentage; rankings (committees, welfare categories) go largest first and scroll past six rows. A row with a list behind it links to it. Bars are SVG, since the CSP blocks style attributes. |
 | Activity, events, announcements | `dashboard/_feeds.php` | Activity is the person's own notifications only, so no other role's welfare details appear. |
 | Quick actions | `dashboard/_actions.php` | Up to three, each shown only with the permission its page needs. |
 | Profile card | `partials/profile_hero.php` | My Account, a member's record, a user account. |

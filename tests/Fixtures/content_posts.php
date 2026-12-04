@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// The posts in content_post_list.php, published by the MSW Committee Head's seeded account. Outside production only.
+// The posts in content_post_list.php, published by the MSW Committee Head's test account.
 // Found again by slug, so running this twice adds nothing.
 return static function (PDO $db): void {
     $author = (int) $db->query("SELECT user_id FROM users WHERE email = 'mswhead@agile.test'")->fetchColumn();

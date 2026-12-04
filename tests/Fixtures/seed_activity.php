@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Services\EncryptionService;
 
-// Outside production only: seeded activity in every module, so each page has something to show:
+// Test activity in every module, so each page has something to show:
 // welfare cases with notes, follow-ups, referrals and resolutions; HR requests and vacancies; interviews and an
 // appointment; candidacies; officer terms; a second committee; ID requests; email drafts. Everyone is a seeded
 // account (@agile.test) and every text is made up. Each part checks for its own rows

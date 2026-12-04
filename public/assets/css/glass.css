@@ -48,23 +48,11 @@
 }
 
 /*
- * Counts carry their state instead of a decorative stripe: waiting (maroon number, a "Waiting" pill) when there is
- * something to act on, clear (muted, "Nothing waiting") at zero, plain otherwise.
+ * Counts carry their state instead of a decorative stripe: waiting ("Waiting for action") when there is something to
+ * act on, clear ("Nothing waiting") at zero, plain otherwise. Colours are in saas.css.
  */
 .app-main .stat-card {
     position: relative;
-}
-
-.stat-card__state {
-    position: absolute;
-    top: var(--space-4);
-    right: var(--space-4);
-    padding: 0.1rem 0.6rem;
-    border-radius: var(--radius-full);
-    background: var(--primary);
-    color: var(--on-primary);
-    font: 600 0.7rem/1.6 var(--font-body);
-    letter-spacing: 0.02em;
 }
 
 .stat-card--waiting .stat-card__value {
@@ -82,6 +70,3 @@
     color: var(--success-fg);
 }
 
-.stat-card--waiting .stat-card__label {
-    padding-right: 4.75rem;
-}

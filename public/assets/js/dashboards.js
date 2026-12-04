@@ -1,4 +1,4 @@
-/* Dashboard charts, in the theme's colors. Each canvas carries its own data, and the same numbers are in a table for screen readers. */
+/* The dashboard's applications-per-month line chart, in the theme's colors. The canvas carries its own data, and the same numbers are in a table for screen readers. */
 (() => {
     'use strict';
 
@@ -7,7 +7,6 @@
     }
 
     const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const made = [];
 
     Chart.defaults.font.family = token('--font-body');
 
@@ -18,54 +17,35 @@
         return `rgb(${value >> 16} ${(value >> 8) & 255} ${value & 255} / ${alpha}%)`;
     }
 
-    function options(data, area) {
+    function options(data) {
         const text = token('--color-text-muted');
         const grid = token('--color-border');
-        const axisTitle = (words) => ({ display: words !== '', text: words, color: text });
-        const count = { beginAtZero: true, title: axisTitle(`Number of ${data.unit}`), ticks: { precision: 0, color: text }, grid: { color: grid } };
-        const names = {
-            title: axisTitle(area ? 'Month' : ''),
-            ticks: {
-                color: text,
-                // Long names would be cut from the left on a phone. The table has them in full.
-                callback(value) {
-                    const label = this.getLabelForValue(value);
-
-                    return window.innerWidth < 576 && label.length > 18 ? `${label.slice(0, 17)}…` : label;
-                },
-            },
-            grid: { color: area ? 'transparent' : grid },
-        };
 
         return {
             animation: false,
             responsive: true,
             maintainAspectRatio: false,
-            indexAxis: area ? 'x' : 'y',
             plugins: { legend: { display: false } },
-            scales: area ? { x: names, y: count } : { x: count, y: names },
+            scales: {
+                x: { title: { display: true, text: 'Month', color: text }, ticks: { color: text }, grid: { color: 'transparent' } },
+                y: { beginAtZero: true, title: { display: true, text: `Number of ${data.unit}`, color: text }, ticks: { precision: 0, color: text }, grid: { color: grid } },
+            },
         };
     }
 
-    function dataset(data, area) {
+    function dataset(data) {
         const color = token('--color-link');
 
-        return area
-            ? { label: data.unit, data: data.values, borderColor: color, backgroundColor: tint(color, 14), borderWidth: 2, pointBackgroundColor: color, pointRadius: 3, fill: true, tension: 0.3 }
-            // Bars in a light tint of the accent, full colour under the pointer: quieter, as in Stripe's charts.
-            : { label: data.unit, data: data.values, backgroundColor: tint(color, 55), hoverBackgroundColor: color, borderRadius: 3, maxBarThickness: 18 };
+        return { label: data.unit, data: data.values, borderColor: color, backgroundColor: tint(color, 14), borderWidth: 2, pointBackgroundColor: color, pointRadius: 3, fill: true, tension: 0.3 };
     }
 
     document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
         const data = JSON.parse(canvas.dataset.chart);
-        const area = canvas.dataset.chartType === 'area';
         const chart = new Chart(canvas, {
-            type: area ? 'line' : 'bar',
-            data: { labels: data.labels, datasets: [dataset(data, area)] },
-            options: options(data, area),
+            type: 'line',
+            data: { labels: data.labels, datasets: [dataset(data)] },
+            options: options(data),
         });
-
-        made.push({ chart, data, area });
 
         // The range buttons only narrow the months already on the page.
         const card = canvas.closest('.card');
@@ -90,5 +70,4 @@
             });
         });
     });
-
 })();

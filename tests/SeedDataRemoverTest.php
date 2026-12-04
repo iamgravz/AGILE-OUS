@@ -55,6 +55,25 @@ final class SeedDataRemoverTest extends TestCase
         $this->assertSame($before, (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn());
     }
 
+    public function testEverySettingChangedByASeededAccountIsCleared(): void
+    {
+        $db = Database::connection();
+        $db->beginTransaction();
+
+        try {
+            $db->exec("UPDATE settings SET updated_by = (SELECT user_id FROM users WHERE email = 'mswhead@agile.test') LIMIT 3");
+            $changed = $db->query('SELECT setting_key FROM settings WHERE updated_by IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN);
+
+            $plan = (new SeedDataRemover($db))->plan(allowNoAdmin: true);
+            $cleared = array_values(array_filter($plan['clear'], static fn (array $c): bool => $c['table'] === 'settings'));
+
+            $this->assertGreaterThanOrEqual(3, count($changed));
+            $this->assertEqualsCanonicalizing($changed, $cleared[0]['ids'] ?? []);
+        } finally {
+            $db->rollBack();
+        }
+    }
+
     public function testARealApplicationDecidedByASeededAccountIsKept(): void
     {
         $this->withRealApplication(function (PDO $db, int $applicantId, int $applicationId): void {

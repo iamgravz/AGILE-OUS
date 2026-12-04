@@ -1,8 +1,9 @@
 <?php
 /**
- * The first chart with months is the area chart, with this month's count and a trend computed against the month before.
- * Each chart has the same numbers in a table, for screen readers and for reading exact values.
+ * The first chart with months is the area chart, with this month's count and a trend computed against the month before;
+ * its numbers are also in a table. The other figures are labelled bar lists (dashboard/_bars.php).
  *
+ * @var \App\Core\View $this
  * @var list<array{title: string, unit: string, labels: list<string>, values: list<int>}> $charts
  */
 $lead = null;
@@ -66,18 +67,30 @@ $table = static function (array $chart): void { ?>
         </div>
     </section>
 <?php endif; ?>
+<?php
+// The other figures are labelled bars, easier to read than a chart: rankings largest first, statuses in their order.
+$styles = [
+    'Officers by committee' => ['scale' => 'max', 'rank' => true, 'tone' => 'primary', 'icon' => 'users-round'],
+    'Welfare cases by status' => ['scale' => 'total', 'rank' => false, 'tone' => 'info', 'icon' => 'activity'],
+    'Welfare cases by category' => ['scale' => 'max', 'rank' => true, 'tone' => 'gold', 'icon' => 'hand-heart'],
+];
+?>
 <div class="chart-grid">
     <?php foreach (array_values($charts) as $index => $chart) : ?>
+        <?php $style = $styles[$chart['title']] ?? ['scale' => 'max', 'rank' => true, 'tone' => 'primary', 'icon' => 'chart']; ?>
         <section class="card" aria-labelledby="chart-title-<?= e($index) ?>">
-            <div class="card__header"><h2 class="card__title" id="chart-title-<?= e($index) ?>"><?= e($chart['title']) ?></h2></div>
+            <div class="card__header"><h2 class="card__title card__title--icon" id="chart-title-<?= e($index) ?>"><?= icon($style['icon']) ?><?= e($chart['title']) ?></h2></div>
             <div class="card__body">
                 <?php if (array_sum($chart['values']) === 0) : ?>
                     <p class="text-muted">No <?= e($chart['unit']) ?> to show yet.</p>
                 <?php else : ?>
-                    <div class="dashboard-chart">
-                        <canvas data-chart="<?= e(json_encode($chart, JSON_THROW_ON_ERROR)) ?>" role="img" aria-label="<?= e($chart['title']) ?>. The numbers are in the table below."></canvas>
-                    </div>
-                    <?php $table($chart); ?>
+                    <?php
+                    $rows = [];
+                    foreach ($chart['labels'] as $i => $name) {
+                        $rows[] = ['label' => $name, 'count' => (int) $chart['values'][$i], 'tone' => $style['tone']];
+                    }
+                    ?>
+                    <?= $this->partial('dashboard/_bars', ['rows' => $rows, 'label' => $chart['title'], 'scale' => $style['scale'], 'rank' => $style['rank']]) ?>
                 <?php endif; ?>
             </div>
         </section>

@@ -11,6 +11,7 @@ use App\Models\CommitteeRepository;
 use App\Models\CredentialRepository;
 use App\Models\MemberRepository;
 use App\Models\MembershipApplicationRepository;
+use App\Models\UserRepository;
 
 /** Member records for staff, and the Membership section of a member's own account. */
 final class MemberRecordsService
@@ -179,6 +180,51 @@ final class MemberRecordsService
             'register_url' => url('/register'),
             'link' => '/register',
         ]);
+    }
+
+    /**
+     * The member record of an officer whose account was made from the command line (jobs/create_user.php,
+     * jobs/add_member.php), such as the first MSW Committee Head, whom nobody can appoint in the app yet. With a
+     * position, the account takes that position's role. Command line only; the history names the officer themselves.
+     *
+     * @return array{member_id: int, member_no: string}
+     */
+    public function addMemberRecord(int $userId, ?int $positionId, string $reason): array
+    {
+        if (PHP_SAPI !== 'cli') {
+            throw new DomainException('Member records are made through applications and appointments.');
+        }
+
+        return Database::transaction(function () use ($userId, $positionId, $reason): array {
+            $members = new MemberRepository();
+            $user = (new UserRepository())->findWithRole($userId) ?? throw new DomainException('There is no account with that email.');
+
+            if ($members->findByUser($userId) !== null) {
+                throw new DomainException('This account is already a member.');
+            }
+
+            if ((string) ($user['student_no'] ?? '') === '') {
+                throw new DomainException('A member needs a student number. This account has none.');
+            }
+
+            $memberNo = $members->nextMemberNo((int) date('Y'));
+            $memberId = $members->insert([
+                'user_id' => $userId,
+                'member_no' => $memberNo,
+                'membership_type' => 'general',
+                'status' => 'active',
+                'joined_at' => date('Y-m-d'),
+                'registered_at' => date('Y-m-d H:i:s'),
+            ]);
+            $members->addHistory($memberId, null, 'General Member', $reason, $userId);
+            AuditService::log('member.created', 'member', $memberId, ['user_id' => $userId, 'source' => 'cli']);
+
+            if ($positionId !== null) {
+                (new MembershipService())->changeRole($memberId, $positionId, $reason, $userId);
+            }
+
+            return ['member_id' => $memberId, 'member_no' => $memberNo];
+        });
     }
 
     /** MSW Committee Head only. Also issues credentials to a seeded or older member who has none. */

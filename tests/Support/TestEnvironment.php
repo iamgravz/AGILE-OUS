@@ -74,10 +74,18 @@ final class TestEnvironment
         }
     }
 
+    /** Builds the database the way a real installation does, then adds the made-up people in tests/Fixtures/. */
     private static function rebuild(string $name): void
     {
+        self::runScript('database/setup.php', ['--fresh'], $name);
+        self::runScript('tests/Fixtures/load.php', [], $name);
+    }
+
+    /** @param list<string> $arguments */
+    private static function runScript(string $script, array $arguments, string $name): void
+    {
         $process = proc_open(
-            [PHP_BINARY, '-d', 'variables_order=EGPCS', Config::basePath('database/setup.php'), '--fresh'],
+            [PHP_BINARY, '-d', 'variables_order=EGPCS', Config::basePath($script), ...$arguments],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             Config::basePath(),
@@ -85,7 +93,7 @@ final class TestEnvironment
         );
 
         if (!is_resource($process)) {
-            throw new RuntimeException('Could not start database/setup.php.');
+            throw new RuntimeException("Could not start {$script}.");
         }
 
         $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);

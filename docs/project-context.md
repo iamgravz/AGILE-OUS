@@ -39,7 +39,7 @@ Seven modules:
 5. **Business rules live in `app/Services`**, never in controllers or views. Controllers: validate input → call service → render/redirect.
 6. **Every sensitive action is audit-logged** via `AuditService::log()`.
 7. **Every status change goes through the allowed transitions** in §8. Invalid transition = exception, not a silent update.
-8. **No fake data in production code.** Seeded data only in `database/seeds/`.
+8. **No fake data in production code.** `database/seeds/` holds reference data only; made-up people for the tests live in `tests/Fixtures/`.
 9. **At the end of every step**, `docs/development-log.md` records what was built, the files touched, how to test and known issues.
 10. **Ambiguous requirements are confirmed with AGILE** before they are built.
 11. **Every screen follows §12.1** (design direction). Never use the patterns in its Avoid list, even if they seem "modern".
@@ -78,8 +78,8 @@ Seven modules:
 /jobs                send_email_queue.php, close_vacancies.php, role_expiration_reminders.php, interview_reminders.php,
                      welfare_followups.php, eligibility_reminders.php, application_reminders.php, backup_database.php
 /storage             uploads/, credentials/, mail/, logs/, backups/, cache/   ← NOT web-accessible
-/database            schema.sql, migrations/, seeds/
-/tests               PHPUnit tests + docs/test-cases.md
+/database            schema.sql, migrations/, seeds/ (reference data only)
+/tests               PHPUnit tests, Fixtures/ (made-up test data) + docs/test-cases.md
 /docs                project-context.md, development-log.md
 .env / .env.example  secrets (DB, APP_KEY, ENCRYPTION_KEY, MAIL_*), .env is git-ignored
 ```

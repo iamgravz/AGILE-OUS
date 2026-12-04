@@ -37,7 +37,7 @@ final class SeedDataRemover
         'appointments.application_id', 'appointments.member_id', 'welfare_cases.user_id', 'case_notes.case_id',
         'referrals.case_id', 'case_followups.case_id', 'case_resolutions.case_id', 'welfare_case_history.case_id',
         'welfare_attachments.case_id', 'notifications.user_id', 'eligibility_screenings.member_id',
-        'eligibility_documents.screening_id', 'eligibility_reviews.screening_id', 'vacancies.request_id', 'officer_terms.member_id', 'election_candidacies.user_id', 'member_committees.member_id', 'credential_requests.member_id', 'applicant_assessments.application_id', 'event_registrations.member_id', 'notification_preferences.user_id', 'document_versions.document_id', 'service_requests.user_id', 'service_request_messages.request_id'];
+        'eligibility_documents.screening_id', 'eligibility_reviews.screening_id', 'vacancies.request_id', 'officer_terms.member_id', 'election_candidacies.user_id', 'member_committees.member_id', 'credential_requests.member_id', 'applicant_assessments.application_id', 'event_registrations.member_id', 'notification_preferences.user_id', 'document_versions.document_id', 'service_requests.user_id', 'service_request_messages.request_id', 'login_codes.user_id', 'trusted_devices.user_id'];
 
     /** Columns that record who did something. Any other link not listed here must not point to a removed row. */
     private const ACTOR_COLUMNS = ['approved_by', 'decided_by', 'changed_by', 'verified_by', 'evaluator_id',
@@ -230,7 +230,7 @@ final class SeedDataRemover
 
         foreach ($clear as $entry) {
             // A row that is removed anyway needs no clearing.
-            $ids = array_values(array_filter(array_keys($entry['ids']), static fn (int $id): bool => !isset($delete[$entry['table']][$id])));
+            $ids = array_values(array_filter(array_keys($entry['ids']), static fn (int|string $id): bool => !isset($delete[$entry['table']][$id])));
 
             if ($ids !== []) {
                 $clearList[] = ['table' => $entry['table'], 'column' => $entry['column'], 'ids' => $ids];
@@ -389,7 +389,7 @@ final class SeedDataRemover
     /**
      * @param array{table: string, column: string} $fk
      * @param list<int> $parentIds
-     * @return list<int>
+     * @return list<int|string> Numbers for numeric keys; text keys (settings.setting_key) are kept as text.
      */
     private function rowsReferencing(array $fk, string $pk, array $parentIds): array
     {
@@ -399,7 +399,7 @@ final class SeedDataRemover
             $marks = implode(',', array_fill(0, count($chunk), '?'));
 
             foreach ($this->column("SELECT `{$pk}` FROM `{$fk['table']}` WHERE `{$fk['column']}` IN ({$marks})", $chunk) as $value) {
-                $ids[] = (int) $value;
+                $ids[] = is_numeric($value) ? (int) $value : (string) $value;
             }
         }
 

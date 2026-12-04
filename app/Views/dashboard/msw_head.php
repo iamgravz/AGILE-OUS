@@ -25,7 +25,7 @@ $dash['cards'] = array_values(array_filter(
 <?= $this->partial('dashboard/_overview', ['dash' => $dash]) ?>
 <div class="grid grid--2 dashboard-section">
     <section class="card" aria-labelledby="dashboard-by-status">
-        <div class="card__header"><h2 class="card__title" id="dashboard-by-status">Applications by status</h2></div>
+        <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-by-status"><?= icon('clipboard-check') ?>Applications by status</h2><span class="card__hint">Click a status to open the list</span></div>
         <div class="card__body">
             <?php if ($dash['applicationStatuses'] === []) : ?>
                 <p class="text-muted">No applications yet.</p>
@@ -37,12 +37,12 @@ $dash['cards'] = array_values(array_filter(
                     $parts[] = ['label' => status_label($status), 'count' => (int) $count, 'tone' => $tones[$status] ?? 'neutral', 'url' => route('applications') . '?status=' . $status];
                 }
                 ?>
-                <?= $this->partial('dashboard/_breakdown', ['parts' => $parts, 'label' => 'Applications by status']) ?>
+                <?= $this->partial('dashboard/_bars', ['rows' => $parts, 'label' => 'Applications by status']) ?>
             <?php endif; ?>
         </div>
     </section>
     <section class="card" aria-labelledby="dashboard-interviews">
-        <div class="card__header"><h2 class="card__title" id="dashboard-interviews">Interviews this week</h2></div>
+        <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-interviews"><?= icon('calendar-check') ?>Interviews this week</h2></div>
         <div class="card__body">
             <?php if ($dash['interviews'] === []) : ?>
                 <p class="text-muted">No interviews this week.</p>

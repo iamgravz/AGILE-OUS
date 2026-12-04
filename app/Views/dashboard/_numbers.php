@@ -8,6 +8,20 @@
 $statuses = $applicationStatuses ?? [];
 $totalApplications = array_sum($statuses);
 $shares = ['New applications', 'Under review'];
+// One icon per figure, so a card can be found at a glance. A label not listed here gets the chart icon.
+$icons = [
+    'Applications this month' => 'inbox', 'Members' => 'users', 'Active officers' => 'award',
+    'Applications being processed' => 'clipboard', 'Open vacancies' => 'briefcase', 'Slots filled' => 'user-check',
+    'Welfare cases not closed' => 'hand-heart', 'Applications to decide' => 'clipboard-check',
+    'IDs and certificates to approve' => 'id-card', 'New accounts to approve' => 'user-check',
+    'HR requests to decide' => 'users-round', 'Appointments to approve' => 'calendar-check',
+    'Content to approve' => 'megaphone', 'Failed emails' => 'mail', 'Emails that failed' => 'mail',
+    'New applications' => 'inbox', 'Under review' => 'eye', 'Waitlisted' => 'list',
+    'Documents to verify' => 'file-check', 'Interviews this week' => 'calendar', 'Appointments to prepare' => 'calendar-check',
+    'HR requests waiting' => 'send', 'HR requests returned to me' => 'inbox', 'My open vacancies' => 'briefcase',
+    'My welfare cases' => 'hand-heart', 'Open positions' => 'briefcase', 'Active accounts' => 'users',
+    'Locked accounts' => 'lock', 'Scheduled jobs late' => 'activity',
+];
 ?>
 <?php
 // The four main figures are cards; any more go in one "More figures" card after them, so a busy role's page stays calm.
@@ -22,9 +36,12 @@ $more = array_slice($cards, 4);
             $state = isset($card['previous']) ? 'count' : ((int) $card['value'] === 0 ? 'clear' : (isset($card['url']) ? 'waiting' : 'count'));
             ?>
             <div class="stat-card stat-card--<?= e($state) ?>">
-                <p class="stat-card__label"><?= e($card['label']) ?></p>
-                <?php if ($state === 'waiting') : ?><span class="stat-card__state">Waiting</span><?php endif; ?>
+                <div class="stat-card__top">
+                    <p class="stat-card__label"><?= e($card['label']) ?></p>
+                    <span class="stat-card__icon"><?= icon($icons[$card['label']] ?? 'chart') ?></span>
+                </div>
                 <p class="stat-card__value"><?= e($card['value']) ?></p>
+                <?php if ($state === 'waiting') : ?><p class="stat-card__sub stat-card__sub--waiting">Waiting for action</p><?php endif; ?>
                 <?php if (isset($card['previous'])) : ?>
                     <?php $change = (int) $card['value'] - (int) $card['previous']; ?>
                     <p class="stat-card__compare">

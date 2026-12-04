@@ -42,7 +42,7 @@ This replaces the "UI G1" note below.
   - System holds Administration, set apart and folded by default.
   - Groups fold, the current page is highlighted, and on phones the sidebar becomes a drawer.
   - Each person sees only the items their permissions allow, and every route checks the same permission.
-- **Dashboards:** a greeting, an "action center" of what waits for the person (oldest first), four main figures, breakdowns, charts with a "View as table" option, and up to three quick actions. Each role has its own dashboard; the Administrator's shows accounts, late scheduled jobs and failed emails, never welfare details.
+- **Dashboards:** a greeting, an "action center" of what waits for the person (oldest first), four main figures with icons, labelled bar lists, a monthly line chart with a "View as table" option, and up to three quick actions. Each role has its own dashboard; the Administrator's shows accounts, late scheduled jobs and failed emails, never welfare details.
 - **Accessibility:** every text and background pair meets WCAG 2.2 AA (4.5:1), status is shown with text as well as colour, and motion stops for reduced-motion users.
 
 The technology stack does not change: PHP 8 views, plain CSS, vanilla JavaScript and self-hosted Chart.js and fonts, with no build step and nothing loaded from another site.
