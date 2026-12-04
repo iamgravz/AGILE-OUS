@@ -141,6 +141,18 @@ final class DashboardRepository
         );
     }
 
+    /** @return array<string, int> Y-m => applications decided with $status (approved or rejected), from $from on. */
+    public function decisionsPerMonth(string $from, string $status): array
+    {
+        return $this->pairs(
+            "SELECT DATE_FORMAT(decided_at, '%Y-%m') AS month, COUNT(*)
+             FROM membership_applications
+             WHERE status = ? AND decided_at IS NOT NULL AND decided_at >= ?
+             GROUP BY month",
+            [$status, $from]
+        );
+    }
+
     /** Applications submitted from $from up to $to (inclusive), for a month-to-date comparison. */
     public function applicationsSubmittedBetween(string $from, string $to): int
     {

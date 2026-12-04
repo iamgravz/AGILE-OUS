@@ -1,11 +1,18 @@
 <?php
 /**
- * The first chart with months is the area chart, with this month's count and a trend computed against the month before;
- * its numbers are also in a table. The other figures are labelled bar lists (dashboard/_bars.php).
+ * Applications per month leads: bars for received with a line for approved, a period switch (3, 6 or 12 months, as
+ * links so the table and insights follow), a month-by-month table and plain-language insights from the same counts.
+ * The other figures are labelled bar lists (dashboard/_bars.php).
  *
  * @var \App\Core\View $this
  * @var list<array{title: string, unit: string, labels: list<string>, values: list<int>}> $charts
+ * @var array{received: array<string, int>, approved: array<string, int>, rejected: array<string, int>, previousReceived: int}|null $trend
+ * @var list<array{tone: string, text: string}> $insights
+ * @var int $period months shown
  */
+$trend ??= null;
+$insights ??= [];
+$period ??= 6;
 $lead = null;
 foreach ($charts as $index => $chart) {
     if ($chart['title'] === 'Applications per month') {
@@ -13,19 +20,6 @@ foreach ($charts as $index => $chart) {
         unset($charts[$index]);
     }
 }
-$table = static function (array $chart): void { ?>
-    <details class="dashboard-chart__table">
-        <summary>View as table<span class="sr-only"> for <?= e($chart['title']) ?></span></summary>
-        <table class="table">
-            <caption class="sr-only"><?= e($chart['title']) ?></caption>
-            <tbody>
-                <?php foreach ($chart['labels'] as $i => $label) : ?>
-                    <tr><th scope="row"><?= e($label) ?></th><td class="num"><?= e($chart['values'][$i]) ?></td></tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </details>
-<?php };
 ?>
 <?php if ($lead !== null) : ?>
     <?php
@@ -43,11 +37,12 @@ $table = static function (array $chart): void { ?>
     ?>
     <section class="card dashboard-section" aria-labelledby="chart-title-lead">
         <div class="card__header">
-            <h2 class="card__title" id="chart-title-lead" data-chart-heading><?= e($lead['title'] . ', ' . $range) ?></h2>
-            <div class="segmented" role="group" aria-label="Months shown">
-                <button type="button" class="segmented__item" data-chart-range="3" aria-pressed="false">3 months</button>
-                <button type="button" class="segmented__item" data-chart-range="6" aria-pressed="true">6 months</button>
-            </div>
+            <h2 class="card__title" id="chart-title-lead">Applications received and approved, <?= e($range) ?></h2>
+            <nav class="segmented" aria-label="Period shown">
+                <?php foreach (\App\Services\DashboardService::PERIODS as $months) : ?>
+                    <a class="segmented__item" href="?period=<?= e($months) ?>"<?= $months === $period ? ' aria-current="page"' : '' ?>><?= e($months) ?> months</a>
+                <?php endforeach; ?>
+            </nav>
         </div>
         <div class="card__body">
             <p class="chart-card__figure">
@@ -58,14 +53,67 @@ $table = static function (array $chart): void { ?>
                     <span class="chip chip--flat">No change</span>
                 <?php endif; ?>
             </p>
-            <p class="chart-card__note">In <?= e($currentLabel) ?>, the last full month, compared with <?= e($previous) ?> in <?= e($previousLabel) ?></p>
+            <p class="chart-card__note">Received in <?= e($currentLabel) ?>, the last full month, compared with <?= e($previous) ?> in <?= e($previousLabel) ?></p>
             <div class="dashboard-chart">
-                <canvas data-chart="<?= e(json_encode($lead, JSON_THROW_ON_ERROR)) ?>" data-chart-type="area" role="img" aria-label="<?= e($lead['title']) ?>. The numbers are in the table below."></canvas>
+                <canvas data-chart="<?= e(json_encode($lead, JSON_THROW_ON_ERROR)) ?>" data-chart-type="combo" role="img" aria-label="Applications received and approved per month. The numbers are in the table below."></canvas>
             </div>
-            <p class="chart-legend"><?= e(ucfirst($lead['unit'])) ?> received</p>
-            <?php $table($lead); ?>
+            <p class="chart-legend"><span class="chart-legend__key chart-legend__key--bar"></span>Received <span class="chart-legend__key chart-legend__key--line"></span>Approved</p>
         </div>
     </section>
+    <?php if ($trend !== null) : ?>
+        <div class="grid grid--2 dashboard-section">
+            <section class="card" aria-labelledby="dashboard-by-month">
+                <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-by-month"><?= icon('list') ?>Month by month</h2></div>
+                <div class="card__body">
+                    <div class="table-wrap">
+                        <table class="table table--compact">
+                            <thead><tr><th scope="col">Month</th><th scope="col" class="num">Received</th><th scope="col" class="num">Approved</th><th scope="col" class="num">Rejected</th><th scope="col" class="num">Approval rate</th></tr></thead>
+                            <tbody>
+                                <?php foreach (array_reverse(array_keys($trend['received'])) as $month) : ?>
+                                    <?php $decided = $trend['approved'][$month] + $trend['rejected'][$month]; ?>
+                                    <tr>
+                                        <th scope="row"><?= e($month) ?></th>
+                                        <td class="num"><?= e($trend['received'][$month]) ?></td>
+                                        <td class="num"><?= e($trend['approved'][$month]) ?></td>
+                                        <td class="num"><?= e($trend['rejected'][$month]) ?></td>
+                                        <td class="num"><?= $decided === 0 ? '–' : e(round($trend['approved'][$month] / $decided * 100)) . '%' ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                            <tfoot>
+                                <?php $decidedAll = array_sum($trend['approved']) + array_sum($trend['rejected']); ?>
+                                <tr>
+                                    <th scope="row">Total</th>
+                                    <td class="num"><?= e(array_sum($trend['received'])) ?></td>
+                                    <td class="num"><?= e(array_sum($trend['approved'])) ?></td>
+                                    <td class="num"><?= e(array_sum($trend['rejected'])) ?></td>
+                                    <td class="num"><?= $decidedAll === 0 ? '–' : e(round(array_sum($trend['approved']) / $decidedAll * 100)) . '%' ?></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="dashboard-insights">
+                <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-insights"><?= icon('activity') ?>What the numbers say</h2></div>
+                <div class="card__body">
+                    <?php if ($insights === []) : ?>
+                        <p class="text-muted">Insights appear here once applications come in.</p>
+                    <?php else : ?>
+                        <ul class="insights">
+                            <?php foreach ($insights as $insight) : ?>
+                                <li class="insights__item insights__item--<?= e($insight['tone']) ?>">
+                                    <?= icon(['up' => 'arrow-up', 'down' => 'arrow-down', 'alert' => 'alert', 'info' => 'info'][$insight['tone']] ?? 'info') ?>
+                                    <span><?= e($insight['text']) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <p class="insights__note">Written from the counts on this page, for the last <?= e($period) ?> months.</p>
+                    <?php endif; ?>
+                </div>
+            </section>
+        </div>
+    <?php endif; ?>
 <?php endif; ?>
 <?php
 // The other figures are labelled bars, easier to read than a chart: rankings largest first, statuses in their order.

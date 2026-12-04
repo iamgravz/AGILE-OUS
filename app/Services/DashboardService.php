@@ -20,8 +20,21 @@ final class DashboardService
 {
     private const ACKNOWLEDGE_HOURS = 24;
 
+    /** The periods the overview dashboards offer, in months. */
+    public const PERIODS = [3, 6, 12];
+
+    private int $months = 6;
+
     public function __construct(private readonly DashboardRepository $data = new DashboardRepository())
     {
+    }
+
+    /** The months the trend, the monthly table and the insights cover. Anything not in PERIODS keeps the default. */
+    public function forPeriod(int $months): self
+    {
+        $this->months = in_array($months, self::PERIODS, true) ? $months : 6;
+
+        return $this;
     }
 
     /** @return array<string, mixed> What every dashboard shows, plus the sections for this user's role. */
@@ -66,7 +79,7 @@ final class DashboardService
 
         $applications = $this->data->applicationsByStatus();
         $welfare = $this->data->welfareByStatus();
-        $months = $this->lastSixMonths();
+        $trend = $this->trend();
         // Month to date against the same stretch of last month (Dec 1 to now against Nov 1 to the same day and time),
         // so early in a month the figure is not set against a whole month. Real counts, never an invented trend.
         $now = time();
@@ -89,8 +102,11 @@ final class DashboardService
                 ['label' => 'Welfare cases not closed', 'value' => array_sum($welfare) - ($welfare['closed'] ?? 0)],
             ],
             'eligibility' => $this->eligibilityProgress(),
+            'period' => $this->months,
+            'trend' => $trend,
+            'insights' => $this->insights($trend, $applications, $welfare),
             'charts' => [
-                $this->chart('Applications per month', 'applications', $months),
+                $this->chart('Applications per month', 'applications', $trend['received']) + ['approved' => array_values($trend['approved'])],
                 $this->chart('Officers by committee', 'members', $this->data->membersByCommittee()),
                 $this->chart('Welfare cases by status', 'cases', $this->labelled($welfare, WelfareService::STATUSES)),
                 $this->chart('Welfare cases by category', 'cases', $this->data->welfareByCategory()),
@@ -242,6 +258,9 @@ final class DashboardService
             'welfareQueue' => $welfareQueue,
             'eligibility' => $overview['eligibility'],
             'charts' => $overview['charts'],
+            'period' => $overview['period'],
+            'trend' => $overview['trend'],
+            'insights' => $overview['insights'],
         ];
     }
 
@@ -369,18 +388,87 @@ final class DashboardService
     }
 
     /** @return array<string, int> "Oct 2026" => count, with empty months kept. */
-    private function lastSixMonths(): array
+    /**
+     * Received, approved and rejected applications for each of the last $this->months months, this month included.
+     *
+     * @return array{received: array<string, int>, approved: array<string, int>, rejected: array<string, int>, previousReceived: int}
+     */
+    private function trend(): array
     {
-        $first = strtotime(date('Y-m-01') . ' -5 months');
-        $counts = $this->data->applicationsPerMonth(date('Y-m-d 00:00:00', $first));
-        $months = [];
+        $first = (int) strtotime(date('Y-m-01') . ' -' . ($this->months - 1) . ' months');
+        $from = date('Y-m-d 00:00:00', $first);
+        $counts = [
+            'received' => $this->data->applicationsPerMonth($from),
+            'approved' => $this->data->decisionsPerMonth($from, 'approved'),
+            'rejected' => $this->data->decisionsPerMonth($from, 'rejected'),
+        ];
+        $trend = ['received' => [], 'approved' => [], 'rejected' => []];
 
-        for ($i = 0; $i < 6; $i++) {
-            $month = strtotime('+' . $i . ' months', $first);
-            $months[date('M Y', $month)] = $counts[date('Y-m', $month)] ?? 0;
+        for ($i = 0; $i < $this->months; $i++) {
+            $month = (int) strtotime('+' . $i . ' months', $first);
+
+            foreach ($counts as $series => $byMonth) {
+                $trend[$series][date('M Y', $month)] = $byMonth[date('Y-m', $month)] ?? 0;
+            }
         }
 
-        return $months;
+        // The same number of months just before, for "up or down from the period before".
+        $before = date('Y-m-d 00:00:00', (int) strtotime(date('Y-m-01') . ' -' . (2 * $this->months - 1) . ' months'));
+        $trend['previousReceived'] = $this->data->applicationsSubmittedBetween($before, date('Y-m-d H:i:s', $first - 1));
+
+        return $trend;
+    }
+
+    /**
+     * Plain sentences written from the same counts the page shows. A sentence only appears when it has real numbers
+     * behind it; welfare is counts only, never a case.
+     *
+     * @param array{received: array<string, int>, approved: array<string, int>, rejected: array<string, int>, previousReceived: int} $trend
+     * @param array<string, int> $applications by status
+     * @param array<string, int> $welfare by status
+     * @return list<array{tone: string, text: string}> tone: up, down, alert or info
+     */
+    private function insights(array $trend, array $applications, array $welfare): array
+    {
+        $insights = [];
+        $period = $this->months . ' months';
+        $received = array_sum($trend['received']);
+        $approved = array_sum($trend['approved']);
+        $rejected = array_sum($trend['rejected']);
+        $before = $trend['previousReceived'];
+
+        if ($received > 0 && $before > 0) {
+            $change = (int) round(($received - $before) / $before * 100);
+            $insights[] = $change === 0
+                ? ['tone' => 'info', 'text' => "Applications held steady: {$received} in the last {$period}, the same as the {$period} before."]
+                : ['tone' => $change > 0 ? 'up' : 'down', 'text' => sprintf('Applications %s %d%% in the last %s: %d, against %d the %s before.', $change > 0 ? 'rose' : 'fell', abs($change), $period, $received, $before, $period)];
+        } elseif ($received > 0) {
+            $insights[] = ['tone' => 'up', 'text' => "{$received} " . ($received === 1 ? 'application' : 'applications') . " came in during the last {$period}, and none the {$period} before."];
+        }
+
+        if ($approved + $rejected > 0) {
+            $rate = (int) round($approved / ($approved + $rejected) * 100);
+            $insights[] = ['tone' => 'info', 'text' => "{$rate}% of decided applications were approved: {$approved} approved, {$rejected} rejected."];
+        }
+
+        if ($received > 0) {
+            $busiest = array_search(max($trend['received']), $trend['received'], true);
+            $insights[] = ['tone' => 'info', 'text' => "The busiest month was {$busiest}, with " . max($trend['received']) . ' ' . (max($trend['received']) === 1 ? 'application.' : 'applications.')];
+        }
+
+        $waiting = $this->sum($applications, ['submitted', 'under_review']);
+
+        if ($waiting > 0) {
+            $insights[] = ['tone' => 'alert', 'text' => "{$waiting} " . ($waiting === 1 ? 'application is' : 'applications are') . ' still waiting to be reviewed or decided.'];
+        }
+
+        $openCases = array_sum($welfare) - ($welfare['closed'] ?? 0) - ($welfare['resolved'] ?? 0);
+
+        if ($openCases > 0) {
+            $insights[] = ['tone' => 'info', 'text' => "{$openCases} welfare " . ($openCases === 1 ? 'case is' : 'cases are') . ' open (counts only).'];
+        }
+
+        return $insights;
     }
 
     /**

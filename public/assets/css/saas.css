@@ -1509,3 +1509,92 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
         grid-column: span 3;
     }
 }
+
+/* ---------- Period switch, combined chart legend and insights (dashboard/_charts.php) ---------- */
+
+.app-shell a.segmented__item {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.app-shell .segmented__item[aria-current="page"] {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    font-weight: 500;
+}
+
+.app-shell .chart-legend:has(.chart-legend__key)::before {
+    display: none;
+}
+
+.app-shell .chart-legend__key {
+    display: inline-block;
+    width: 0.875rem;
+    margin-left: var(--space-2);
+}
+
+.app-shell .chart-legend__key:first-child {
+    margin-left: 0;
+}
+
+.app-shell .chart-legend__key--bar {
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--color-link);
+    opacity: 0.55;
+}
+
+.app-shell .chart-legend__key--line {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--success);
+}
+
+.app-shell .insights {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-shell .insights__item {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.app-shell .insights__item .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.375rem;
+    border-radius: var(--saas-radius-sm, 6px);
+    background: var(--info-bg);
+    color: var(--info-fg);
+}
+
+.app-shell .insights__item--up .icon {
+    background: var(--success-bg);
+    color: var(--success-fg);
+}
+
+.app-shell .insights__item--down .icon {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+}
+
+.app-shell .insights__item--alert .icon {
+    background: var(--warning-bg);
+    color: var(--warning-fg);
+}
+
+.app-shell .insights__note {
+    margin: var(--space-4) 0 0;
+    color: var(--saas-muted);
+    font-size: 0.75rem;
+}
