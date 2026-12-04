@@ -9,6 +9,7 @@ use App\Models\MemberRepository;
 use App\Models\UserRepository;
 use App\Services\CredentialService;
 use App\Services\FileAccessPolicy;
+use App\Services\MemberRecordsService;
 use App\Services\MembershipService;
 use App\Services\RbacService;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -285,6 +286,37 @@ final class MemberRoleTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         CredentialService::path('../uploads/secret.pdf');
+    }
+
+    public function testAnAccountMadeOnTheCommandLineCanBeMadeAMemberWithItsPosition(): void
+    {
+        $this->inRollback(function (): void {
+            $auth = new \App\Services\AuthService();
+            $userId = $auth->createAccount('first.head@example.com', 'First', 'Head', 'msw_head', '2026-99901-OU-0');
+            $position = (new \App\Models\PositionRepository())->findByTitle('Committee Head', self::MSW);
+            $this->assertNotNull($position);
+
+            $made = (new MemberRecordsService())->addMemberRecord($userId, (int) $position['position_id'], 'First MSW Committee Head.');
+
+            $member = (new MemberRepository())->findByUser($userId);
+            $this->assertSame($made['member_id'], (int) $member['member_id']);
+            $this->assertSame('officer', $member['membership_type']);
+            $this->assertSame((int) $position['position_id'], (int) $member['position_id']);
+            $this->assertSame('msw_head', (new UserRepository())->findWithRole($userId)['role_slug']);
+            $head = Database::connection()->query("SELECT head_user_id FROM committees WHERE name = '" . self::MSW . "'")->fetchColumn();
+            $this->assertSame($userId, (int) $head);
+
+            try {
+                (new MemberRecordsService())->addMemberRecord($userId, null, 'Again.');
+                $this->fail('A second member record was made.');
+            } catch (DomainException $exception) {
+                $this->assertStringContainsString('already a member', $exception->getMessage());
+            }
+
+            $admin = $auth->createAccount('it.person@example.com', 'IT', 'Person', 'admin');
+            $this->expectExceptionMessage('student number');
+            (new MemberRecordsService())->addMemberRecord($admin, null, 'No student number.');
+        });
     }
 
     private function inRollback(callable $test): void

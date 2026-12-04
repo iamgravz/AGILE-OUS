@@ -78,7 +78,10 @@ final class CandidaciesTest extends TestCase
     public function testOnlyMembersFileAndOnlyTheAdministratorDecides(): void
     {
         $this->setFiling(true);
-        $this->assertStringContainsString('Only AGILE members can run', TestServer::loggedIn('nomember@agile.test')->get('/elections/candidacy')['body']);
+        $notMember = TestServer::loggedIn('nomember@agile.test')->get('/elections/candidacy')['body'];
+        $this->assertStringContainsString('Only AGILE members can run', $notMember);
+        // The message explains the page, so it has no close button: closing it left an empty card.
+        $this->assertStringNotContainsString('data-dismiss', $notMember);
         $this->assertSame(403, TestServer::loggedIn('mswmember@agile.test')->get('/admin/candidacies')['status']);
         $this->setFiling(false);
     }

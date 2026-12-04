@@ -9,7 +9,7 @@ TC-01 to TC-35 from `docs/project-context.md` §13, and which test covers each b
 **Manual, on your real site:**
 
 - Start the site with `php -S localhost:8000 -t public`.
-- Log in with these seeded accounts. The password for all of them is `Password123!`.
+- Log in with these accounts from the test fixtures (`tests/Fixtures/`). The password for all of them is `Password123!`. They exist only in a `_test` database: set `DB_NAME=agile_ams_test` in `.env`, run `php database/setup.php --fresh`, then `php tests/Fixtures/load.php`.
 
 | Role | Email |
 |---|---|

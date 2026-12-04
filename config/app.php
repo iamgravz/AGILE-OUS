@@ -15,8 +15,6 @@ return [
     // Constitution, Article I Section 3 (domicile).
     'address' => (string) env('ORG_ADDRESS', 'PUP Open University System, Ninoy Aquino Library and Learning Resources Center (NALLRC), PUP Main Campus, Anonas St., Sta. Mesa, Manila'),
     'timezone' => env('APP_TIMEZONE', 'Asia/Manila'),
-    // Adds database/seeds/seed_bulk.php (100 more made-up people) when seeding outside production.
-    'seed_bulk' => env('SEED_BULK', false),
     'session_idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
     // The emailed 6-digit sign-in code for every account except General Member. Needs working email (SMTP).
     'login_code' => filter_var(env('LOGIN_CODE', true), FILTER_VALIDATE_BOOL),

@@ -1714,3 +1714,32 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **Staff side:** the application page leaves out "Answers to the registration form" when there are none. Older General Membership applications keep showing the answers they gave.
 - **Unchanged:** the MSW Committee verifies the COR and the MSW Committee Head decides (BR-20). Positions keep their questions, grades and interviews.
 - **Tests:** `HttpWholeFlowsTest` checks that choosing General Membership goes straight to Documents and that the Questions address redirects there. `composer test`: 426 tests pass, 1 skipped. PHPStan: no errors.
+
+## No sample data in the installation (Dec 1, 2026)
+
+- **`database/setup.php` adds reference data only:** roles and permissions, welfare categories, committees and positions, email templates, settings and the question banks. No people, posts or activity, whatever `APP_ENV` says. The first accounts come from `jobs/create_user.php`.
+- **The made-up people moved to `tests/Fixtures/`:** `seed_users`, `seed_applicants`, `seed_organization`, `content_posts` (with `content_post_list` and the cover photos in `media/`), `seed_open_positions` and `seed_activity`. `tests/Fixtures/load.php` loads them, and refuses any database whose name does not end in `_test` or when `APP_ENV=production`. `TestEnvironment` runs it after setup.
+- **Removed:** `seed_bulk.php` and the `SEED_BULK` setting; the sample-post rewrite in migration `2026_11_23_presentation_wording.php`, which needed the moved post list (databases that had those posts already ran it).
+- **`seed_row()`** moved to `database/seed_helpers.php`, shared by `seed.php` and the fixture loader. `seed_code()` moved into the loader.
+- **`remove_seed_data.php`** is for databases set up before this change. Fixed: it now removes `login_codes` and `trusted_devices` rows with their account, and clears `settings.updated_by` on every setting (the text key was read as a number, so only one row was cleared and the removal stopped). The `--any-env` option is gone, since setup no longer adds the data back.
+- **Docs:** `README.md`, `docs/README.md`, `database.md`, `deployment.md`, `test-cases.md` (how to load the sample accounts into a `_test` database), `project-context.md`.
+- **Tests:** `SeedDataRemoverTest::testEverySettingChangedByASeededAccountIsCleared`. A fresh setup was checked: 0 users, applicants, members and posts; 8 roles, 9 committees, 46 email templates.
+
+## Dashboard bar lists and number icons (Dec 4, 2026)
+
+- **Number cards:** each has its icon on the right (`dashboard/_numbers.php`). A count waiting on someone is amber with "Waiting for action" (it was a maroon "Waiting" pill); zero is green with "Nothing waiting".
+- **Bar lists** (`dashboard/_bars.php`, new): a row per item with its name and count and a bar under it. Officers by committee, Welfare cases by status and Welfare cases by category were horizontal Chart.js charts; Applications by status (MSW Committee Head) and the welfare queue's priorities were one split bar. Shares of a whole show a percentage; rankings go largest first and scroll past six rows. Application statuses still open the filtered list.
+- **Card titles** on the dashboard have icons; Applications by status says "Click a status to open the list".
+- **Removed:** `dashboard/_breakdown.php` and its styles, the "Waiting" pill styles, and the bar-chart code in `dashboards.js`, which now draws only the applications-per-month line chart.
+- **Unchanged:** every number, who sees which card, and the links.
+- **Docs:** `design-system.md`, `sad-updates.md`.
+
+## Officers made from the command line become members (Dec 5, 2026)
+
+- **Problem:** an account from `jobs/create_user.php` had no member record, so the first MSW Committee Head could not run for office, had no member number and was not counted as an officer. Nobody could appoint them in the app, because appointing needs an MSW Committee Head.
+- **`create_user.php`:** an `msw_head` account with a student number is also made a member holding MSW Committee Head (and set as the committee's head).
+- **`jobs/add_member.php`** (new, by hand): makes the member record of an existing account, optionally with a position, which sets its role. Refuses an account that is already a member or has no student number.
+- `MemberRecordsService::addMemberRecord()` (command line only), `PositionRepository::findByTitle()`.
+- **Run for office:** a message that explains the page no longer has a close button; closing it left an empty card. Only one-time (flash) messages can be closed.
+- **Tests:** `MemberRoleTest::testAnAccountMadeOnTheCommandLineCanBeMadeAMemberWithItsPosition`; `CandidaciesTest` checks the non-member message has no close button.
+- **Docs:** `README.md`, `docs/README.md`, `deployment.md`, `scheduling.md`.

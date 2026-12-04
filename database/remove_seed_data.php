@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-// Removes the seeded data before the system goes live: every @agile.test account and applicant and what belongs to them.
+// Removes the old sample data (every @agile.test account and applicant and what belongs to them) from a database set up
+// before Dec 1, 2026, when setup still added it. A new database has none.
 // Real records are never deleted, and files are moved to storage/removed-seed-data/ instead of deleted.
 //
 // Usage:
@@ -12,8 +13,6 @@ declare(strict_types=1);
 // Options for --yes:
 //   --no-backup        Skip the backup (only if you made one yourself just now).
 //   --allow-no-admin   Go ahead even if no real MSW Committee Head account would be left.
-//   --any-env          Run even when APP_ENV is not production. Without APP_ENV=production, the next
-//                      php database/setup.php puts the seeded data back.
 
 use App\Core\Database;
 use App\Services\BackupService;
@@ -22,7 +21,7 @@ use App\Services\SeedDataRemover;
 require_once __DIR__ . '/bootstrap.php';
 
 $options = array_slice($argv, 1);
-$known = ['--yes', '--no-backup', '--allow-no-admin', '--any-env'];
+$known = ['--yes', '--no-backup', '--allow-no-admin'];
 
 foreach ($options as $option) {
     if (!in_array($option, $known, true)) {
@@ -85,11 +84,6 @@ if ($total === 0) {
     exit(0);
 }
 
-if ($env !== 'production' && !in_array('--any-env', $options, true)) {
-    fwrite(STDERR, "\nAPP_ENV is {$env}. Set APP_ENV=production in .env first, or php database/setup.php will add the seeded data again.\n"
-        . "To remove it anyway, add --any-env.\n");
-    exit(1);
-}
 
 if (!in_array('--no-backup', $options, true)) {
     try {

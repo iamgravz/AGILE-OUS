@@ -38,7 +38,20 @@ This creates the database if it is missing, applies `database/schema.sql`, seeds
 
 To upgrade an existing database, run the same command without `--fresh`: it keeps your data and applies `database/migrations/`.
 
-Outside production, this also creates seeded users with the password `Password123!`. Set `SEED_BULK=true` in `.env` first to add 100 more seeded people at every stage, for trying lists, filters and reports. See [docs/database.md](docs/database.md) for the table reference.
+The database starts empty of people: only roles, committees, positions, email templates and settings. Create the first accounts:
+
+```
+php jobs/create_user.php you@example.com First Last admin
+php jobs/create_user.php head@iskolarngbayan.pup.edu.ph First Last msw_head 2021-00000-OU-0
+```
+
+The MSW Committee Head is also made a member holding that position. For another officer made this way, run `php jobs/add_member.php email "Position title" ["Committee name"]`.
+
+Each gets an email to set a password (with `MAIL_DRIVER=log`, the email is a file in `storage/mail/`).
+
+**Sample accounts for trying the system:** the tests have made-up people at every stage, with the password `Password123!`. To load them into a separate database, set `DB_NAME=agile_ams_test` in `.env`, then run `php database/setup.php --fresh` and `php tests/Fixtures/load.php`. Switch `DB_NAME` back afterwards. The loader refuses any database whose name does not end in `_test`.
+
+See [docs/database.md](docs/database.md) for the table reference.
 
 ## Run
 

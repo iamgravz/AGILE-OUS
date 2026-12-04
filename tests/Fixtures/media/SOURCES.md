@@ -1,6 +1,6 @@
 # Seeded cover photos
 
-Free photos from [Pexels](https://www.pexels.com/), used under the [Pexels License](https://www.pexels.com/license/) (free to use, no attribution required). They are covers for the posts in `content_post_list.php` only, copied into `storage/uploads/media` outside production. `remove_seed_data` moves them out with the seeded posts.
+Free photos from [Pexels](https://www.pexels.com/), used under the [Pexels License](https://www.pexels.com/license/) (free to use, no attribution required). Test data only: covers for the posts in `../content_post_list.php`, copied into the test storage folder when the tests build their database.
 
 | File | Pexels photo |
 |---|---|

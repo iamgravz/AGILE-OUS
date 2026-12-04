@@ -11,24 +11,24 @@ $queue = $dash['welfareQueue'] ?? null;
 <div class="grid grid--2 dashboard-section">
     <?php if ($queue !== null) : ?>
         <section class="card" aria-labelledby="dashboard-welfare">
-            <div class="card__header"><h2 class="card__title" id="dashboard-welfare">Welfare queue</h2></div>
+            <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-welfare"><?= icon('life-buoy') ?>Welfare queue</h2></div>
             <div class="card__body">
                 <?php
-                // Counts only, never a case: the same numbers as before, drawn as a breakdown.
+                // Counts only, never a case.
                 $tones = ['Urgent' => 'danger', 'High' => 'warning', 'Medium' => 'info', 'Low' => 'slate'];
                 $parts = [];
                 foreach ($queue['priorities'] as $label => $count) {
                     $parts[] = ['label' => $label . ' priority', 'count' => (int) $count, 'tone' => $tones[$label] ?? 'neutral'];
                 }
                 ?>
-                <?= $this->partial('dashboard/_breakdown', ['parts' => $parts, 'label' => 'Open welfare cases by priority']) ?>
+                <?= $this->partial('dashboard/_bars', ['rows' => $parts, 'label' => 'Open welfare cases by priority']) ?>
                 <p class="breakdown__note<?= $queue['overdue'] > 0 ? ' breakdown__note--alert' : '' ?>"><?= e($queue['overdue']) ?> not acknowledged after 24 hours</p>
                 <p class="card__foot"><a href="<?= e(route('welfare.queue')) ?>">Open the welfare queue <?= icon('arrow-right') ?></a></p>
             </div>
         </section>
     <?php endif; ?>
     <section class="card" aria-labelledby="dashboard-eligibility">
-        <div class="card__header"><h2 class="card__title" id="dashboard-eligibility">Eligibility progress</h2></div>
+        <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-eligibility"><?= icon('badge-check') ?>Eligibility progress</h2></div>
         <div class="card__body">
             <?php if ($eligibility === null) : ?>
                 <p class="text-muted">No term is set as current, so screening progress cannot show yet.</p>

@@ -364,19 +364,49 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
     font-variant-numeric: tabular-nums;
 }
 
-.app-shell .stat-card--waiting .stat-card__value {
-    color: var(--saas-text);
+/* Label on the left, icon on the right; the number takes the colour of its state. */
+.app-shell .stat-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
 }
 
-.app-shell .stat-card__state {
-    top: var(--space-3);
-    right: var(--space-3);
-    padding: 0 0.4375rem;
-    border-radius: var(--saas-radius-sm);
+.app-shell .stat-card__icon {
+    width: 1.75rem;
+    height: 1.75rem;
     background: var(--primary-soft);
     color: var(--primary);
-    font-size: 0.6875rem;
-    line-height: 1.25rem;
+}
+
+.app-shell .stat-card__icon .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.app-shell .stat-card--waiting .stat-card__value {
+    color: var(--warning-fg);
+}
+
+.app-shell .stat-card--waiting .stat-card__icon {
+    background: var(--warning-bg);
+    color: var(--warning-fg);
+}
+
+.app-shell .stat-card--clear .stat-card__value {
+    color: var(--success-fg);
+}
+
+.app-shell .stat-card--clear .stat-card__icon {
+    background: var(--success-bg);
+    color: var(--success-fg);
+}
+
+.app-shell .stat-card__sub--waiting {
+    color: var(--warning-fg);
+    font-size: 0.75rem;
+}
+
 }
 
 /* Figures after the main four: one card, a row per figure. */
@@ -515,64 +545,90 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
     font-size: 0.75rem;
 }
 
-/* Breakdowns: one bar split by share, then a row per part. */
-.app-shell .breakdown__bar {
-    display: block;
-    width: 100%;
-    height: 0.625rem;
-    margin-bottom: var(--space-3);
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--saas-subtle);
-}
-
-.app-shell .breakdown__rows {
+/* Labelled bars (dashboard/_bars.php): the name and count on one line, a bar under it, like a ranked list. */
+.app-shell .bar-list {
+    display: grid;
+    gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.app-shell .breakdown__row {
+.app-shell .bar-list--scroll {
+    max-height: 19rem;
+    padding-right: var(--space-2);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.app-shell .bar-list__row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto 3rem;
-    align-items: center;
+    gap: 0.375rem;
+}
+
+.app-shell .bar-list__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: var(--space-3);
-    padding-block: 0.4375rem;
-    border-bottom: 1px solid var(--saas-line);
     font-size: 0.875rem;
 }
 
-.app-shell .breakdown__row:last-child {
-    border-bottom: 0;
-}
-
-.app-shell .breakdown__swatch {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 2px;
-}
-
-.app-shell .breakdown__label a {
+.app-shell .bar-list__label {
+    min-width: 0;
     color: var(--saas-text);
     font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.app-shell a.bar-list__label {
     text-decoration: none;
 }
 
-.app-shell .breakdown__label a:hover {
+.app-shell a.bar-list__label:hover {
     color: var(--primary);
     text-decoration: underline;
 }
 
-.app-shell .breakdown__count {
+.app-shell .bar-list__count {
+    flex: none;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
-.app-shell .breakdown__share {
+.app-shell .bar-list__share {
+    margin-left: 0.25rem;
     color: var(--saas-muted);
     font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
+    font-weight: 400;
+}
+
+.app-shell .bar-list__track {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--saas-subtle);
+}
+
+/* Card titles with an icon, and a quiet hint on the right of the header. */
+.app-shell .card__title--icon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.app-shell .card__title--icon .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--primary);
+}
+
+.app-shell .card__hint {
+    margin-left: auto;
+    color: var(--saas-muted);
+    font-size: 0.75rem;
 }
 
 .app-shell .breakdown__note {
@@ -586,7 +642,8 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
     font-weight: 500;
 }
 
-/* The status colours as fills (bar) and backgrounds (swatches). Colour is never the only cue: each row has its name. */
+/* The bar colours. Colour is never the only cue: each row has its name and count. */
+.breakdown--primary { background: var(--primary); fill: var(--primary); }
 .breakdown--info { background: var(--info-fg); fill: var(--info-fg); }
 .breakdown--gold { background: var(--gold); fill: var(--gold); }
 .breakdown--warning { background: var(--warning); fill: var(--warning); }

@@ -23,6 +23,26 @@ final class PositionRepository extends BaseRepository
         return $statement->fetch() ?: null;
     }
 
+    /**
+     * A position by its title, in a committee or (no committee given) among the Executive Board positions.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByTitle(string $title, ?string $committee): ?array
+    {
+        $statement = $this->pdo()->prepare(
+            'SELECT p.position_id
+             FROM positions p
+             LEFT JOIN committees c ON c.committee_id = p.committee_id
+             WHERE p.title = ? AND ' . ($committee === null ? 'p.committee_id IS NULL' : 'c.name = ?') . '
+             LIMIT 1'
+        );
+        $statement->execute($committee === null ? [$title] : [$title, $committee]);
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : $this->findWithCommittee((int) $id);
+    }
+
     private const USAGE = '(SELECT COUNT(*) FROM members m WHERE m.position_id = p.position_id)
                          + (SELECT COUNT(*) FROM hr_requests h WHERE h.position_id = p.position_id)
                          + (SELECT COUNT(*) FROM vacancies v WHERE v.position_id = p.position_id)
