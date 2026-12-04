@@ -13,15 +13,25 @@ final class PortalPagesTest extends TestCase
         TestServer::db()->exec('DELETE FROM rate_limits');
     }
 
-    public function testEveryPublicPageRendersTheBandWithoutInlineStyles(): void
+    public function testEveryPublicPageOpensWithItsBandOrMastheadWithoutInlineStyles(): void
     {
         $server = new TestServer();
 
-        foreach (['/about' => 'about agile', '/committees' => 'committees', '/positions' => 'open positions', '/news' => 'news', '/events' => 'events', '/publications' => 'official student publication'] as $path => $eyebrow) {
+        // Each opens with its masthead, or The Source Code's nameplate (css/site.css).
+        $openings = [
+            '/about' => 'class="masthead__kicker">About AGILE',
+            '/committees' => 'class="masthead__kicker">Committees',
+            '/positions' => 'class="masthead__kicker">Open Positions',
+            '/news' => 'class="masthead__kicker">News',
+            '/events' => 'class="masthead__kicker">Events',
+            '/publications' => 'class="nameplate__kicker">Official student publication',
+        ];
+
+        foreach ($openings as $path => $opening) {
             $page = $server->get($path);
             $this->assertSame(200, $page['status'], $path);
-            $this->assertStringContainsString('css/portal.css', $page['body'], $path);
-            $this->assertStringContainsString('class="px-eyebrow">' . $eyebrow, $page['body'], $path);
+            $this->assertStringContainsString('css/site.css', $page['body'], $path);
+            $this->assertStringContainsString($opening, $page['body'], $path);
             $this->assertDoesNotMatchRegularExpression('/<main[\s\S]*style="/', $page['body'], "{$path} has an inline style, which the CSP blocks.");
         }
     }
@@ -66,8 +76,8 @@ final class PortalPagesTest extends TestCase
             $this->assertStringContainsString($name, $body);
         }
 
-        $this->assertStringContainsString('>MSW<', $body, 'Committees are marked with their own initials.');
-        $this->assertStringContainsString('px-band', $body, 'The Source Code sits apart.');
+        $this->assertStringContainsString('class="directory__number" aria-hidden="true">01<', $body, 'Committees are a numbered directory.');
+        $this->assertStringContainsString('class="nameplate"', $body, 'The Source Code sits apart.');
         $this->assertStringNotContainsString('Year-Level Council', $body);
 
         $id = (int) TestServer::db()->query("SELECT committee_id FROM committees WHERE name = 'Logistics'")->fetchColumn();
