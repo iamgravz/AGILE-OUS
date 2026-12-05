@@ -16,9 +16,9 @@ final class SmtpMailer implements MailerInterface
     {
     }
 
-    public function send(string $to, string $subject, string $html): void
+    public function send(string $to, string $subject, string $html, array $attachments = []): void
     {
-        $mail = $this->build($to, $subject, $html);
+        $mail = $this->build($to, $subject, $html, $attachments);
 
         try {
             $mail->send();
@@ -27,8 +27,12 @@ final class SmtpMailer implements MailerInterface
         }
     }
 
-    /** The finished message, not yet sent. */
-    public function build(string $to, string $subject, string $html): PHPMailer
+    /**
+     * The finished message, not yet sent.
+     *
+     * @param list<array{path: string, name: string}> $attachments
+     */
+    public function build(string $to, string $subject, string $html, array $attachments = []): PHPMailer
     {
         $host = (string) config('app.mail.smtp.host');
 
@@ -71,6 +75,14 @@ final class SmtpMailer implements MailerInterface
 
             if (str_contains($html, 'cid:' . EmailBanner::CID) && is_file($banner)) {
                 $mail->addEmbeddedImage($banner, EmailBanner::CID, 'email-banner.jpg', PHPMailer::ENCODING_BASE64, 'image/jpeg');
+            }
+
+            foreach ($attachments as $attachment) {
+                if (!is_file($attachment['path'])) {
+                    throw new RuntimeException("The attachment {$attachment['name']} is missing.");
+                }
+
+                $mail->addAttachment($attachment['path'], $attachment['name']);
             }
         } catch (PHPMailerException $exception) {
             throw new RuntimeException($mail->ErrorInfo ?: $exception->getMessage(), 0, $exception);

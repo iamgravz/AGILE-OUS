@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\EmailDraftAttachmentRepository;
 use App\Models\NotificationRepository;
 use App\Services\Mail\MailerInterface;
 use RuntimeException;
@@ -84,8 +85,29 @@ final class EmailQueueService
             throw new RuntimeException('The notification has no email template.');
         }
 
-        $rendered = $this->renderer->render($row['template_code'], json_decode($row['payload_json'], true, 512, JSON_THROW_ON_ERROR));
-        $mailer->send($to, $rendered['subject'], $rendered['html']);
+        $payload = json_decode($row['payload_json'], true, 512, JSON_THROW_ON_ERROR);
+        $rendered = $this->renderer->render($row['template_code'], $payload);
+        $mailer->send($to, $rendered['subject'], $rendered['html'], $this->attachmentsFor($payload));
+    }
+
+    /**
+     * An announcement carries its draft's files, read when each copy is sent.
+     *
+     * @param array<string, mixed> $payload
+     * @return list<array{path: string, name: string}>
+     */
+    private function attachmentsFor(array $payload): array
+    {
+        if (!isset($payload['draft_id']) || !is_int($payload['draft_id'])) {
+            return [];
+        }
+
+        $files = new FileStorageService();
+
+        return array_map(
+            static fn (array $a): array => ['path' => $files->path((string) $a['stored_path']), 'name' => (string) $a['original_name']],
+            (new EmailDraftAttachmentRepository())->forDraft($payload['draft_id']),
+        );
     }
 
     /** @param array<string, mixed> $row */

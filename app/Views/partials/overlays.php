@@ -9,3 +9,4 @@
     </div>
 </dialog>
 <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+<?= $this->partial('partials/cookie_notice') ?>

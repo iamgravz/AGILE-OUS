@@ -326,7 +326,7 @@ final class BusinessRulesTest extends TestCase
             $db = Database::connection();
             $id = (new NotificationService())->notifyEmail('retry.me@example.test', 'APP_REJECTED', ['name' => 'R', 'tracking_code' => 'X', 'remarks' => 'R']);
             $mailer = new class () implements MailerInterface {
-                public function send(string $to, string $subject, string $html): void
+                public function send(string $to, string $subject, string $html, array $attachments = []): void
                 {
                     throw new RuntimeException('The mail server said no.');
                 }

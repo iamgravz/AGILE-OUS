@@ -1770,3 +1770,20 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **What the numbers say:** sentences written from the same counts: change against the period before, approval rate, busiest month, applications still waiting, open welfare cases (counts only). A sentence appears only when it has numbers behind it.
 - On the MSW Committee Head's, President's and Executive Committee's dashboards (and All Modules).
 - **Test:** `HttpFlowsTest::testTheOverviewDashboardsFollowThePeriodWithATableAndInsights`.
+
+## Floating nav bar, cookie notice, address fallback (Dec 5, 2026)
+
+- **Header:** a white rounded bar floating over the page (Brevo-like), dark links, "Member log in" with an icon, a dark rounded Apply button. Replaces the maroon bar.
+- **Cookie notice** (`partials/cookie_notice.php`, `initCookieNotice()` in `app.js`): shown once until OK, remembered in the browser. The Privacy Notice has a new Cookies section listing `agile_session` and `agile_device`.
+- **Fixed:** an empty `ORG_ADDRESS` in `.env` left "Address:" blank on About; it now falls back to the NALLRC address (`config/app.php`).
+- **No yellow on the public pages:** page openings are white rounded cards (the cream band is gone); the notice board, Onsite label and "elected, not applied for" box are white or gray; numbers, side rules and underlines are maroon; buttons are dark (`.btn--gold` renamed `.btn--dark`) or white on maroon bands; the cookie notice's OK is white; The Source Code's band uses soft white rules. Gold stays in the logo only.
+
+## Announcement emails: attachments and photos (Dec 5, 2026)
+
+- **Attachments, like Gmail:** a draft takes up to 5 files (PDF, JPG, PNG), 10 MB in all, sent with every copy. Added or removed when the draft is saved, only while it is a draft; a refused file leaves the attachments as they were and says why, while the text still saves. Staff can open each file from the draft (`GET /emails/{id}/attachments/{attachment}`, `email.compose`).
+- New table `email_draft_attachments` (migration `2026_12_05_email_draft_attachments.php`, `schema.sql`), `EmailDraftAttachmentRepository`, `EmailDraftService::changeAttachments()` and `attachments()`. The sent payload carries `draft_id`; `EmailQueueService::attachmentsFor()` attaches the files to each copy.
+- `MailerInterface::send()` takes an optional list of attachments; `SmtpMailer` adds them with PHPMailer, `LogMailer` names them in the saved file.
+- **Photos in the message:** a picture button in the announcement editor uploads to `POST /emails/media` (`email.compose`); the email shows it from the site's full address, sized for phones (`TemplateRenderer::emailImages()`). Templates keep no images. A message may be only a photo.
+- **Fixed:** the editor box spilled over the field below it in the two-column form layout (Quill's `height: 100%`).
+- `SeedDataRemover` knows the new table and its files.
+- **Tests:** `AdministrationTest::testEveryCopyOfAnAnnouncementCarriesItsAttachments`, `testADraftMayBeOnlyAPhotoWhichTheEmailLoadsFromTheSite`; `HttpFlowsTest::testAnAnnouncementDraftTakesFilesLikeAGmailAttachment`, `testOnlyEmailWritersCanUploadAPhotoForAnAnnouncement`.

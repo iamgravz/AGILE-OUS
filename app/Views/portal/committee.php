@@ -43,7 +43,7 @@ $isSourceCode = $committee['name'] === 'The Source Code';
                                         <span>Open, no set number</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="roster__action"><a class="btn btn--gold btn--sm" href="<?= e(route('apply')) ?>?position=<?= e($position['position_id']) ?>">Apply<span class="sr-only">: <?= e($position['title']) ?></span></a></td>
+                                <td class="roster__action"><a class="btn btn--dark btn--sm" href="<?= e(route('apply')) ?>?position=<?= e($position['position_id']) ?>">Apply<span class="sr-only">: <?= e($position['title']) ?></span></a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

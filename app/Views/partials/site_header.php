@@ -23,10 +23,10 @@
                 </ul>
                 <div class="site-nav__auth">
                     <?php if (current_user_id() === null) : ?>
-                        <a class="site-nav__login" href="/login">Member log in</a>
-                        <a class="btn btn--gold btn--sm" href="/apply">Apply</a>
+                        <a class="site-nav__login" href="/login"><?= icon('user') ?>Member log in</a>
+                        <a class="btn btn--cta" href="/apply">Apply</a>
                     <?php else : ?>
-                        <a class="btn btn--gold btn--sm" href="/dashboard">Dashboard</a>
+                        <a class="btn btn--cta" href="/dashboard">Dashboard</a>
                     <?php endif; ?>
                 </div>
             </nav>

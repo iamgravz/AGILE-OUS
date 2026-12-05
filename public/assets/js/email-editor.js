@@ -28,11 +28,53 @@
     // Quill uses Tab to indent, which would trap keyboard users inside the editor. Returning true leaves it to the browser.
     const leaveEditor = () => true;
     const indentFormats = ['indent', 'list'];
+    // Announcements may carry photos; templates may not (the wrapper already has the banner).
+    const allowImages = holder.hasAttribute('data-email-images');
+    const errorBox = form.querySelector('[data-email-error]');
+
+    const showError = (message) => {
+        if (errorBox) {
+            errorBox.textContent = message;
+            errorBox.hidden = message === '';
+        }
+    };
+
+    const uploadImage = (editor) => {
+        const picker = document.createElement('input');
+        picker.type = 'file';
+        picker.accept = '.jpg,.jpeg,.png';
+
+        picker.addEventListener('change', () => {
+            const file = picker.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            const data = new FormData();
+            data.append('image', file);
+            showError('');
+
+            window.AGILE.request('/emails/media', { method: 'POST', body: data })
+                .then((response) => response.json())
+                .then((result) => {
+                    if (!result.url) {
+                        throw new Error(result.error || 'The photo could not be uploaded.');
+                    }
+
+                    const at = (editor.getSelection(true) || { index: editor.getLength() }).index;
+                    editor.insertEmbed(at, 'image', result.url, 'user');
+                })
+                .catch((error) => showError(error.message));
+        });
+
+        picker.click();
+    };
 
     const quill = new window.Quill(holder, {
         theme: 'snow',
         // Mirrors the server's allow-list, so people see what will actually be saved.
-        formats: ['bold', 'italic', 'list', 'link'],
+        formats: ['bold', 'italic', 'list', 'link', ...(allowImages ? ['image'] : [])],
         modules: {
             keyboard: {
                 bindings: {
@@ -41,7 +83,10 @@
                     outdent: { key: 'Tab', shiftKey: true, format: indentFormats, handler: leaveEditor },
                 },
             },
-            toolbar: [['bold', 'italic'], ['link'], [{ list: 'ordered' }, { list: 'bullet' }]],
+            toolbar: {
+                container: [['bold', 'italic'], allowImages ? ['link', 'image'] : ['link'], [{ list: 'ordered' }, { list: 'bullet' }]],
+                handlers: allowImages ? { image() { uploadImage(this.quill); } } : {},
+            },
         },
     });
     const toolbar = holder.previousElementSibling;
@@ -60,7 +105,7 @@
     holder.querySelector('.ql-tooltip input')?.setAttribute('aria-label', 'Link address');
 
     // Quill's toolbar buttons have no names of their own for screen readers.
-    const names = { 'ql-bold': 'Bold', 'ql-italic': 'Italic', 'ql-link': 'Link' };
+    const names = { 'ql-bold': 'Bold', 'ql-italic': 'Italic', 'ql-link': 'Link', 'ql-image': 'Add a photo' };
 
     toolbar.querySelectorAll('button').forEach((button) => {
         const name = Object.keys(names).find((className) => button.classList.contains(className));

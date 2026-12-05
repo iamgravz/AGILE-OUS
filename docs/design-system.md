@@ -82,14 +82,15 @@ The public pages have their own look in `public/assets/css/site.css`, loaded las
 
 | Piece | Where | Notes |
 |---|---|---|
-| Header | `partials/site_header.php` | Maroon bar with a 3px gold rule, white links, the current page in gold with a thick underline. "Apply" is a gold button (`.btn--gold`). One brand line: AGILE-OUS / PUP Open University System. Over the home photo it is clear until the page scrolls. |
-| Masthead | `portal/_masthead.php` | The opening of About, Committees, News, Events and Open Positions: a cream band, the page's name in a maroon tag, a large maroon title, a lead, and one plain status line with a link. No figure boxes. |
+| Header | `partials/site_header.php` | A white bar floating over the page with rounded corners and a soft shadow, dark links, the current page in maroon with a maroon underline, "Member log in" with a person icon and a dark rounded "Apply" button (`.btn--cta`). Over the home photo it stays white. On phones the menu opens inside the same card. |
+| Masthead | `portal/_masthead.php` | The opening of About, Committees, News, Events and Open Positions: a white rounded card with a faint maroon glow, the page's name in a soft maroon tag, a large dark title, a lead, and one plain status line with a link. No figure boxes. |
 | Directory | Committees | A numbered list (01–07), one row per committee; the whole row is the link. |
-| Nameplate | Committees | The Source Code, dark with gold double rules, set like a newspaper's name. |
+| Nameplate | Committees | The Source Code, dark with soft white double rules, set like a newspaper's name. |
 | Newsroom | News (`portal/list.php`) | Top story, then a list of stories with small photos; search and the notice board on the side. |
-| Agenda | Events (`portal/list.php`) | Grouped by month, a day block per event, an Online (blue) or Onsite (gold) label. A venue that is a link or starts with "Online" is online. |
-| Roster tables | Open Positions | Positions grouped by committee in one table, slots left and a gold Apply button on each row; vacancies with a deadline in a second table. |
+| Agenda | Events (`portal/list.php`) | Grouped by month, a day block per event, an Online (blue) or Onsite (gray) label. A venue that is a link or starts with "Online" is online. |
+| Roster tables | Open Positions | Positions grouped by committee in one table, slots left and a dark Apply button on each row; vacancies with a deadline in a second table. |
 | About | `portal/about.php` | Vision as a large statement, mission numbered, objectives lettered, officers as a roster with initials (the President first and larger), contact as a maroon strip. Officers' photos are not shown: they are private uploads. |
+| Cookie notice | `partials/cookie_notice.php`, `app.js` | A dark bar at the bottom, shown once: AGILE uses only essential cookies (`agile_session`, `agile_device`), with a link to the Privacy Notice's Cookies section and an OK button. No accept or reject, because there are no optional cookies. |
 | Home sections | `portal/landing/*.php` | A maroon number strip under the photo, numbered join steps, positions and dated events side by side, announcements as a list, a maroon closing strip. |
 
 | Committee page | `portal/committee.php` | Masthead, a table of the positions open in it, and a side panel with who leads it. |
@@ -97,3 +98,5 @@ The public pages have their own look in `public/assets/css/site.css`, loaded las
 | Publications | `portal/list.php` | The Source Code's dark nameplate band, then the newsroom layout. |
 
 Track Status, Ask for Help and the sign-in pages keep Iskobot and their own card. The Privacy Notice keeps the documentation layout with its table of contents. `portal.css` and the `px-` classes are gone.
+
+**No yellow on the public pages (Dec 5, 2026):** backgrounds are white and light gray; maroon is the only accent (numbers, side rules, underlines), and buttons are dark (`.btn--dark`, `.btn--cta`) or white on maroon bands. Gold stays in the logo only.

@@ -163,6 +163,43 @@ final class HttpFlowsTest extends TestCase
         $this->assertStringContainsString('href="?period=6" aria-current="page"', TestServer::loggedIn('president@agile.test')->get('/dashboard?period=99')['body']);
     }
 
+    public function testOnlyEmailWritersCanUploadAPhotoForAnAnnouncement(): void
+    {
+        $image = imagecreatetruecolor(4, 4);
+        ob_start();
+        imagepng($image);
+        $png = (string) ob_get_clean();
+
+        $writer = TestServer::loggedIn('mswhead@agile.test')->upload('/emails/media', [], 'image', 'assembly.png', $png, 'image/png');
+        $this->assertSame(200, $writer['status']);
+        $this->assertMatchesRegularExpression('#^/media/[a-f0-9]{32}$#', (string) (json_decode($writer['body'], true)['url'] ?? ''));
+
+        $refused = TestServer::loggedIn('mswhead@agile.test')->upload('/emails/media', [], 'image', 'notes.txt', 'not a picture', 'text/plain');
+        $this->assertSame(422, $refused['status']);
+
+        $this->assertSame(403, TestServer::loggedIn('member@agile.test')->upload('/emails/media', [], 'image', 'assembly.png', $png, 'image/png')['status']);
+    }
+
+    public function testAnAnnouncementDraftTakesFilesLikeAGmailAttachment(): void
+    {
+        $writer = TestServer::loggedIn('mswhead@agile.test');
+        $saved = $writer->upload('/emails', ['subject' => 'Assembly agenda', 'body' => '<p>See the attached agenda.</p>', 'target' => 'officers'], 'attachments[]', 'agenda.pdf', '%PDF-1.4 agenda', 'application/pdf');
+        $this->assertSame(302, $saved['status']);
+        $page = $writer->get($saved['location']);
+        $this->assertStringContainsString('agenda.pdf', $page['body']);
+
+        $db = TestServer::db();
+        $row = $db->query("SELECT a.attachment_id, a.draft_id FROM email_draft_attachments a JOIN email_drafts d ON d.draft_id = a.draft_id WHERE d.subject = 'Assembly agenda' ORDER BY a.attachment_id DESC LIMIT 1")->fetch();
+        $file = "/emails/{$row['draft_id']}/attachments/{$row['attachment_id']}";
+        $this->assertSame(200, $writer->get($file)['status']);
+        $this->assertSame(403, TestServer::loggedIn('member@agile.test')->get($file)['status']);
+
+        // A type that is not allowed is refused, and the text is still saved.
+        $refused = $writer->upload("/emails/{$row['draft_id']}", ['subject' => 'Assembly agenda', 'body' => '<p>Updated.</p>', 'target' => 'officers'], 'attachments[]', 'run.exe', "MZ program", 'application/octet-stream');
+        $this->assertStringContainsString('attachments were not changed', $writer->get($refused['location'])['body']);
+        $this->assertSame(1, (int) $db->query("SELECT COUNT(*) FROM email_draft_attachments WHERE draft_id = {$row['draft_id']}")->fetchColumn());
+    }
+
     public function testTc21AMissingTokenGets419(): void
     {
         $browser = new TestServer();

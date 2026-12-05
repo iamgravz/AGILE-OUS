@@ -10,7 +10,11 @@ use App\Models\SettingRepository;
 use App\Models\UserRepository;
 use App\Services\AuthService;
 use App\Services\CommitteeAdminService;
+use App\Models\EmailDraftAttachmentRepository;
 use App\Services\EmailDraftService;
+use App\Services\EmailQueueService;
+use App\Services\FileStorageService;
+use App\Services\Mail\MailerInterface;
 use App\Services\EmailTemplateService;
 use App\Services\HtmlSanitizer;
 use App\Services\RbacService;
@@ -332,6 +336,64 @@ final class AdministrationTest extends TestCase
             try {
                 $service->send($id);
                 $this->fail('A sent email went out twice.');
+            } catch (DomainException $exception) {
+                $this->assertStringContainsString('already sent', $exception->getMessage());
+            }
+        });
+    }
+
+    public function testADraftMayBeOnlyAPhotoWhichTheEmailLoadsFromTheSite(): void
+    {
+        $this->inRollback(function (): void {
+            $this->signIn('mswhead@agile.test');
+            $service = new EmailDraftService();
+            $ours = '/media/' . str_repeat('a1', 16);
+            $id = $service->create('Photos from the assembly', '<p><img src="' . $ours . '"><img src="https://tracker.example/pixel.png"></p>', 'officers');
+
+            $body = (string) $service->find($id)['body_html'];
+            $this->assertStringContainsString('src="' . $ours . '"', $body, 'A photo alone is a message.');
+            $this->assertStringNotContainsString('tracker.example', $body, 'Only our own photos stay.');
+
+            $html = (new TemplateRenderer())->render('ANNOUNCEMENT', ['subject' => 'x', 'body_html' => $body, 'announcement' => true, 'name' => 'Ana'])['html'];
+            $this->assertStringContainsString('src="' . url($ours) . '"', $html, 'Email apps need the full address.');
+            $this->assertStringContainsString('max-width:100%', $html);
+        });
+    }
+
+    public function testEveryCopyOfAnAnnouncementCarriesItsAttachments(): void
+    {
+        $this->inRollback(function (): void {
+            $this->signIn('mswhead@agile.test');
+            $service = new EmailDraftService();
+            $id = $service->create('Assembly agenda', '<p>The agenda is attached.</p>', 'officers');
+            $stored = (new FileStorageService())->storeContents('%PDF-1.4 agenda', 'email', 'pdf');
+            (new EmailDraftAttachmentRepository())->insert(['draft_id' => $id, 'stored_path' => $stored, 'original_name' => 'agenda.pdf', 'mime_type' => 'application/pdf', 'size_bytes' => 15]);
+            $this->assertSame('agenda.pdf', $service->attachments($id)[0]['original_name']);
+
+            $queued = $service->send($id);
+            $mailer = new class () implements MailerInterface {
+                /** @var list<list<string>> */
+                public array $sent = [];
+
+                public function send(string $to, string $subject, string $html, array $attachments = []): void
+                {
+                    $this->sent[] = array_column($attachments, 'name');
+                    foreach ($attachments as $attachment) {
+                        if (!is_file($attachment['path'])) {
+                            throw new RuntimeException('Missing file.');
+                        }
+                    }
+                }
+            };
+            (new EmailQueueService())->run($mailer, static function (string $line): void {
+            }, $queued + 50);
+
+            $withFile = array_filter($mailer->sent, static fn (array $names): bool => $names === ['agenda.pdf']);
+            $this->assertCount($queued, $withFile, 'Each recipient gets the file.');
+
+            try {
+                $service->changeAttachments($id, [], [1]);
+                $this->fail('A sent email changed its attachments.');
             } catch (DomainException $exception) {
                 $this->assertStringContainsString('already sent', $exception->getMessage());
             }

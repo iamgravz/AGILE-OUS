@@ -1026,6 +1026,8 @@ a.tabs__tab {
 }
 
 .cms-form .ql-container.ql-snow {
+    /* Quill sets height: 100%, which in a grid row spills over the field below. */
+    height: auto;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     font: inherit;
 }

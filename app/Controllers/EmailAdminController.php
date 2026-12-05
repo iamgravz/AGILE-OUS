@@ -9,6 +9,9 @@ use App\Core\Response;
 use App\Core\View;
 use App\Services\EmailDraftService;
 use App\Services\EmailTemplateService;
+use App\Services\FileRejectedException;
+use App\Services\FileStorageService;
+use App\Services\WelfareService;
 use DomainException;
 
 /** Email templates and announcement drafts. Rules and permission checks are in the services. */
@@ -115,9 +118,22 @@ final class EmailAdminController
             return redirect(route('emails.create'));
         }
 
-        flash('success', 'The draft was saved. Check the recipient count, then send it.');
+        $problem = $this->saveAttachments($request, $id);
+        flash($problem === null ? 'success' : 'error', $problem ?? 'The draft was saved. Check the recipient count, then send it.');
 
         return redirect(route('emails.show', ['id' => $id]));
+    }
+
+    /** The editor's image button: JSON with the image's address, or why it was refused. */
+    public function uploadImage(Request $request): Response
+    {
+        $file = $request->files('image');
+
+        try {
+            return Response::json(['url' => $this->drafts->uploadImage(is_array($file) ? $file : [])]);
+        } catch (FileRejectedException $exception) {
+            return Response::json(['error' => $exception->getMessage()], Response::HTTP_UNPROCESSABLE);
+        }
     }
 
     public function showDraft(Request $request, string $id): Response
@@ -135,7 +151,8 @@ final class EmailAdminController
 
         try {
             $this->drafts->update((int) $id, $data['subject'], $data['body'], $data['target']);
-            flash('success', 'The draft was saved.');
+            $problem = $this->saveAttachments($request, (int) $id);
+            flash($problem === null ? 'success' : 'error', $problem ?? 'The draft was saved.');
         } catch (DomainException $exception) {
             flash('_old_input', $data);
             flash('error', $exception->getMessage());
@@ -156,6 +173,36 @@ final class EmailAdminController
         return redirect(route('emails.show', ['id' => (int) $id]));
     }
 
+    /** Opens one attached file, for checking it before sending. */
+    public function attachment(Request $request, string $id, string $attachment): Response
+    {
+        foreach ($this->drafts->attachments((int) $id) as $file) {
+            if ((int) $file['attachment_id'] === (int) $attachment) {
+                return (new FileStorageService())->stream((string) $file['stored_path'], (string) $file['original_name'], true);
+            }
+        }
+
+        return Response::error(Response::HTTP_NOT_FOUND);
+    }
+
+    /** New files and the ones ticked for removal. Null when all went well, or why nothing changed. */
+    private function saveAttachments(Request $request, int $draftId): ?string
+    {
+        $remove = $request->input('remove_attachments', []);
+
+        try {
+            $this->drafts->changeAttachments(
+                $draftId,
+                WelfareService::uploadsFrom($request->files('attachments')),
+                is_array($remove) ? array_values(array_map('intval', $remove)) : [],
+            );
+        } catch (FileRejectedException | DomainException $exception) {
+            return 'The text was saved, but the attachments were not changed: ' . $exception->getMessage();
+        }
+
+        return null;
+    }
+
     /** @param array<string, mixed>|null $draft */
     private function draftForm(?array $draft): Response
     {
@@ -163,6 +210,7 @@ final class EmailAdminController
             'draft' => $draft,
             'targets' => $this->drafts->targets(),
             'recipientCount' => $draft === null ? null : $this->drafts->recipientCount($draft['target_group']),
+            'attachments' => $draft === null ? [] : $this->drafts->attachments((int) $draft['draft_id']),
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Email drafts', 'url' => route('emails')], ['label' => $draft === null ? 'New email' : 'Draft ' . (int) $draft['draft_id']]],
         ]);
     }

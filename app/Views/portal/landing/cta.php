@@ -6,6 +6,6 @@
     </div>
     <div class="home-cta__actions">
         <?php if ($showJoinLink) : ?><a class="home-cta__link" href="#how-to-join">See how to join</a><?php endif; ?>
-        <a class="btn btn--gold" href="<?= e(route('apply')) ?>">Apply for membership</a>
+        <a class="btn btn--dark" href="<?= e(route('apply')) ?>">Apply for membership</a>
     </div>
 </div>

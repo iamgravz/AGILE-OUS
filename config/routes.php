@@ -212,7 +212,10 @@ return static function (Router $router): void {
     $router->get('/emails', 'EmailAdminController@drafts', 'emails')->middleware('perm:email.compose');
     $router->post('/emails', 'EmailAdminController@storeDraft')->middleware('perm:email.compose');
     $router->get('/emails/create', 'EmailAdminController@createDraft', 'emails.create')->middleware('perm:email.compose');
+    // Before /emails/{id}, which would otherwise take "media" as an id.
+    $router->post('/emails/media', 'EmailAdminController@uploadImage', 'emails.media')->middleware('perm:email.compose');
     $router->get('/emails/{id}', 'EmailAdminController@showDraft', 'emails.show')->middleware('perm:email.compose');
+    $router->get('/emails/{id}/attachments/{attachment}', 'EmailAdminController@attachment', 'emails.attachment')->middleware('perm:email.compose');
     $router->post('/emails/{id}', 'EmailAdminController@updateDraft')->middleware('perm:email.compose');
     $router->post('/emails/{id}/send', 'EmailAdminController@sendDraft', 'emails.send')->middleware('perm:email.compose');
 

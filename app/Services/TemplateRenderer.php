@@ -76,11 +76,20 @@ final class TemplateRenderer
             }
 
             if ($key === 'body_html') {
-                return (new HtmlSanitizer())->clean((string) $payload[$key]);
+                return $this->emailImages((new HtmlSanitizer())->clean((string) $payload[$key]));
             }
 
             return $key === 'link' ? e($this->absoluteLink((string) $payload[$key])) : $format((string) $payload[$key]);
         }, $text);
+    }
+
+    /**
+     * Photos in an announcement load from the site, so their address must be absolute, and they are sized for
+     * phones. The cleaner has already removed any image that is not one of ours (/media/...).
+     */
+    private function emailImages(string $html): string
+    {
+        return (string) preg_replace_callback('#<img src="(/media/[a-f0-9]{32})"#', static fn (array $match): string => '<img style="display:block;max-width:100%;height:auto;border-radius:8px;margin:12px 0" src="' . e(url($match[1])) . '"', $html);
     }
 
     /** Emails open outside the site, so links must be absolute, and only web links are allowed. */

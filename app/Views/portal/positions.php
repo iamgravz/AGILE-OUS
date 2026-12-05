@@ -65,7 +65,7 @@ foreach ($open as $position) {
                                         <span>Open, no set number</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="roster__action"><a class="btn btn--gold btn--sm" href="<?= e(route('apply')) ?>?position=<?= e($position['position_id']) ?>">Apply<span class="sr-only">: <?= e($position['title'] . ', ' . $committee) ?></span></a></td>
+                                <td class="roster__action"><a class="btn btn--dark btn--sm" href="<?= e(route('apply')) ?>?position=<?= e($position['position_id']) ?>">Apply<span class="sr-only">: <?= e($position['title'] . ', ' . $committee) ?></span></a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -91,7 +91,7 @@ foreach ($open as $position) {
                             <th scope="row" class="roster__name"><?= e($position['title']) ?><span><?= e($position['committee_name'] ?? 'Executive') ?></span></th>
                             <td class="roster__slots"><b><?= e($left) ?> left</b></td>
                             <td><?= e(date_ph($position['closes_at'])) ?></td>
-                            <td class="roster__action"><a class="btn btn--gold btn--sm" href="<?= e(route('positions.show', ['id' => $position['vacancy_id']])) ?>">Apply<span class="sr-only">: <?= e($position['title']) ?></span></a></td>
+                            <td class="roster__action"><a class="btn btn--dark btn--sm" href="<?= e(route('positions.show', ['id' => $position['vacancy_id']])) ?>">Apply<span class="sr-only">: <?= e($position['title']) ?></span></a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
