@@ -54,6 +54,14 @@
         <h2>How we protect it</h2>
         <p>Passwords are stored as secure hashes. Welfare case text is encrypted. Uploaded files are kept outside the public website and are released only after a permission check, and access to sensitive records is logged.</p>
 
+        <h2 id="cookies">Cookies</h2>
+        <p>AGILE uses only the cookies the site needs to work. There are no tracking, analytics or advertising cookies.</p>
+        <ul class="portal-list">
+            <li><b>agile_session</b>: keeps you signed in and protects forms from being sent by another site. It ends when you sign out or close the browser.</li>
+            <li><b>agile_device</b>: set only when staff tick "Trust this browser" at sign-in, so the emailed code is not asked again for 30 days. Changing your password removes it.</li>
+        </ul>
+        <p>The browser also remembers a few display choices on your own device, such as a folded sidebar and that you closed the cookie notice. These never leave your device.</p>
+
         <h2>How long we keep it</h2>
         <p>We keep your data only as long as it is needed for the purposes above and for the organization's records, or as the law requires.</p>
         <ul class="portal-list">

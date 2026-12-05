@@ -15,7 +15,7 @@ final class TestDomainMailerTest extends TestCase
             /** @var list<string> */
             public array $to = [];
 
-            public function send(string $to, string $subject, string $html): void
+            public function send(string $to, string $subject, string $html, array $attachments = []): void
             {
                 $this->to[] = $to;
             }
@@ -24,7 +24,7 @@ final class TestDomainMailerTest extends TestCase
             /** @var list<string> */
             public array $to = [];
 
-            public function send(string $to, string $subject, string $html): void
+            public function send(string $to, string $subject, string $html, array $attachments = []): void
             {
                 $this->to[] = $to;
             }

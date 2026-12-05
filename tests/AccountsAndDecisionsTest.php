@@ -449,7 +449,7 @@ final class AccountsAndDecisionsTest extends TestCase
             $kept = $notifications->notifyEmail('x@example.test', 'APP_REJECTED', ['name' => 'X', 'tracking_code' => 'C', 'remarks' => 'keep me']);
 
             (new EmailQueueService())->run(new class () implements MailerInterface {
-                public function send(string $to, string $subject, string $html): void
+                public function send(string $to, string $subject, string $html, array $attachments = []): void
                 {
                 }
             }, static function (string $line): void {

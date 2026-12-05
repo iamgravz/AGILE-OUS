@@ -96,5 +96,5 @@ $person = static function (array $officer, bool $lead = false) use ($initials): 
         <p><strong>Address:</strong> <?= e(config('app.address')) ?></p>
         <p><strong>Email:</strong> <a href="mailto:<?= e(org_contact_email()) ?>"><?= e(org_contact_email()) ?></a></p>
     </div>
-    <a class="btn btn--gold" href="<?= e(route('apply')) ?>">Become a member</a>
+    <a class="btn btn--dark" href="<?= e(route('apply')) ?>">Become a member</a>
 </section>

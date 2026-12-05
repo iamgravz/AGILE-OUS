@@ -1,88 +1,94 @@
 /*
  * The public site's own look, loaded last and scoped to .site-body so the signed-in area is untouched.
- * A PUP campus organization, not a software product: a maroon header with a gold rule, cream mastheads with the
- * page's name in a gold tab, and numbered directories in place of grids of identical cards.
+ * A white header bar floating over the page, page openings as white rounded cards with a soft maroon-and-gold glow,
+ * and numbered directories, agendas and tables in place of grids of identical cards.
  */
 
-/* ---------- Header: maroon bar, gold rule, white links ---------- */
+/* ---------- Header: a white bar floating over the page, rounded, with dark links and a dark Apply button ---------- */
 
 .site-body .site-header,
 .site-body .site-header.glass--dark,
-.site-body .site-header:has(.site-nav.is-open) {
-    --color-focus-inner: #000;
-    --ink: var(--primary);
-    --ink-2: var(--primary-hover);
-    --ink-3: rgb(255 255 255 / 12%);
-    --ink-text: #fff;
-    --ink-muted: rgb(255 255 255 / 75%);
-    --ink-strong: #fff;
-    --ink-active: var(--gold);
-    --ink-border: rgb(255 255 255 / 18%);
+.site-body .site-header:has(.site-nav.is-open),
+.site-body:has(.hero) .site-header:not(.glass--dark, :has(.site-nav.is-open)) {
+    --color-focus-inner: #fff;
+    --ink: #fff;
+    --ink-2: #f6f7f9;
+    --ink-3: #f2f4f7;
+    --ink-text: #171c27;
+    --ink-muted: #667085;
+    --ink-strong: #171c27;
+    --ink-active: var(--primary);
+    --ink-border: var(--color-border);
 
-    border-top: 3px solid var(--gold);
-    border-bottom: 0;
-    background: var(--primary);
-    box-shadow: 0 2px 10px rgb(60 10 14 / 18%);
+    padding: var(--space-3) var(--space-3) 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
 
+.site-body .site-header__inner {
+    min-height: 4rem;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    border: 1px solid rgb(23 28 39 / 8%);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgb(16 24 40 / 8%);
+}
+
 .site-body .site-header .brand__name {
-    color: #fff;
+    color: #171c27;
     font-size: 1.125rem;
     font-weight: 600;
     letter-spacing: 0.01em;
 }
 
 .site-body .site-header .brand__tag {
-    color: var(--gold);
+    color: var(--primary);
     font-size: 0.75rem;
-    letter-spacing: 0.02em;
-}
-
-.site-body .site-header .brand__logo {
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgb(255 255 255 / 85%);
 }
 
 .site-body .site-nav__link {
-    color: #fff;
+    color: #171c27;
     font-size: 0.9375rem;
     font-weight: 500;
     text-decoration: none;
 }
 
 .site-body .site-nav__link:hover {
-    color: #fff;
-    text-decoration: underline;
-    text-decoration-color: var(--gold);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
+    color: var(--primary);
+    text-decoration: none;
 }
 
 .site-body .site-nav__link[aria-current="page"],
 .site-body:has(.hero) .site-header:not(.glass--dark, :has(.site-nav.is-open)) .site-nav__link[aria-current="page"] {
-    color: var(--gold);
+    color: var(--primary);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: var(--gold);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.45em;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
 }
 
 .site-body .site-nav__login {
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: #171c27;
     font-size: 0.9375rem;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
 }
 
+.site-body .site-nav__login .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
 .site-body .site-nav__login:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--gold);
-    text-underline-offset: 0.35em;
+    color: var(--primary);
 }
 
 .site-body .site-nav__auth {
@@ -90,62 +96,101 @@
     gap: var(--space-4);
 }
 
-.btn--gold {
-    border-color: var(--gold);
-    background: var(--gold);
-    color: var(--on-gold);
+/* Apply: dark and rounded, like a primary call to action in a product site. */
+.site-body .site-nav__auth .btn--cta {
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border: 2px solid #171c27;
+    border-radius: 12px;
+    background: #171c27;
+    color: #fff;
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
-.btn--gold:hover {
-    border-color: #c39a37;
-    background: #c39a37;
-    color: var(--on-gold);
+.site-body .site-nav__auth .btn--cta:hover {
+    border-color: #000;
+    background: #000;
+    color: #fff;
 }
 
-/* The home page photo still shows through the header until the page scrolls. */
-.site-body:has(.hero) .site-header:not(.glass--dark, :has(.site-nav.is-open)) {
-    background: linear-gradient(rgb(60 10 14 / 70%), transparent);
-    box-shadow: none;
+/* The dark button the public pages use (Apply in tables, Join the staff, Become a member); white on dark bands. */
+.btn--dark {
+    border-color: #171c27;
+    background: #171c27;
+    color: #fff;
+    font-weight: 600;
 }
 
-/* ---------- Masthead: the opening of a page ---------- */
+.btn--dark:hover {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+}
+
+.contact-strip .btn--dark,
+.nameplate .btn--dark {
+    border-color: #fff;
+    background: #fff;
+    color: #171c27;
+}
+
+.contact-strip .btn--dark:hover,
+.nameplate .btn--dark:hover {
+    border-color: #f2f4f7;
+    background: #f2f4f7;
+    color: #171c27;
+}
+
+/* The home photo's tagline, white instead of gold. */
+.site-body .hero--landing .hero__tagline {
+    color: rgb(255 255 255 / 85%);
+}
+
+/* ---------- Masthead: the opening of a page, a white rounded card like the header, with a soft brand glow ---------- */
 
 .masthead {
-    border-bottom: 1px solid #eadfc4;
-    background: var(--gold-soft);
+    padding: var(--space-4) var(--space-3) 0;
 }
 
 .masthead__inner {
-    padding-block: 4rem var(--space-7);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3.5rem);
+    border: 1px solid rgb(23 28 39 / 8%);
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 100% 0%, rgb(132 28 36 / 7%), transparent 45%),
+        #fff;
+    box-shadow: 0 6px 24px rgb(16 24 40 / 6%);
 }
 
 .masthead__kicker {
     display: inline-block;
     margin: 0 0 var(--space-4);
-    padding: 0.25rem 0.75rem;
-    border-radius: 2px;
-    background: var(--primary);
-    color: #fff;
+    padding: 0.3rem 0.875rem;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
 }
 
 .masthead__title {
     max-width: 18ch;
     margin: 0;
-    color: var(--primary);
+    color: #171c27;
     font-size: clamp(2.25rem, 5vw, 3.5rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
     line-height: 1.05;
 }
 
 .masthead__lead {
     max-width: 60ch;
     margin: var(--space-4) 0 0;
-    color: #3d3524;
+    color: #475467;
     font-size: 1.125rem;
     line-height: 1.6;
 }
@@ -157,8 +202,8 @@
     gap: var(--space-2) var(--space-4);
     margin: var(--space-5) 0 0;
     padding-top: var(--space-4);
-    border-top: 1px solid #e6d7ae;
-    color: var(--gold-text);
+    border-top: 1px solid var(--color-border);
+    color: #344054;
     font-weight: 500;
 }
 
@@ -209,11 +254,11 @@
 }
 
 .directory__row:hover {
-    background: #fffaf0;
+    background: #f9fafb;
 }
 
 .directory__number {
-    color: var(--gold);
+    color: var(--primary);
     font-family: var(--font-mono);
     font-size: 1.75rem;
     font-weight: 500;
@@ -308,15 +353,15 @@
     gap: var(--space-5);
     margin-block: var(--space-7) 4rem;
     padding: var(--space-6) var(--space-7);
-    border-top: 4px double var(--gold);
-    border-bottom: 4px double var(--gold);
+    border-top: 4px double rgb(255 255 255 / 30%);
+    border-bottom: 4px double rgb(255 255 255 / 30%);
     background: #141a29;
     color: #e5e7eb;
 }
 
 .nameplate__kicker {
     margin: 0;
-    color: var(--gold);
+    color: #cbd2dc;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -340,7 +385,7 @@
 /* ---------- Publications: The Source Code's own nameplate ---------- */
 
 .press {
-    border-bottom: 4px double var(--gold);
+    border-bottom: 4px double rgb(255 255 255 / 30%);
     background: #141a29;
     color: #e5e7eb;
 }
@@ -352,7 +397,7 @@
 .press__title {
     margin: var(--space-2) 0 var(--space-3);
     padding-bottom: var(--space-3);
-    border-bottom: 1px solid rgb(213 170 69 / 45%);
+    border-bottom: 1px solid rgb(255 255 255 / 20%);
     color: #fff;
     font-family: var(--font-mono);
     font-size: clamp(2.5rem, 7vw, 4.5rem);
@@ -362,7 +407,7 @@
 }
 
 .press__title span {
-    color: var(--gold);
+    color: #e5676f;
 }
 
 .press__lead {
@@ -449,7 +494,7 @@
 .lead-story__kicker,
 .story__date {
     margin: 0;
-    color: var(--gold-text);
+    color: var(--color-text-muted);
     font-size: 0.8125rem;
     font-weight: 600;
 }
@@ -535,9 +580,11 @@
 }
 
 .notice-board {
-    border-top: 4px solid var(--gold);
-    background: var(--gold-soft);
     padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--primary);
+    border-radius: 16px;
+    background: #fff;
 }
 
 .notice-board__title {
@@ -570,7 +617,7 @@
 }
 
 .notice-board__list span {
-    color: var(--gold-text);
+    color: var(--color-text-muted);
     font-size: 0.8125rem;
 }
 
@@ -606,7 +653,7 @@
 }
 
 .agenda__row:hover {
-    background: #fffaf0;
+    background: #f9fafb;
 }
 
 .agenda__title a::after {
@@ -628,7 +675,7 @@
     display: grid;
     justify-items: center;
     padding-block: var(--space-2);
-    border-left: 4px solid var(--gold);
+    border-left: 4px solid var(--primary);
     background: #fff;
 }
 
@@ -669,8 +716,8 @@
 .agenda__mode {
     padding: 0.25rem 0.625rem;
     border-radius: 999px;
-    background: var(--gold-soft);
-    color: var(--gold-text);
+    background: #f2f4f7;
+    color: #344054;
     font-size: 0.8125rem;
     font-weight: 600;
 }
@@ -733,7 +780,7 @@
 }
 
 .roster tbody tr:not(.roster__group):hover {
-    background: #fffaf0;
+    background: #f9fafb;
 }
 
 .roster__group th {
@@ -798,7 +845,7 @@
 
 .process__list li::before {
     content: counter(step, decimal-leading-zero);
-    color: var(--gold);
+    color: var(--primary);
     font-family: var(--font-mono);
     font-size: 1.5rem;
     font-weight: 500;
@@ -811,8 +858,10 @@
 .process__aside {
     margin: var(--space-6) 0 0;
     padding: var(--space-4) var(--space-5);
-    border-left: 4px solid var(--gold);
-    background: var(--gold-soft);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    background: #fff;
 }
 
 .process__aside a {
@@ -834,7 +883,7 @@
     max-width: 48ch;
     margin: 0;
     padding-left: var(--space-5);
-    border-left: 6px solid var(--gold);
+    border-left: 6px solid var(--primary);
     color: var(--primary);
     font-size: clamp(1.375rem, 2.6vw, 1.875rem);
     font-weight: 600;
@@ -872,7 +921,7 @@
 
 .numbered li::before {
     content: counter(item, decimal-leading-zero);
-    color: var(--gold);
+    color: var(--primary);
     font-family: var(--font-mono);
     font-weight: 500;
 }
@@ -925,7 +974,7 @@
 
 .objectives__list li::before {
     content: "(" counter(objective, lower-alpha) ")";
-    color: var(--gold-text);
+    color: var(--primary);
     font-weight: 600;
 }
 
@@ -995,7 +1044,7 @@
     height: 3rem;
     border-radius: 50%;
     background: var(--primary);
-    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gold);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(132 28 36 / 25%);
     color: #fff;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -1018,7 +1067,7 @@
 }
 
 .officer__committee {
-    color: var(--gold-text);
+    color: var(--color-text-muted);
 }
 
 /* The President leads the Executive Board: a full row, larger. */
@@ -1052,7 +1101,7 @@
     gap: var(--space-5);
     margin-block: var(--space-7) 4rem;
     padding: var(--space-6) var(--space-7);
-    border-top: 3px solid var(--gold);
+    border-top: 3px solid #5c1017;
     background: var(--primary);
     color: #fff;
 }
@@ -1075,13 +1124,67 @@
 
 .contact-strip a:not(.btn) {
     color: #fff;
-    text-decoration-color: var(--gold);
+    text-decoration-color: rgb(255 255 255 / 70%);
+}
+
+/* ---------- Cookie notice (partials/cookie_notice.php) ---------- */
+
+.cookie-notice {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: var(--space-4) var(--space-5);
+    border-radius: 16px;
+    background: #171c27;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+    color: #e5e7eb;
+    font-size: 0.9375rem;
+}
+
+.cookie-notice[hidden] {
+    display: none;
+}
+
+.cookie-notice__text {
+    flex: 1 1 22rem;
+    margin: 0;
+}
+
+.cookie-notice__text a {
+    color: #fff;
+    font-weight: 600;
+}
+
+.cookie-notice__ok {
+    min-width: 6rem;
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: #171c27;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cookie-notice__ok:hover {
+    background: #e4e7ec;
 }
 
 /* ---------- Home: the sections under the photo ---------- */
 
 .fact-strip {
-    border-top: 3px solid var(--gold);
+    border-top: 3px solid #5c1017;
     background: var(--primary);
     color: #fff;
 }
@@ -1115,7 +1218,7 @@
 }
 
 .fact-strip dt {
-    color: var(--gold);
+    color: rgb(255 255 255 / 80%);
     font-size: 0.875rem;
     font-weight: 500;
 }
@@ -1231,7 +1334,7 @@
     display: grid;
     justify-items: center;
     padding-block: var(--space-1);
-    border-left: 4px solid var(--gold);
+    border-left: 4px solid var(--primary);
     background: #fff;
 }
 
@@ -1268,7 +1371,7 @@
 .home-cta__link {
     color: #fff;
     text-decoration: underline;
-    text-decoration-color: var(--gold);
+    text-decoration-color: rgb(255 255 255 / 70%);
 }
 
 /* ---------- One post: the article and a side panel ---------- */
@@ -1305,7 +1408,7 @@
 }
 
 .side-panel--plain {
-    border-top-color: var(--gold);
+    border-top-color: var(--primary);
     background: transparent;
     padding-inline: 0;
 }
@@ -1358,8 +1461,12 @@
 /* ---------- Phones ---------- */
 
 @media (max-width: 767.98px) {
+    .masthead {
+        padding-inline: var(--space-2);
+    }
+
     .masthead__inner {
-        padding-block: var(--space-6) var(--space-5);
+        border-radius: 18px;
     }
 
     .directory__row {
@@ -1450,11 +1557,11 @@
     }
 }
 
-/* Below 1200px the menu opens under the bar, in the same maroon. */
+/* Below 1200px the menu opens inside the white bar. */
 @media (max-width: 1199.98px) {
     .site-body .site-nav.is-open {
-        border-top: 1px solid rgb(255 255 255 / 18%);
-        background: var(--primary);
+        border-top: 1px solid var(--color-border);
+        background: #fff;
     }
 
     .site-body .site-nav__auth {

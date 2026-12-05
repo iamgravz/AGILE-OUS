@@ -54,6 +54,6 @@ $hiring = count(array_filter($cards['standing'], static fn (array $c): bool => $
             <h2 class="nameplate__title" id="the-source-code">The Source Code</h2>
             <p>Writers, editors, cartoonists, photojournalists and video editors.<?= $tsc['head'] !== null ? ' Led by ' . e($tsc['head']) . '.' : '' ?></p>
         </div>
-        <a class="btn btn--gold" href="<?= e(route('committees.show', ['id' => $tsc['committee_id']])) ?>"><?= $tsc['slots'] > 0 ? 'Join the staff' : 'Meet the staff' ?></a>
+        <a class="btn btn--dark" href="<?= e(route('committees.show', ['id' => $tsc['committee_id']])) ?>"><?= $tsc['slots'] > 0 ? 'Join the staff' : 'Meet the staff' ?></a>
     </section>
 <?php endif; ?>

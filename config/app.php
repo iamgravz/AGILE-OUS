@@ -12,8 +12,8 @@ return [
     // The public footer's other contacts, also from .env for the same reason. Empty hides them.
     'msw_email' => (string) env('ORG_MSW_EMAIL', ''),
     'facebook_url' => (string) env('ORG_FACEBOOK_URL', ''),
-    // Constitution, Article I Section 3 (domicile).
-    'address' => (string) env('ORG_ADDRESS', 'PUP Open University System, Ninoy Aquino Library and Learning Resources Center (NALLRC), PUP Main Campus, Anonas St., Sta. Mesa, Manila'),
+    // Constitution, Article I Section 3 (domicile). An empty ORG_ADDRESS (as in .env.example) keeps this default.
+    'address' => (string) (env('ORG_ADDRESS') ?: 'PUP Open University System, Ninoy Aquino Library and Learning Resources Center (NALLRC), PUP Main Campus, Anonas St., Sta. Mesa, Manila'),
     'timezone' => env('APP_TIMEZONE', 'Asia/Manila'),
     'session_idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
     // The emailed 6-digit sign-in code for every account except General Member. Needs working email (SMTP).

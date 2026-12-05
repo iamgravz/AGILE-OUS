@@ -16,8 +16,8 @@ final class TestDomainAwareMailer implements MailerInterface
     ) {
     }
 
-    public function send(string $to, string $subject, string $html): void
+    public function send(string $to, string $subject, string $html, array $attachments = []): void
     {
-        (str_ends_with(strtolower(trim($to)), '.test') ? $this->log : $this->real)->send($to, $subject, $html);
+        (str_ends_with(strtolower(trim($to)), '.test') ? $this->log : $this->real)->send($to, $subject, $html, $attachments);
     }
 }

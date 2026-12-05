@@ -1598,3 +1598,54 @@ html:not(.js) .app-shell .sidebar__group-toggle .icon {
     color: var(--saas-muted);
     font-size: 0.75rem;
 }
+
+/* Photos in the announcement editor fit its width, as they will in the email. */
+.app-shell [data-email-editor] .ql-editor img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: var(--space-3) 0;
+    border-radius: 8px;
+}
+
+/* Files attached to an announcement email (emails/admin/draft_form.php). */
+.app-shell .attachment-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.app-shell .attachment-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--saas-line);
+    border-radius: 10px;
+    background: var(--color-surface);
+    font-size: 0.875rem;
+}
+
+.app-shell .attachment-list__item .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--saas-muted);
+}
+
+.app-shell .attachment-list__size {
+    color: var(--saas-muted);
+    font-size: 0.8125rem;
+}
+
+.app-shell .attachment-list__remove {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+    color: var(--danger-fg);
+    font-size: 0.8125rem;
+    cursor: pointer;
+}

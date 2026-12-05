@@ -40,6 +40,34 @@
         }
     }
 
+    /* ---------- Cookie notice: shown once, until OK ---------- */
+
+    function initCookieNotice() {
+        const notice = document.querySelector('[data-cookie-notice]');
+
+        if (!notice) {
+            return;
+        }
+
+        let closed = false;
+
+        try {
+            closed = localStorage.getItem('agile-cookie-notice') === 'closed';
+        } catch (error) {
+            // Storage blocked: show it; OK hides it for this page.
+        }
+
+        if (closed) {
+            return;
+        }
+
+        notice.hidden = false;
+        notice.querySelector('[data-cookie-ok]')?.addEventListener('click', () => {
+            remember('agile-cookie-notice', 'closed');
+            notice.hidden = true;
+        });
+    }
+
     /* ---------- Mobile navigation ---------- */
 
     function setExpanded(toggle, target, open) {
@@ -792,7 +820,7 @@
         });
     }
 
-        initMobileNav();
+    initMobileNav();
     initSidebar();
     initSidebarGroups();
     initRailTooltips();
@@ -806,6 +834,7 @@
     initStackedTables();
     initFileInputs();
     initPrintButtons();
+    initCookieNotice();
 
     window.AGILE = { request, toast, confirm: confirmDialog };
 })();
