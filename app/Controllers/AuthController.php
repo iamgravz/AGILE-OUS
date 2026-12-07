@@ -162,7 +162,7 @@ final class AuthController
     public function showLogin(Request $request): Response
     {
         // The split layout from the design: the form on the left, a campus photo on the right, no site header.
-        return Response::html(View::render('auth/login', ['side' => \App\Services\SettingsService::loginSide()], 'layouts/split'));
+        return Response::html(View::render('auth/login', ['slides' => (new \App\Services\LoginShowcaseService())->slides()], 'layouts/split'));
     }
 
     public function login(Request $request): Response
