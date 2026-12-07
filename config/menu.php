@@ -20,11 +20,10 @@ return [
         ]],
         ['label' => 'Ask for Help', 'url' => '/ask-for-help'],
     ],
-    // The footer's "Explore" column: what left the top bar, plus the other public pages.
+    // The footer's "Explore" column: public pages that are in no menu above.
     'footer' => [
-        ['label' => 'Track Status', 'url' => '/track'],
+        // Track Status and Apply for membership are in the header's Join menu.
         ['label' => 'Publications', 'url' => '/publications'],
-        ['label' => 'Apply for membership', 'url' => '/apply'],
     ],
     // The signed-in sidebar. Three sections: the MSW workspace (daily operations, in the order the MSW works),
     // System (administration, set apart and folded by default), and Account (personal pages, at the bottom).
