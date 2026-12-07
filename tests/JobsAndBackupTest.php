@@ -8,6 +8,7 @@ use App\Models\JobRunRepository;
 use App\Models\NotificationRepository;
 use App\Models\UserRepository;
 use App\Services\BackupService;
+use App\Services\JobScheduler;
 use App\Services\MembershipService;
 use App\Services\RbacService;
 use App\Services\SystemHealthService;
@@ -65,6 +66,73 @@ final class JobsAndBackupTest extends TestCase
         $this->assertStringContainsString('Dump completed', $contents);
         $this->assertSame([], glob("{$this->directory}/*.tmp"));
         $this->assertSame($result['file'], (new BackupService($this->directory))->latest()['file']);
+    }
+
+    public function testABackupWrittenByPhpRestoresTheSameData(): void
+    {
+        // Hostinger cannot start mysqldump, so the backup is written by PHP over the app's connection.
+        $result = (new BackupService($this->directory, null, true))->run();
+        $sql = (string) gzdecode((string) file_get_contents("{$this->directory}/{$result['file']}"));
+        $this->assertStringContainsString('CREATE TABLE `users`', $sql);
+        $this->assertStringContainsString('INSERT INTO `users` (', $sql);
+        $this->assertStringEndsWith("\n", $sql);
+        $this->assertMatchesRegularExpression('/-- Dump completed [0-9-]+ [0-9:]+\n$/', $sql);
+
+        $db = Database::connection();
+        $copy = 'agile_restore_check_' . bin2hex(random_bytes(3));
+        $db->exec("CREATE DATABASE `{$copy}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
+        try {
+            $db->exec("USE `{$copy}`");
+            $db->exec($sql);
+            $original = (string) config('app.database.name');
+
+            foreach (['users', 'members', 'content_posts', 'settings', 'audit_logs'] as $table) {
+                $this->assertSame(
+                    (int) $db->query("SELECT COUNT(*) FROM `{$original}`.`{$table}`")->fetchColumn(),
+                    (int) $db->query("SELECT COUNT(*) FROM `{$copy}`.`{$table}`")->fetchColumn(),
+                    "{$table} restores with every row.",
+                );
+            }
+
+            $this->assertSame(
+                $db->query("SELECT password_hash FROM `{$original}`.users ORDER BY user_id LIMIT 1")->fetchColumn(),
+                $db->query("SELECT password_hash FROM `{$copy}`.users ORDER BY user_id LIMIT 1")->fetchColumn(),
+                'Values come back exactly.',
+            );
+        } finally {
+            $db->exec('USE `' . config('app.database.name') . '`');
+            $db->exec("DROP DATABASE IF EXISTS `{$copy}`");
+        }
+    }
+
+    public function testTheSchedulerRunsEachJobOncePerSlotAndCatchesUp(): void
+    {
+        $now = (int) strtotime('2026-12-08 08:07:00');
+        $at = static fn (string $time): array => ['started_at' => $time];
+
+        // Nothing has run yet: everything is due.
+        $this->assertSame(array_keys(JobScheduler::SCHEDULE), JobScheduler::due([], $now));
+
+        $runs = array_fill_keys(array_keys(JobScheduler::SCHEDULE), $at('2026-12-08 08:05:00'));
+        $this->assertSame([], JobScheduler::due($runs, $now), 'All ran in this slot: nothing to do.');
+
+        // The email queue goes every 5 minutes; a daily job at 08:00 that last ran yesterday is made up now.
+        $runs['send_email_queue'] = $at('2026-12-08 08:02:00');
+        $runs['account_digest'] = $at('2026-12-07 08:00:00');
+        $this->assertSame(['send_email_queue', 'account_digest'], JobScheduler::due($runs, $now));
+
+        // Before 09:00 the 09:00 jobs are not due again; hourly jobs are due once per hour.
+        $runs = array_fill_keys(array_keys(JobScheduler::SCHEDULE), $at('2026-12-08 07:59:00'));
+        $due = JobScheduler::due($runs, $now);
+        $this->assertContains('interview_reminders', $due);
+        $this->assertContains('welfare_followups_urgent', $due);
+        $this->assertContains('account_digest', $due);
+        $this->assertNotContains('application_reminders', $due);
+        $this->assertNotContains('backup_database', $due);
+
+        $this->assertSame((int) strtotime('2026-12-07 09:00:00'), JobScheduler::latestSlot('daily 09:00', $now));
+        $this->assertSame(array_keys(SystemHealthService::JOBS), array_keys(JobScheduler::SCHEDULE), 'The scheduler runs every job System health watches.');
     }
 
     public function testAFailedDumpLeavesTheLastGoodBackupAlone(): void

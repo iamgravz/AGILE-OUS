@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Services\RecruitmentService;
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 job_run('close_vacancies', static function (): array {
     $counts = (new RecruitmentService())->closeDueVacancies(job_log(...));

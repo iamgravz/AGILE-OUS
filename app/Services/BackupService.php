@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Config;
+use App\Core\Database;
+use PDO;
 use RuntimeException;
 
 /**
  * Daily database backups: mysqldump, gzipped, into storage/backups. A new file replaces today's only once it is
  * complete. Pruning only ever touches files this service named, and only runs after a good backup.
+ *
+ * Where PHP cannot start mysqldump (shared hosting such as Hostinger disables proc_open), the same kind of file is
+ * written by PHP over the app's own database connection: DROP and CREATE for every table, then its rows as INSERTs.
+ * It restores the same way (docs/restore.md).
  */
 final class BackupService
 {
@@ -25,7 +31,10 @@ final class BackupService
 
     private readonly string $directory;
 
-    public function __construct(?string $directory = null, private readonly ?string $mysqldumpPath = null)
+    private const INSERT_BATCH = 200;
+
+    /** @param bool|null $withPhp true to always dump with PHP, false to always use mysqldump, null to choose */
+    public function __construct(?string $directory = null, private readonly ?string $mysqldumpPath = null, private readonly ?bool $withPhp = null)
     {
         $this->directory = rtrim($directory ?? ((string) config('app.backup.directory') ?: Config::basePath('storage/backups')), '/\\');
     }
@@ -45,7 +54,7 @@ final class BackupService
         $temporary = "{$this->directory}/{$file}.tmp";
 
         try {
-            $this->dumpTo($temporary);
+            ($this->withPhp ?? !function_exists('proc_open')) ? $this->phpDumpTo($temporary) : $this->dumpTo($temporary);
 
             if (!rename($temporary, "{$this->directory}/{$file}")) {
                 throw new RuntimeException('Could not save the finished backup.');
@@ -131,6 +140,57 @@ final class BackupService
 
         if ($code !== 0 || !str_contains($tail, 'Dump completed')) {
             throw new RuntimeException('mysqldump did not finish (exit ' . $code . '): ' . mb_substr($message, 0, 300));
+        }
+    }
+
+    /** The dump without mysqldump: structure and rows of every table, in one gzipped SQL file. */
+    private function phpDumpTo(string $path): void
+    {
+        $pdo = Database::connection();
+        $gzip = gzopen($path, 'wb6');
+
+        if ($gzip === false) {
+            throw new RuntimeException('Could not write the backup file.');
+        }
+
+        try {
+            gzwrite($gzip, '-- AGILE database backup, written by PHP, ' . date('Y-m-d H:i:s') . "\n"
+                . "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\nSET UNIQUE_CHECKS=0;\n\n");
+
+            foreach ($pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")->fetchAll(PDO::FETCH_NUM) as [$table]) {
+                $quoted = '`' . str_replace('`', '``', (string) $table) . '`';
+                $create = $pdo->query("SHOW CREATE TABLE {$quoted}")->fetch(PDO::FETCH_NUM)[1];
+                gzwrite($gzip, "DROP TABLE IF EXISTS {$quoted};\n{$create};\n");
+
+                // Generated columns are left out, as mysqldump does: MySQL computes them again on restore.
+                $columns = $pdo->prepare("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND EXTRA NOT LIKE '%GENERATED%' ORDER BY ORDINAL_POSITION");
+                $columns->execute([$table]);
+                $names = array_map(static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`', $columns->fetchAll(PDO::FETCH_COLUMN));
+                $list = implode(', ', $names);
+                $insert = "INSERT INTO {$quoted} ({$list}) VALUES\n";
+
+                $rows = $pdo->query("SELECT {$list} FROM {$quoted}");
+                $batch = [];
+
+                while (($row = $rows->fetch(PDO::FETCH_NUM)) !== false) {
+                    $batch[] = '(' . implode(',', array_map(static fn (mixed $value): string => $value === null ? 'NULL' : $pdo->quote((string) $value), $row)) . ')';
+
+                    if (count($batch) === self::INSERT_BATCH) {
+                        gzwrite($gzip, $insert . implode(",\n", $batch) . ";\n");
+                        $batch = [];
+                    }
+                }
+
+                if ($batch !== []) {
+                    gzwrite($gzip, $insert . implode(",\n", $batch) . ";\n");
+                }
+
+                gzwrite($gzip, "\n");
+            }
+
+            gzwrite($gzip, "SET UNIQUE_CHECKS=1;\nSET FOREIGN_KEY_CHECKS=1;\n-- Dump completed " . date('Y-m-d H:i:s') . "\n");
+        } finally {
+            gzclose($gzip);
         }
     }
 

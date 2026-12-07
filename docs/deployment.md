@@ -70,7 +70,7 @@ They each get an email to set their password. The MSW Committee Head is also mad
 
 ## 6. Scheduled jobs
 
-Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Task Scheduler on Windows. At least `send_email_queue.php` must run, or no email goes out. **Check:** Administration › System health shows each job's last run.
+Set up every job in [scheduling.md](scheduling.md), with crontab on Linux or Task Scheduler on Windows. On Hostinger, one cron line for `jobs/scheduler.php` every 5 minutes runs them all. At least `send_email_queue.php` must run, or no email goes out. **Check:** Administration › System health shows each job's last run.
 
 ## 7. Backups
 

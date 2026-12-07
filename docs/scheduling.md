@@ -39,6 +39,20 @@ MYSQLDUMP_PATH="C:\xampp\mysql\bin\mysqldump.exe"
 
 `BACKUP_DIR` changes where backups go, which is useful for testing. It defaults to `storage/backups`.
 
+## Shared hosting (Hostinger): one cron line
+
+Hostinger and similar hosts allow only a few cron lines and block `proc_open` and `exec`, so `jobs/run.php` and `mysqldump` cannot work there. Use the scheduler instead: one line, every 5 minutes, runs every job above at its time in the same PHP process.
+
+In hPanel, open **Advanced › Cron Jobs**, choose **Custom**, set every field to run every 5 minutes (`*/5 * * * *`) and the command to:
+
+```
+/usr/bin/php /home/USER/agile/jobs/scheduler.php
+```
+
+`App\Services\JobScheduler` decides what is due: a job runs when it has not started since its latest scheduled time (the table above, Asia/Manila time), so a missed check is made up at the next one. A job already running elsewhere is skipped. The first run after setup runs every job once.
+
+`backup_database.php` writes the backup with PHP when `proc_open` is blocked: `DROP` and `CREATE` for every table and its rows as `INSERT`s, generated columns left out, in the same `agile_{date}.sql.gz` file. It restores the same way ([restore.md](restore.md)).
+
 ## Linux hosting: crontab
 
 Run `crontab -e` and add these lines. Change `/var/www/agile` and the PHP path to match the server.
