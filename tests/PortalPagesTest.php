@@ -109,6 +109,33 @@ final class PortalPagesTest extends TestCase
         }
     }
 
+    public function testTheLogInSlidesShowTheNextEventAndTheLatestNews(): void
+    {
+        $db = TestServer::db();
+        $event = $db->query("SELECT post_id, title, slug, cover_image FROM content_posts WHERE type = 'event' AND status = 'published' AND COALESCE(event_end, event_start) >= NOW() ORDER BY event_start, post_id LIMIT 1")->fetch();
+        $news = $db->query("SELECT title, slug FROM content_posts WHERE type IN ('news', 'announcement') AND status = 'published' ORDER BY published_at DESC, post_id DESC LIMIT 1")->fetch();
+        $this->assertNotFalse($event, 'The test data has an upcoming event.');
+        $this->assertNotFalse($news, 'The test data has published news.');
+
+        $page = (new TestServer())->get('/login')['body'];
+        $this->assertStringContainsString('data-showcase', $page);
+        $this->assertStringContainsString(e($event['title']), $page);
+        $this->assertStringContainsString('href="/posts/' . $event['slug'] . '"', $page);
+        $this->assertStringContainsString(e($news['title']), $page);
+
+        // A cover whose file is gone: that slide shows the campus photo, never a broken image.
+        $missing = 'media/2026/12/' . str_repeat('c', 32) . '.jpg';
+        $db->prepare('UPDATE content_posts SET cover_image = ? WHERE post_id = ?')->execute([$missing, $event['post_id']]);
+
+        try {
+            $page = (new TestServer())->get('/login')['body'];
+            $this->assertStringNotContainsString('/media/' . str_repeat('c', 32), $page);
+            $this->assertMatchesRegularExpression('/campus-lagoon\.webp[^"]*"[^>]*>\s*<div class="split__caption">\s*<p class="showcase__kicker">Upcoming event[^<]*<\/p>\s*<p class="split__caption-title">' . preg_quote(e($event['title']), '/') . '/', $page);
+        } finally {
+            $db->prepare('UPDATE content_posts SET cover_image = ? WHERE post_id = ?')->execute([$event['cover_image'], $event['post_id']]);
+        }
+    }
+
     public function testApplyFromAPositionArrivesWithItChosen(): void
     {
         // Whatever Open Positions offers right now: the Apply link on its first card.

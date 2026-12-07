@@ -66,7 +66,8 @@ final class ApplicationsController
             return Response::error(Response::HTTP_NOT_FOUND);
         }
 
-        $interviewPanel = can('interview.manage') || $this->membership->isOwnCommitteeHead($application)
+        // General Membership has no interview, so no Interviews or Applicant profile tab (InterviewService::needsInterview).
+        $interviewPanel = InterviewService::needsInterview($application) && (can('interview.manage') || $this->membership->isOwnCommitteeHead($application))
             ? (new InterviewService())->panel($application) + (new AssessmentService())->panel($application)
             : [];
         $appointments = can('appointment.prepare') ? new AppointmentService() : null;

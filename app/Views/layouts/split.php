@@ -2,13 +2,14 @@
 /**
  * A full-screen split page (AGILE-OUS Modern Redesign, Dec 7, 2026): the page's own content on the left with the
  * brand above and a small footer line below, and a campus photo with a caption card on the right. No site header.
- * Used by Log in. The photo and caption are set in Administration > Settings > Log in page. The photo is
- * decorative; on a phone it moves under the form.
+ * Used by Log in. On a phone the slides move under the form.
  *
  * @var \App\Core\View $this
- * @var array{photo: string, title: string, text: string} $side the photo and caption, from Administration > Settings
+ * @var list<array{photo: string, kicker: string, title: string, text: string, url: ?string}> $slides the campus photo
+ *      with its caption from Settings, then the next events and latest news (LoginShowcaseService). app.js turns them
+ *      every few seconds; without JavaScript the first one shows.
  */
-$side ??= \App\Services\SettingsService::loginSide();
+$slides ??= (new \App\Services\LoginShowcaseService())->slides();
 ?>
 <!doctype html>
 <html lang="en">
@@ -30,13 +31,26 @@ $side ??= \App\Services\SettingsService::loginSide();
             </main>
             <p class="split__foot">&copy; <?= e(date('Y')) ?> AGILE-OUS · <a href="<?= e(route('privacy')) ?>">Privacy Notice</a></p>
         </div>
-        <aside class="split__aside" aria-hidden="true">
-            <img class="split__photo" src="<?= e($side['photo']) ?>" alt="" width="1400" height="924">
-            <div class="split__caption">
-                <p class="split__caption-title"><?= e($side['title']) ?></p>
-                <p><?= e($side['text']) ?></p>
-            </div>
-        </aside>
+        <section class="split__aside showcase" aria-roledescription="carousel" aria-label="From AGILE" data-showcase>
+            <?php foreach ($slides as $index => $slide) : ?>
+                <div class="showcase__slide" role="group" aria-roledescription="slide" aria-label="<?= e(($index + 1) . ' of ' . count($slides)) ?>" data-slide<?= $index === 0 ? '' : ' hidden' ?>>
+                    <img class="split__photo" src="<?= e($slide['photo']) ?>" alt="" width="1400" height="924"<?= $index === 0 ? '' : ' loading="lazy"' ?>>
+                    <div class="split__caption">
+                        <?php if ($slide['kicker'] !== '') : ?><p class="showcase__kicker"><?= e($slide['kicker']) ?></p><?php endif; ?>
+                        <p class="split__caption-title"><?= e($slide['title']) ?></p>
+                        <?php if ($slide['text'] !== '') : ?><p class="showcase__text"><?= e($slide['text']) ?></p><?php endif; ?>
+                        <?php if ($slide['url'] !== null) : ?><a class="showcase__link" href="<?= e($slide['url']) ?>">See details <?= icon('arrow-right') ?></a><?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            <?php if (count($slides) > 1) : ?>
+                <div class="showcase__dots" hidden data-showcase-dots>
+                    <?php foreach ($slides as $index => $slide) : ?>
+                        <button type="button" class="showcase__dot" aria-label="Show slide <?= e($index + 1) ?>: <?= e($slide['title']) ?>" aria-current="<?= $index === 0 ? 'true' : 'false' ?>" data-slide-to="<?= e($index) ?>"></button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
     </div>
 
     <?= $this->partial('partials/overlays') ?>

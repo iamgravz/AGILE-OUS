@@ -1386,6 +1386,90 @@
     line-height: 1.35;
 }
 
+/* The slides beside the form. Without JavaScript the first one shows; with it they fade into each other. */
+.showcase.is-ready .showcase__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.showcase.is-ready .showcase__slide.is-shown {
+    opacity: 1;
+}
+
+.showcase__kicker {
+    margin: 0 0 0.375rem;
+    color: var(--site-brand);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.split__caption .showcase__kicker {
+    margin-top: 0;
+    color: var(--site-brand);
+}
+
+.showcase__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.showcase__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    color: var(--site-brand);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.showcase__link:hover {
+    text-decoration: underline;
+}
+
+.showcase__dots {
+    position: absolute;
+    top: 2.75rem;
+    right: 2.75rem;
+    z-index: 2;
+    display: flex;
+    gap: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(15 17 21 / 45%);
+}
+
+.showcase__dots[hidden] {
+    display: none;
+}
+
+.showcase__dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 55%);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.showcase__dot[aria-current="true"] {
+    width: 1.5rem;
+    background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .showcase.is-ready .showcase__slide,
+    .showcase__dot {
+        transition: none;
+    }
+}
+
 .signin__kicker {
     margin: 0 0 0.625rem;
     color: var(--site-brand);

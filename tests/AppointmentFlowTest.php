@@ -83,6 +83,30 @@ final class AppointmentFlowTest extends TestCase
         });
     }
 
+    public function testGeneralMembershipNeedsNoInterview(): void
+    {
+        $this->inRollback(function (): void {
+            $applicationId = $this->insert('membership_applications', [
+                'user_id' => $this->userId('nomember@agile.test'),
+                'tracking_code' => MembershipService::generateTrackingCode(),
+                'status' => 'under_review',
+                'submitted_at' => date('Y-m-d H:i:s'),
+                'wizard_step' => 6,
+            ]);
+            $this->signIn('mswmember@agile.test');
+            $this->assertFalse(InterviewService::needsInterview(['vacancy_id' => null, 'position_id' => null]));
+
+            try {
+                (new InterviewService())->schedule($applicationId, $this->interview(24));
+                $this->fail('General Membership was given an interview.');
+            } catch (\DomainException $exception) {
+                $this->assertStringContainsString('needs no interview', $exception->getMessage());
+            }
+
+            $this->assertSame([], (new InterviewRepository())->forApplication($applicationId));
+        });
+    }
+
     public function testTheChecklistComesBeforeTheResult(): void
     {
         $this->inRollback(function (): void {
@@ -364,11 +388,18 @@ final class AppointmentFlowTest extends TestCase
         return $this->insert('membership_applications', [
             'user_id' => $this->userId('nomember@agile.test'),
             'vacancy_id' => $vacancyId,
+            // Without a vacancy, a position chosen on the apply page: General Membership has no interview.
+            'position_id' => $vacancyId === null ? $this->positionId() : null,
             'tracking_code' => MembershipService::generateTrackingCode(),
             'status' => $status,
             'submitted_at' => date('Y-m-d H:i:s'),
             'wizard_step' => 6,
         ]);
+    }
+
+    private function positionId(): int
+    {
+        return (int) Database::connection()->query("SELECT p.position_id FROM positions p JOIN committees c ON c.committee_id = p.committee_id WHERE c.name = 'Academics and Training' AND p.title = 'Committee Member'")->fetchColumn();
     }
 
     /** @param array<string, mixed> $row */

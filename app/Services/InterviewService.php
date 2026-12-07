@@ -28,6 +28,17 @@ final class InterviewService
 
     private const SCHEDULABLE = ['submitted', 'under_review', 'approved'];
 
+    /**
+     * Only a committee or publication position is interviewed. General Membership needs the current COR alone: once
+     * the MSW team verifies it, the application goes straight to the decision, with no interview step.
+     *
+     * @param array<string, mixed> $application
+     */
+    public static function needsInterview(array $application): bool
+    {
+        return $application['vacancy_id'] !== null || $application['position_id'] !== null;
+    }
+
     public function __construct(
         private readonly InterviewRepository $interviews = new InterviewRepository(),
         private readonly MembershipApplicationRepository $applications = new MembershipApplicationRepository(),
@@ -98,6 +109,10 @@ final class InterviewService
         Database::transaction(function () use ($applicationId, $data): void {
             $application = $this->lockApplication($applicationId);
             $this->assertDetails($application, $data);
+
+            if (!self::needsInterview($application)) {
+                throw new DomainException('General Membership needs no interview. Verify the COR and decide the application.');
+            }
 
             if (!$this->canSchedule($application)) {
                 throw new DomainException('An interview cannot be scheduled for this application in its current status.');

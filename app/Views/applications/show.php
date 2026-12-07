@@ -39,7 +39,8 @@ if (can('document.verify') || $isOwnCommitteeHead) {
 }
 
 
-if (can('interview.manage') || $isOwnCommitteeHead) {
+// General Membership has no interview: the controller sends no interview panel for it.
+if ($hasProfile && (can('interview.manage') || $isOwnCommitteeHead)) {
     $tabs['interviews'] = 'Interviews';
 }
 

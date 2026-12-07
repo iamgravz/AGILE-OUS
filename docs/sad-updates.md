@@ -52,7 +52,7 @@ The technology stack does not change: PHP 8 views, plain CSS, vanilla JavaScript
 - **ID and certificate:** a member downloads either as a PDF or prints it, from My Account, which is now arranged in tabs. Staff can do the same from a member's record.
 - **Member records export:** Download CSV, Download PDF and Print, with the list's current filters. It needs `report.export`, and every export is written to the audit log.
 - **Applications:** opening an application goes straight to its full page, and **Next application** moves to the next one waiting for this reviewer.
-- **General Membership asks no written questions.** The applicant gives their personal and academic details and the current COR; the MSW Committee verifies the COR and the MSW Committee Head decides. The wizard goes from Membership type straight to Documents. Positions keep their questions and interviews. Older General Membership applications still show the answers they gave.
+- **General Membership asks no written questions.** The applicant gives their personal and academic details and the current COR; the MSW Committee verifies the COR and the MSW Committee Head decides. The wizard goes from Membership type straight to Documents. There is no interview for General Membership (Dec 8, 2026): an interview cannot be scheduled for it and the application page shows no Interviews tab. Positions keep their questions and interviews. Older General Membership applications still show the answers they gave.
 
 ## §11 Security: emailed sign-in code (December 1, 2026)
 

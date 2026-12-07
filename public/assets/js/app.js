@@ -138,6 +138,53 @@
         });
     }
 
+    /* ---------- Log in slides: the next one every 7 seconds, paused under the pointer or keyboard focus ---------- */
+
+    function initShowcase() {
+        const showcase = document.querySelector('[data-showcase]');
+        const slides = Array.from(showcase?.querySelectorAll('[data-slide]') ?? []);
+
+        if (slides.length < 2) {
+            return;
+        }
+
+        const dots = Array.from(showcase.querySelectorAll('[data-slide-to]'));
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let current = 0;
+        let paused = false;
+
+        const show = (index) => {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => {
+                const on = i === current;
+
+                slide.classList.toggle('is-shown', on);
+                slide.inert = !on;
+                slide.setAttribute('aria-hidden', String(!on));
+            });
+            dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+        };
+
+        slides.forEach((slide) => {
+            slide.hidden = false;
+        });
+        showcase.classList.add('is-ready');
+        showcase.querySelector('[data-showcase-dots]').hidden = false;
+        show(0);
+
+        dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+        showcase.addEventListener('mouseenter', () => { paused = true; });
+        showcase.addEventListener('mouseleave', () => { paused = false; });
+        showcase.addEventListener('focusin', () => { paused = true; });
+        showcase.addEventListener('focusout', () => { paused = false; });
+
+        window.setInterval(() => {
+            if (!paused && !calm.matches && !document.hidden) {
+                show(current + 1);
+            }
+        }, 7000);
+    }
+
     /* ---------- Mobile navigation ---------- */
 
     function setExpanded(toggle, target, open) {
@@ -907,6 +954,7 @@
     initCookieNotice();
     initPositionSearch();
     initNavMenus();
+    initShowcase();
 
     window.AGILE = { request, toast, confirm: confirmDialog };
 })();
