@@ -164,8 +164,10 @@ final class ApplicantAssessmentTest extends TestCase
     private function application(): int
     {
         $db = Database::connection();
-        $db->prepare('INSERT INTO membership_applications (user_id, tracking_code, status, submitted_at, wizard_step) VALUES (?, ?, ?, ?, 6)')
-            ->execute([$this->userId('nomember@agile.test'), MembershipService::generateTrackingCode(), 'under_review', date('Y-m-d H:i:s')]);
+        // A committee position: General Membership has no interview, so no assessment either.
+        $position = (int) $db->query("SELECT p.position_id FROM positions p JOIN committees c ON c.committee_id = p.committee_id WHERE c.name = 'Academics and Training' AND p.title = 'Committee Member'")->fetchColumn();
+        $db->prepare('INSERT INTO membership_applications (user_id, position_id, tracking_code, status, submitted_at, wizard_step) VALUES (?, ?, ?, ?, ?, 6)')
+            ->execute([$this->userId('nomember@agile.test'), $position, MembershipService::generateTrackingCode(), 'under_review', date('Y-m-d H:i:s')]);
 
         return (int) $db->lastInsertId();
     }

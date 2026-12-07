@@ -1812,3 +1812,19 @@ Brought over from the `feat/dashboard-v3` branch and fitted to this week's dashb
 
 - **Log in** uses a new split layout (`layouts/split.php`): the brand, "Mabuhay! Welcome back", the form with Forgot password beside the password label, a maroon Log in pill and the note for approved applicants on the left; the PUP lagoon photo (`img/campus/campus-lagoon.webp`, from the design file) with the caption card on the right. No site header. On a phone the photo goes under the form. The show / hide password button and error messages work as before. Iskobot stays on the other password and registration pages.
 - **The photo and caption can be changed** in **Administration › Settings › Log in page**: Photo (JPG or PNG; leave empty for the PUP lagoon photo), Caption title and Caption text. `SettingsService` now handles any number of image settings (`imageKeys()`, `save($input, $images)`), each with its own remove label; `SettingsService::loginSide()` gives the layout the photo and caption. Test: `PortalPagesTest::testTheLogInPhotoAndCaptionComeFromSettings`.
+
+## Log in slides: next events and latest news (Dec 8, 2026)
+
+- **The photo panel beside the Log in form is a slideshow** (`LoginShowcaseService`, `layouts/split.php`, `initShowcase()` in `app.js`): the campus photo with the caption from Settings first, then the next three published events ("Upcoming event · Thu, Jan 7") and the two latest news posts or announcements, each with its excerpt and a See details link. It changes on its own whenever the MSW Committee publishes.
+- A slide uses the post's cover photo, or the campus photo when the post has none or its file is missing, so no slide shows a broken image. News and announcements are merged newest first, the later post first when two share a time.
+- Slides crossfade every 7 seconds; dots in the top corner pick one; it pauses while the mouse or keyboard focus is on it, and stays still with "reduce motion" on. Hidden slides are `inert`. Without JavaScript only the first slide shows. On a phone the panel stays hidden, as before.
+- **Iskobot** stands on the Log in card again, with "Hi, I'm Iskobot! Glad you're back."
+- **Test:** `PortalPagesTest::testTheLogInSlidesShowTheNextEventAndTheLatestNews`.
+
+## General Membership has no interview (Dec 8, 2026)
+
+*Decided by the project owner:* someone applying for General Membership is not interviewed. Only committee and publication positions are.
+
+- `InterviewService::needsInterview()`: an application is interviewed only when it is for a vacancy or a position. For General Membership, `schedule()` refuses with "General Membership needs no interview. Verify the COR and decide the application."
+- The application page shows no Interviews or Applicant profile tab for General Membership. The MSW team verifies the COR and the MSW Committee Head decides; the decider is told as soon as the COR is verified (APP_READY_FOR_DECISION), as before.
+- **Tests:** `AppointmentFlowTest::testGeneralMembershipNeedsNoInterview`; the interview and assessment tests now use a committee position application; `HttpFlowsTest::testTc06AnMswMemberCannotApproveByDirectPost` checks that a General Membership application has no Interviews tab.

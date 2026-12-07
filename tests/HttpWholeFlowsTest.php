@@ -105,7 +105,8 @@ final class HttpWholeFlowsTest extends TestCase
         $db->prepare("UPDATE application_documents SET verification_status = 'verified' WHERE application_id = ?")->execute([$id]);
         $head = TestServer::loggedIn('mswhead@agile.test');
         $page = $head->get("/applications/{$id}")['body'];
-        $this->assertStringContainsString('Applicant profile', $page);
+        $this->assertStringNotContainsString('Applicant profile', $page, 'General Membership has no answers, interview or assessment to show.');
+        $this->assertStringNotContainsString('id="tab-interviews"', $page);
         $this->assertStringNotContainsString('Answers to the registration form', $page, 'General Membership has no written answers.');
         $this->assertStringNotContainsString('Why do you want to join AGILE?', $page);
         $head->follow($head->post("/applications/{$id}/approve", ['remarks' => 'Welcome to AGILE']));
