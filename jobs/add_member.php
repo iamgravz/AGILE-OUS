@@ -9,7 +9,7 @@ declare(strict_types=1);
 //   php jobs/add_member.php president@iskolarngbayan.pup.edu.ph President
 // An Executive Board position (President, Treasurer, ...) has no committee name.
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 use App\Models\PositionRepository;
 use App\Models\UserRepository;

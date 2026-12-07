@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Database;
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 // Data minimization (RA 10173): one-time codes, links and tokens are deleted a week after they expire or are used,
 // and rate-limit counters a day after their window. Only their hashes were ever stored. The audit log keeps the record.

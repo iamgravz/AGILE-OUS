@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 use App\Services\BackupService;
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 job_run('backup_database', static function (): array {
     $service = new BackupService();

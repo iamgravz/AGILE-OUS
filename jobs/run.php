@@ -7,11 +7,11 @@ declare(strict_types=1);
 //        php jobs/run.php all
 //        php jobs/run.php send_email_queue close_vacancies
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 $available = array_map(
     static fn (string $path): string => basename($path, '.php'),
-    array_filter(glob(__DIR__ . '/*.php') ?: [], static fn (string $path): bool => !in_array(basename($path), ['_bootstrap.php', 'run.php', 'create_user.php', 'add_member.php', 'generate_key.php', 'preflight.php'], true))
+    array_filter(glob(__DIR__ . '/*.php') ?: [], static fn (string $path): bool => !in_array(basename($path), ['_bootstrap.php', 'run.php', 'scheduler.php', 'create_user.php', 'add_member.php', 'generate_key.php', 'preflight.php'], true))
 );
 $available[] = 'welfare_followups_urgent';
 sort($available);

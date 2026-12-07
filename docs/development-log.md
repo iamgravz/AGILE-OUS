@@ -1837,3 +1837,13 @@ Brought over from the `feat/dashboard-v3` branch and fitted to this week's dashb
 - Migration `2026_12_08_random_member_numbers.php` gives every member with an old-style number a new one with the same year, and updates the ID and certificate serials that carry it (`ID-AGILE-2026-7KQ2X9MD-01`). Running it again changes nothing.
 - An ID card or certificate already printed with the old number should be issued again (Regenerate, or upload the new file in manual mode).
 - **Tests:** `MemberRoleTest::testMemberNumbersAreRandomAndOldOnesAreRenumbered`; `AccountsAndDecisionsTest` checks the format of a new member's number.
+
+## Scheduled jobs on Hostinger: one scheduler, backups without mysqldump (Dec 8, 2026)
+
+System health on agileous.online said "11 jobs have not run yet". Hostinger blocks `proc_open` and `exec`, so `jobs/run.php` and `mysqldump` cannot run there, and adding twelve cron lines by hand is error-prone.
+
+- **`jobs/scheduler.php`**, run every 5 minutes by one cron line, runs each due job one after another in the same process. `App\Services\JobScheduler` holds the times (the same as `docs/scheduling.md` and System health) and decides what is due: a job runs when it has not started since its latest scheduled time, so a missed check is made up at the next one.
+- `jobs/_bootstrap.php`: under the scheduler, `job_run()` returns instead of ending the process, and a job whose lock is held elsewhere is skipped instead of stopping the scheduler. The job files load the bootstrap with `require_once`. Run on their own, jobs behave as before.
+- **Backups without mysqldump:** where `proc_open` is blocked, `BackupService` writes the backup with PHP over the app's connection: `DROP` and `CREATE` for every table, then the rows as `INSERT`s with the column names, leaving out generated columns (MySQL computes them on restore). Same file name and folder, same restore steps.
+- Checked with the process functions disabled, as on Hostinger: the first run ran all 12 jobs and recorded each one; a second run right after did nothing.
+- **Tests:** `JobsAndBackupTest::testABackupWrittenByPhpRestoresTheSameData` restores the PHP backup into a new database and compares rows and values; `JobsAndBackupTest::testTheSchedulerRunsEachJobOncePerSlotAndCatchesUp`.

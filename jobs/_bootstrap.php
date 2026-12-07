@@ -27,13 +27,19 @@ function job_log(string $message): void
 
 /**
  * Runs a job: lock, log the start, do the work, log the result, record it for System health, and exit 0 or 1.
- * $work returns a summary line and how many items failed.
+ * $work returns a summary line and how many items failed. Under jobs/scheduler.php (AGILE_SCHEDULER) it returns
+ * instead of exiting, with the result in $GLOBALS['agile_job_ok'], so the next due job can run in the same process.
  *
  * @param callable(): array{summary: string, failed: int} $work
  */
-function job_run(string $name, callable $work): never
+function job_run(string $name, callable $work): void
 {
-    job_lock($name);
+    if (!job_lock($name)) {
+        $GLOBALS['agile_job_ok'] = true;
+
+        return;
+    }
+
     job_log('Started.');
 
     $runs = new App\Models\JobRunRepository();
@@ -64,25 +70,50 @@ function job_run(string $name, callable $work): never
         job_log('Could not record the result: ' . $exception->getMessage());
     }
 
+    if (defined('AGILE_SCHEDULER')) {
+        $GLOBALS['agile_job_ok'] = $ok;
+        job_lock($name, true);
+
+        return;
+    }
+
     exit($ok ? 0 : 1);
 }
 
 /**
- * Exits quietly when another run holds this job's lock. The operating system releases the lock when
- * the process ends, so a crashed run cannot block later ones.
+ * Exits quietly when another run holds this job's lock; under the scheduler it returns false instead, so only that
+ * job is skipped. The operating system releases the lock when the process ends, so a crashed run cannot block later
+ * ones. $release lets the scheduler free a job's lock as soon as that job is done.
  */
-function job_lock(string $name): void
+function job_lock(string $name, bool $release = false): bool
 {
     static $held = [];
+
+    if ($release) {
+        if (isset($held[$name])) {
+            flock($held[$name], LOCK_UN);
+            fclose($held[$name]);
+            unset($held[$name]);
+        }
+
+        return true;
+    }
 
     $handle = fopen(Config::basePath("storage/cache/{$name}.lock"), 'c');
 
     if ($handle === false || !flock($handle, LOCK_EX | LOCK_NB)) {
         job_log('Another run is still in progress, so this run is exiting.');
+
+        if (defined('AGILE_SCHEDULER')) {
+            return false;
+        }
+
         exit(0);
     }
 
     $held[$name] = $handle;
+
+    return true;
 }
 
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {

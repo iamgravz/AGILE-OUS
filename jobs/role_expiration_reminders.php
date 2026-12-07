@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Services\EligibilityService;
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 job_run('role_expiration_reminders', static function (): array {
     $counts = (new EligibilityService())->runRoleExpirationReminders(job_log(...));

@@ -7,7 +7,7 @@ declare(strict_types=1);
 // officers' member records come from an appointment, or from jobs/add_member.php.
 // Usage: php jobs/create_user.php email first_name last_name role_slug [student_no]
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 use App\Models\PositionRepository;
 use App\Services\AuthService;

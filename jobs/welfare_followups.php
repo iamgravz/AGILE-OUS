@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Services\WelfareService;
 
-require __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_bootstrap.php';
 
 // Daily at 08:00 for follow-ups. Hourly with --urgent for cases not acknowledged after 24 hours (BR-07).
 $urgent = in_array('--urgent', $argv, true);
