@@ -216,6 +216,29 @@ final class DashboardService
             'applicationStatuses' => $applications,
             'latestApplications' => array_slice((new MembershipApplicationRepository())->searchForStaff([], 'submitted_at', 'desc', 1)['data'], 0, 5),
             'interviews' => $interviews,
+            'cycle' => $this->recruitmentCycle($applications, count($interviews)),
+            'vacancySummary' => ['open' => $this->data->openVacancyCount(), 'filled' => $this->data->filledSlotCount()],
+        ];
+    }
+
+    /**
+     * The recruitment cycle across the top of the MSW dashboards (dashboard v3, Dec 7, 2026): how many applications
+     * are at each step, in the order an application moves. Counts only; what this person must do is in "Needs your
+     * action", so the two never repeat each other.
+     *
+     * @param array<string, int> $applications applicationsByStatus()
+     * @return list<array{key: string, label: string, count: int, note: string, url: ?string}>
+     */
+    private function recruitmentCycle(array $applications, int $interviewsThisWeek): array
+    {
+        $revision = (int) ($applications['for_revision'] ?? 0);
+
+        return [
+            ['key' => 'submitted', 'label' => 'Submitted', 'count' => (int) ($applications['submitted'] ?? 0), 'note' => 'Not opened yet', 'url' => route('applications') . '?status=submitted'],
+            ['key' => 'under_review', 'label' => 'Under review', 'count' => (int) ($applications['under_review'] ?? 0), 'note' => $revision === 0 ? 'Documents and screening' : "{$revision} sent back for revision", 'url' => route('applications') . '?status=under_review'],
+            ['key' => 'interview', 'label' => 'Interview', 'count' => $interviewsThisWeek, 'note' => 'Scheduled this week', 'url' => route('interviews')],
+            ['key' => 'waitlisted', 'label' => 'Waitlisted', 'count' => (int) ($applications['waitlisted'] ?? 0), 'note' => 'Waiting for a slot', 'url' => route('applications') . '?status=waitlisted'],
+            ['key' => 'approved', 'label' => 'Approved', 'count' => (int) ($applications['approved'] ?? 0), 'note' => 'Members and officers', 'url' => route('applications') . '?status=approved'],
         ];
     }
 
@@ -255,6 +278,8 @@ final class DashboardService
             'staffCards' => $staff['cards'],
             'applicationStatuses' => $applications,
             'interviews' => $staff['interviews'],
+            'cycle' => $staff['cycle'],
+            'vacancySummary' => $staff['vacancySummary'],
             'welfareQueue' => $welfareQueue,
             'eligibility' => $overview['eligibility'],
             'charts' => $overview['charts'],

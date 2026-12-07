@@ -342,6 +342,15 @@
     /* Hidden until the sidebar is in use. Its space stays reserved, so the menu does not shift when it appears. */
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
+    /* With the scrollbar hidden, a soft shadow at the top or bottom says more links are there (on a laptop screen the
+       Student Welfare group ends below the fold, so Ask for Help looked cut off). The two covers scroll with the list
+       and hide the shadow once its end is reached. The shadow takes the sidebar's text colour, so it shows on the dark
+       sidebar and the light one. */
+    background:
+        linear-gradient(var(--ink) 30%, transparent) top / 100% 2rem no-repeat local,
+        linear-gradient(transparent, var(--ink) 70%) bottom / 100% 2rem no-repeat local,
+        radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--ink-text) 35%, transparent), transparent) top / 100% 0.875rem no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--ink-text) 35%, transparent), transparent) bottom / 100% 0.875rem no-repeat scroll;
 }
 
 .sidebar__nav:hover,

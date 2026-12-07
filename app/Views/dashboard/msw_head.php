@@ -1,16 +1,18 @@
 <?php
 /**
+ * The MSW Committee Head's dashboard, v3 (Dec 7, 2026): the recruitment cycle across the top, then what needs this
+ * person's action beside what is coming up, one figures card with tabs (applications with the period, month table and
+ * insights; the bar lists), the welfare queue (counts only) and the latest applications. Each count appears once:
+ * the cycle has the steps, "Needs your action" has the work.
+ *
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
  * @var string $greeting
  */
-// "Needs your action" already lists what is waiting and for how long, so only counts above zero get a card, in one grid.
-// Interviews have their own section further down.
-$dash['cards'] = array_values(array_filter(
-    [...$dash['cards'], ...$dash['staffCards']],
-    static fn (array $card): bool => $card['value'] > 0 && $card['label'] !== 'Interviews this week',
-));
+// Failed emails is the one figure that is in neither the cycle nor the action list; it shows only when there are some.
+$failed = array_values(array_filter($dash['cards'], static fn (array $card): bool => $card['label'] === 'Failed emails' && $card['value'] > 0));
+$eligibility = $dash['eligibility'] ?? null;
 ?>
 <?php $this->start('title') ?>Waiting for your decision<?php $this->end() ?>
 <?php $this->start('page_eyebrow') ?>Waiting for your decision<?php $this->end() ?>
@@ -20,44 +22,14 @@ $dash['cards'] = array_values(array_filter(
 <script src="<?= e(asset('vendor/chartjs/chart.umd.js')) ?>" defer></script>
 <script src="<?= e(asset('js/dashboards.js')) ?>" defer></script>
 <?php $this->end() ?>
-<?= $this->partial('dashboard/_cards', ['user' => $user, 'dash' => $dash]) ?>
-<?= $this->partial('dashboard/_charts', ['charts' => $dash['charts'], 'trend' => $dash['trend'] ?? null, 'insights' => $dash['insights'] ?? [], 'period' => $dash['period'] ?? 6]) ?>
-<?= $this->partial('dashboard/_overview', ['dash' => $dash]) ?>
-<div class="grid grid--2 dashboard-section">
-    <section class="card" aria-labelledby="dashboard-by-status">
-        <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-by-status"><?= icon('clipboard-check') ?>Applications by status</h2><span class="card__hint">Click a status to open the list</span></div>
-        <div class="card__body">
-            <?php if ($dash['applicationStatuses'] === []) : ?>
-                <p class="text-muted">No applications yet.</p>
-            <?php else : ?>
-                <?php
-                $tones = ['submitted' => 'info', 'under_review' => 'gold', 'for_revision' => 'warning', 'waitlisted' => 'slate', 'approved' => 'success', 'rejected' => 'danger', 'withdrawn' => 'neutral'];
-                $parts = [];
-                foreach ($dash['applicationStatuses'] as $status => $count) {
-                    $parts[] = ['label' => status_label($status), 'count' => (int) $count, 'tone' => $tones[$status] ?? 'neutral', 'url' => route('applications') . '?status=' . $status];
-                }
-                ?>
-                <?= $this->partial('dashboard/_bars', ['rows' => $parts, 'label' => 'Applications by status']) ?>
-            <?php endif; ?>
-        </div>
-    </section>
-    <section class="card" aria-labelledby="dashboard-interviews">
-        <div class="card__header"><h2 class="card__title card__title--icon" id="dashboard-interviews"><?= icon('calendar-check') ?>Interviews this week</h2></div>
-        <div class="card__body">
-            <?php if ($dash['interviews'] === []) : ?>
-                <p class="text-muted">No interviews this week.</p>
-            <?php else : ?>
-                <ul class="case-list case-list--rows">
-                    <?php foreach ($dash['interviews'] as $interview) : ?>
-                        <li>
-                            <a href="<?= e(route('applications.show', ['id' => (int) $interview['application_id']])) ?>?tab=interviews"><?= e($interview['applicant_name']) ?></a>
-                            <span class="timeline__meta"><?= e(datetime_ph($interview['scheduled_at'])) ?></span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </div>
-    </section>
-</div>
+<?= $this->partial('dashboard/_cards', ['user' => $user, 'dash' => $dash, 'v3' => true]) ?>
+<?= $this->partial('dashboard/_cycle', ['cycle' => $dash['cycle'], 'vacancies' => $dash['vacancySummary'], 'semester' => $dash['semester']]) ?>
+<?= $this->partial('dashboard/_tasks', ['tasks' => $dash['tasks'], 'isInternal' => true]) ?>
+<?= $this->partial('dashboard/_this_week', ['interviews' => $dash['interviews'], 'events' => $dash['events'] ?? []]) ?>
+<?= $this->partial('dashboard/_figures', ['charts' => $dash['charts'], 'trend' => $dash['trend'] ?? null, 'insights' => $dash['insights'] ?? [], 'period' => $dash['period'] ?? 6]) ?>
+<?= $this->partial('dashboard/_welfare_queue', ['queue' => $dash['welfareQueue'], 'failed' => $failed]) ?>
+<?php if ($eligibility !== null && $eligibility['total'] > 0) : ?>
+    <?= $this->partial('dashboard/_overview', ['dash' => ['eligibility' => $eligibility]]) ?>
+<?php endif; ?>
 <?= $this->partial('dashboard/_latest_applications', ['applications' => $dash['latestApplications']]) ?>
-<?= $this->partial('dashboard/_feeds', ['dash' => $dash]) ?>
+<?= $this->partial('dashboard/_feeds', ['dash' => $dash, 'withEvents' => false]) ?>

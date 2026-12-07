@@ -28,9 +28,17 @@ final class AdminSystemController
 
     public function saveSettings(Request $request): Response
     {
-        $file = $request->files('landing_hero_image');
-        $heroImage = is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? $file : null;
-        $errors = (new SettingsService())->save($request->all(), $heroImage);
+        $images = [];
+
+        foreach (SettingsService::imageKeys() as $key) {
+            $file = $request->files(SettingsService::fieldName($key));
+
+            if (is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $images[$key] = $file;
+            }
+        }
+
+        $errors = (new SettingsService())->save($request->all(), $images);
 
         if ($errors !== []) {
             flash('_errors', $errors);

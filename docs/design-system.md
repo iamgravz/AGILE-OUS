@@ -100,3 +100,7 @@ The public pages have their own look in `public/assets/css/site.css`, loaded las
 Track Status, Ask for Help and the sign-in pages keep Iskobot and their own card. The Privacy Notice keeps the documentation layout with its table of contents. `portal.css` and the `px-` classes are gone.
 
 **No yellow on the public pages (Dec 5, 2026):** backgrounds are white and light gray; maroon is the only accent (numbers, side rules, underlines), and buttons are dark (`.btn--dark`, `.btn--cta`) or white on maroon bands. Gold stays in the logo only.
+
+**Dashboard v3 (MSW Committee, Dec 7, 2026):** recruitment cycle (`dashboard/_cycle.php`), Needs your action beside Coming up, one Figures card with tabs (Applications: period, chart, month table, insights; then bar lists), and the welfare queue card. Styles in `css/dashboard.css`, scoped to dashboards with the cycle. Other dashboards keep `_charts.php`.
+
+**AGILE-OUS Modern Redesign (Dec 7, 2026):** the public header (white, hairline, maroon Apply pill), Inter and Plus Jakarta Sans (self-hosted, OFL), and the Open Positions page (figure tiles, role pills with search, position cards, deadline rows) follow the design file of that name. The other public pages keep their layouts with the new header and fonts.

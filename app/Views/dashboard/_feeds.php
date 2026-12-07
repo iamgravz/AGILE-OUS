@@ -3,9 +3,14 @@
  * Recent activity is this user's own notifications, so nobody sees another role's welfare details. Latest announcements beside it.
  *
  * @var array<string, mixed> $dash
+ * @var bool $withEvents (optional) false where "Coming up" already lists the events (dashboard v3)
  */
+$withEvents = $withEvents ?? true;
+// On the v3 dashboards an empty "Recent activity" card is left out instead of taking a row to say there is nothing.
+$withActivity = $withEvents || $dash['notifications'] !== [];
 ?>
 <div class="grid grid--2 dashboard-section">
+    <?php if ($withActivity) : ?>
     <section class="card" aria-labelledby="dashboard-notifications">
         <div class="card__header">
             <h2 class="card__title" id="dashboard-notifications">Recent activity</h2>
@@ -35,6 +40,8 @@
             <?php endif; ?>
         </div>
     </section>
+    <?php endif; ?>
+    <?php if ($withEvents) : ?>
     <section class="card" aria-labelledby="dashboard-events">
         <div class="card__header">
             <h2 class="card__title" id="dashboard-events">Upcoming events</h2>
@@ -59,6 +66,7 @@
             <?php endif; ?>
         </div>
     </section>
+    <?php endif; ?>
     <section class="card" aria-labelledby="dashboard-announcements">
         <div class="card__header"><h2 class="card__title" id="dashboard-announcements">Latest announcements</h2></div>
         <div class="card__body">

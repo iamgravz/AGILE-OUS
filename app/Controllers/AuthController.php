@@ -161,8 +161,8 @@ final class AuthController
 
     public function showLogin(Request $request): Response
     {
-        // The site's own layout, so login looks like the other public pages, as do the password and registration steps.
-        return Response::html(View::render('auth/login', [], 'layouts/public'));
+        // The split layout from the design: the form on the left, a campus photo on the right, no site header.
+        return Response::html(View::render('auth/login', ['side' => \App\Services\SettingsService::loginSide()], 'layouts/split'));
     }
 
     public function login(Request $request): Response

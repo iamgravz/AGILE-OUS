@@ -1,0 +1,311 @@
+/* Dashboard v3 (Dec 7, 2026): the MSW Committee's dashboards. The recruitment cycle across the top, "Needs your
+   action" beside "Coming up", one figures card with tabs, and each count shown once. Every rule is scoped to a
+   dashboard that has the cycle, so no other page changes. Remove this file's <link> in partials/head.php to go back. */
+
+/* ---------- Recruitment cycle ---------- */
+
+.cycle {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.cycle__band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    padding: 0.875rem 1.25rem;
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.cycle__title {
+    margin: 0;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.cycle__summary {
+    margin: 0;
+    color: #f3d9db;
+    font-size: 0.875rem;
+}
+
+/* Five steps in a row on a wide screen; on a laptop or tablet the row scrolls sideways rather than leaving one step
+   alone on a second line; on a phone the steps stack. */
+.cycle__steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(9.5rem, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+}
+
+@media (max-width: 575.98px) {
+    .cycle__steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.cycle__step + .cycle__step {
+    border-left: 1px solid var(--color-border);
+}
+
+@media (max-width: 575.98px) {
+    .cycle__step + .cycle__step {
+        border-top: 1px solid var(--color-border);
+        border-left: 0;
+    }
+}
+
+/* A soft maroon marks a step where applications are still moving: new, being reviewed, or interviewed this week. */
+.cycle__step--active {
+    background: var(--primary-soft);
+    box-shadow: inset 0 -3px 0 var(--primary);
+}
+
+.cycle__link {
+    display: grid;
+    gap: 0.125rem;
+    height: 100%;
+    padding: 1rem 1.125rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.cycle__link:hover,
+.cycle__link:focus-visible {
+    background: color-mix(in srgb, var(--primary) 5%, transparent);
+    color: var(--color-text);
+}
+
+.cycle__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+.cycle__number {
+    display: grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-subtle, #f2f4f7);
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+.cycle__step--active .cycle__number {
+    background: var(--primary);
+    color: #fff;
+}
+
+.cycle__count {
+    margin-top: var(--space-2);
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.cycle__note {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ---------- Coming up ---------- */
+
+.week__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.week__item {
+    display: flex;
+    gap: var(--space-4);
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.week__item:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+/* Wide enough for "Wed, Dec 9" on one line. */
+.week__when {
+    flex: none;
+    width: 6.5rem;
+    color: var(--primary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.week__what {
+    display: grid;
+    min-width: 0;
+}
+
+.week__what a {
+    font-weight: 600;
+}
+
+.week__meta {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ---------- Figures: one chart at a time ---------- */
+
+.figures .card__header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.figures__tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--color-border-input, #d0d5dd);
+    border-radius: 8px;
+}
+
+.figures__tabs[hidden] {
+    display: none;
+}
+
+.figures__tab {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.figures__tab + .figures__tab {
+    border-left: 1px solid var(--color-border);
+}
+
+.figures__tab[aria-selected="true"] {
+    background: #171c27;
+    color: #fff;
+}
+
+.figures__panel + .figures__panel {
+    margin-top: var(--space-5);
+}
+
+.figures__panel[hidden] {
+    display: none;
+}
+
+.figures__title {
+    margin: 0 0 var(--space-2);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* With the tabs showing, the tab names the chart, so the panel heading is for screen readers only. */
+.figures:has(.figures__tabs:not([hidden])) .figures__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.figures__figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+}
+
+.figures__number {
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.figures__caption {
+    color: var(--color-text-muted);
+}
+
+/* The Applications tab: the period switch, the chart, then the month table beside what the numbers say. */
+.figures__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-3);
+}
+
+.figures__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 991.98px) {
+    .figures__split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.figures__subhead {
+    margin: 0 0 var(--space-3);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.welfare-counts__intro {
+    margin-top: 0;
+}
+
+/* ---------- Dates in the body font ---------- */
+
+/* Elsewhere timestamps are set in the mono face; on these dashboards dates read as ordinary text. */
+.app-main:has(> .cycle) :is(.timeline__meta, td[data-label="Submitted"], .activity__time) {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+/* ---------- Placement ---------- */
+
+/* Two cards a row on a wide screen: "Needs your action" beside "Coming up", the figures beside the welfare queue.
+   saas.css gives "Needs your action" three columns when there are no number cards; here it keeps two. */
+@media (min-width: 1200px) {
+    .app-shell .app-main:has(> .cycle) > :is(.week, .figures, .welfare-counts),
+    .app-shell .app-main.app-main:has(> .cycle):has(> .dashboard-intro):not(:has(> .stat-grid > .stat-card:nth-child(2))) > section:has(#dashboard-tasks) {
+        grid-column: span 2;
+    }
+}
+
+/* Links in "Coming up" read as a list, not as underlined body links. */
+.week__what a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.week__what a:hover,
+.week__what a:focus-visible {
+    color: var(--primary);
+    text-decoration: underline;
+}

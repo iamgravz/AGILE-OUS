@@ -10,6 +10,8 @@ use App\Models\SettingRepository;
 /** Every setting, for admin.settings. Values are checked by type before anything is saved. */
 final class SettingsService
 {
+    public const LOGIN_CAPTION_TITLE = 'Learn. Collaborate. Innovate. Grow.';
+    public const LOGIN_CAPTION_TEXT = 'The BSIT student organization of the PUP Open University System.';
 
     // key => label, type, help, and the allowed range for numbers.
     public const FIELDS = [
@@ -36,9 +38,14 @@ final class SettingsService
             'landing.headline' => ['label' => 'Headline', 'type' => 'text', 'default' => LandingService::DEFAULT_HEADLINE],
             'landing.subheadline' => ['label' => 'Sub-headline', 'type' => 'text', 'default' => LandingService::DEFAULT_SUBHEADLINE],
             'landing.taglines' => ['label' => 'Taglines', 'type' => 'taglines', 'default' => LandingService::DEFAULT_TAGLINES, 'help' => 'Separate them with commas. They show as one small line under the headline.'],
-            'landing.hero_image' => ['label' => 'Hero image', 'type' => 'image', 'help' => 'JPG or PNG. Shown in a circle in place of the AGILE logo. Leave empty to keep the logo.'],
+            'landing.hero_image' => ['label' => 'Hero image', 'type' => 'image', 'remove' => 'Remove this image and show the AGILE logo', 'help' => 'JPG or PNG. Shown in a circle in place of the AGILE logo. Leave empty to keep the logo.'],
             'landing.join_steps' => ['label' => 'How to join steps', 'type' => 'join_steps', 'default' => LandingService::DEFAULT_JOIN_STEPS, 'help' => 'Four lines, one for each step, written as Title | Description.'],
             'landing.show_sections' => ['label' => 'Sections to show', 'type' => 'sections', 'help' => 'Gallery and What AGILE does are off by default; committees are in the nav bar. Gallery shows up to 6 photos. A section with nothing to show stays hidden even when ticked.'],
+        ],
+        'Log in page' => [
+            'login.photo' => ['label' => 'Photo', 'type' => 'image', 'remove' => 'Remove this photo and show the PUP lagoon photo', 'help' => 'JPG or PNG, landscape works best. Shown on the right of the Log in page. Leave empty for the PUP lagoon photo.'],
+            'login.caption_title' => ['label' => 'Caption title', 'type' => 'text', 'default' => self::LOGIN_CAPTION_TITLE, 'help' => 'The large line on the card over the photo.'],
+            'login.caption_text' => ['label' => 'Caption text', 'type' => 'text', 'default' => self::LOGIN_CAPTION_TEXT, 'help' => 'The smaller line under it.'],
         ],
     ];
 
@@ -72,10 +79,11 @@ final class SettingsService
      * Saves nothing unless everything is valid.
      *
      * @param array<string, mixed> $input Field names use underscores for the dots in each key.
-     * @param array<string, mixed>|null $heroImage An uploaded file, or null to keep the current one.
+     * @param array<string, array<string, mixed>> $images Uploaded files by setting key (landing.hero_image,
+     *                                                    login.photo). A key that is missing keeps its current image.
      * @return array<string, string> Errors by field name. Empty when saved.
      */
-    public function save(array $input, ?array $heroImage = null): array
+    public function save(array $input, array $images = []): array
     {
         authorize('admin.settings');
 
@@ -107,13 +115,14 @@ final class SettingsService
             }
         }
 
-        $imageField = self::fieldName('landing.hero_image');
+        $imageKeys = self::imageKeys();
+        $images = array_intersect_key($images, array_flip($imageKeys));
 
-        if ($heroImage !== null) {
+        foreach ($images as $key => $image) {
             try {
-                $this->files->validate($heroImage, ['jpg', 'jpeg', 'png']);
+                $this->files->validate($image, ['jpg', 'jpeg', 'png']);
             } catch (FileRejectedException $exception) {
-                $errors[$imageField] = $exception->getMessage();
+                $errors[self::fieldName($key)] = $exception->getMessage();
             }
         }
 
@@ -121,12 +130,16 @@ final class SettingsService
             return $errors;
         }
 
-        $previousImage = (string) $this->settings->value('landing.hero_image', '');
+        $previous = [];
 
-        if ($heroImage !== null) {
-            $clean['landing.hero_image'] = $this->files->store($heroImage, 'media', ['jpg', 'jpeg', 'png'])['stored_path'];
-        } elseif (($input[$imageField . '_remove'] ?? '') === '1') {
-            $clean['landing.hero_image'] = '';
+        foreach ($imageKeys as $key) {
+            $previous[$key] = (string) $this->settings->value($key, '');
+
+            if (isset($images[$key])) {
+                $clean[$key] = $this->files->store($images[$key], 'media', ['jpg', 'jpeg', 'png'])['stored_path'];
+            } elseif (($input[self::fieldName($key) . '_remove'] ?? '') === '1') {
+                $clean[$key] = '';
+            }
         }
 
         Database::transaction(function () use ($clean): void {
@@ -146,11 +159,46 @@ final class SettingsService
             }
         });
 
-        if ($previousImage !== '' && isset($clean['landing.hero_image']) && $clean['landing.hero_image'] !== $previousImage) {
-            $this->files->delete($previousImage);
+        foreach ($previous as $key => $path) {
+            if ($path !== '' && isset($clean[$key]) && $clean[$key] !== $path) {
+                $this->files->delete($path);
+            }
         }
 
         return [];
+    }
+
+    /** @return list<string> The settings that hold an uploaded image. */
+    public static function imageKeys(): array
+    {
+        $keys = [];
+
+        foreach (self::FIELDS as $fields) {
+            foreach ($fields as $key => $field) {
+                if ($field['type'] === 'image') {
+                    $keys[] = $key;
+                }
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * The photo and caption on the Log in page. Public, so anyone may read it.
+     *
+     * @return array{photo: string, title: string, text: string}
+     */
+    public static function loginSide(): array
+    {
+        $settings = new SettingRepository();
+        $photo = (string) $settings->value('login.photo', '');
+
+        return [
+            'photo' => $photo === '' ? asset('img/campus/campus-lagoon.webp') : media_url($photo),
+            'title' => (string) ($settings->value('login.caption_title', '') ?: self::LOGIN_CAPTION_TITLE),
+            'text' => (string) ($settings->value('login.caption_text', '') ?: self::LOGIN_CAPTION_TEXT),
+        ];
     }
 
     public static function fieldName(string $key): string
