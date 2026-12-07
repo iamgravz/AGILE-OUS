@@ -1,7 +1,8 @@
 <?php
 /**
  * Log in (AGILE-OUS Modern Redesign, Dec 7, 2026), on the split layout: a greeting, the form with Forgot password
- * beside the password label, and the note for approved applicants. login.js adds the show / hide password button.
+ * beside the password label, and the note for approved applicants. Iskobot stands on the form card (css/robot.css).
+ * login.js adds the show / hide password button.
  *
  * @var \App\Core\View $this
  */
@@ -11,6 +12,7 @@ $passwordError = field_error('password');
 <?php $this->start('title') ?>Log in<?php $this->end() ?>
 <?php $this->start('description') ?>Log in to your AGILE member or officer account.<?php $this->end() ?>
 <?php $this->start('head') ?>
+<link rel="stylesheet" href="<?= e(asset('css/robot.css')) ?>">
 <script src="<?= e(asset('js/login.js')) ?>" defer></script>
 <?php $this->end() ?>
 <div class="signin login-page" data-icons="<?= e(asset('img/icons.svg')) ?>">
@@ -18,7 +20,9 @@ $passwordError = field_error('password');
     <h1 class="signin__title">Log in to AGILE</h1>
     <p class="signin__lead">For AGILE members and officers. Use the email and password of your AGILE account.</p>
 
-    <form class="signin__form" method="post" action="<?= e(route('login')) ?>">
+    <div class="robot-stage signin__stage">
+    <?= $this->partial('partials/robot', ['bubble' => "Hi, I'm Iskobot! Glad you're back."]) ?>
+    <form class="signin__form signin__card robot-card" method="post" action="<?= e(route('login')) ?>">
         <?= csrf_field() ?>
         <div class="signin__field<?= $emailError !== null ? ' field--error' : '' ?>">
             <label for="email">Email</label>
@@ -35,6 +39,7 @@ $passwordError = field_error('password');
         </div>
         <button type="submit" class="signin__submit">Log in</button>
     </form>
+    </div>
 
     <p class="signin__note">Approved applicant? <a href="<?= e(route('register')) ?>">Create your account</a> with your student number.</p>
 </div>
