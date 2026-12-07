@@ -46,12 +46,62 @@
         return sets;
     }
 
+    const made = [];
+
     document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
         const data = JSON.parse(canvas.dataset.chart);
-        new Chart(canvas, {
+        made.push(new Chart(canvas, {
             type: 'bar',
             data: { labels: data.labels, datasets: datasets(data) },
             options: options(data),
+        }));
+    });
+
+    // The figures card (dashboard v3): one panel at a time behind tabs. Without this script every panel shows, one
+    // after another, and the tabs stay hidden. Arrow keys, Home and End move between tabs, as in the ARIA tabs pattern.
+    document.querySelectorAll('[data-figures]').forEach((card) => {
+        const list = card.querySelector('[data-figures-tabs]');
+        const tabs = Array.from(list?.querySelectorAll('[role="tab"]') ?? []);
+        const panels = Array.from(card.querySelectorAll('[data-figure-panel]'));
+
+        if (tabs.length < 2) {
+            return;
+        }
+
+        const show = (chosen, focus) => {
+            tabs.forEach((tab, i) => {
+                const on = tab === chosen;
+
+                tab.setAttribute('aria-selected', String(on));
+                tab.tabIndex = on ? 0 : -1;
+                panels[i].hidden = !on;
+            });
+
+            // A chart drawn while hidden has no size: redraw the one now shown.
+            made.forEach((chart) => {
+                if (panels[tabs.indexOf(chosen)].contains(chart.canvas)) {
+                    chart.resize();
+                }
+            });
+
+            if (focus) {
+                chosen.focus();
+            }
+        };
+
+        list.hidden = false;
+        show(tabs[0], false);
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => show(tab, false));
+            tab.addEventListener('keydown', (event) => {
+                const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+
+                if (next !== undefined) {
+                    event.preventDefault();
+                    show(tabs[(next + tabs.length) % tabs.length], true);
+                }
+            });
         });
     });
 })();

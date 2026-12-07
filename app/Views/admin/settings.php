@@ -51,8 +51,8 @@ use App\Services\SettingsService;
                 <div class="field <?= $error !== null ? 'field--error' : '' ?>">
                     <label class="field__label" for="<?= e($name) ?>"><?= e($field['label']) ?></label>
                     <?php if ($values[$key] !== '') : ?>
-                        <img class="cms-form__cover" src="<?= e(media_url($values[$key])) ?>" alt="Current hero image" width="240" height="135">
-                        <label class="check"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> <span>Remove this image and show the AGILE logo</span></label>
+                        <img class="cms-form__cover" src="<?= e(media_url($values[$key])) ?>" alt="Current <?= e(strtolower($field['label'])) ?>" width="240" height="135">
+                        <label class="check"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> <span><?= e($field['remove'] ?? 'Remove this image') ?></span></label>
                     <?php endif; ?>
                     <input class="input" id="<?= e($name) ?>" name="<?= e($name) ?>" type="file" accept=".jpg,.jpeg,.png">
                     <p class="field__help"><?= e($help) ?></p>

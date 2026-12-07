@@ -1787,3 +1787,28 @@ A second sign-in step for staff accounts. An emailed code was chosen over SMS an
 - **Fixed:** the editor box spilled over the field below it in the two-column form layout (Quill's `height: 100%`).
 - `SeedDataRemover` knows the new table and its files.
 - **Tests:** `AdministrationTest::testEveryCopyOfAnAnnouncementCarriesItsAttachments`, `testADraftMayBeOnlyAPhotoWhichTheEmailLoadsFromTheSite`; `HttpFlowsTest::testAnAnnouncementDraftTakesFilesLikeAGmailAttachment`, `testOnlyEmailWritersCanUploadAPhotoForAnAnnouncement`.
+
+## Dashboard v3 for the MSW Committee (Dec 7, 2026)
+
+Brought over from the `feat/dashboard-v3` branch and fitted to this week's dashboard work.
+
+- **Recruitment cycle** across the top of the MSW Committee Head's and members' dashboards: Submitted, Under review, Interview (this week), Waitlisted, Approved, each a link to its list, with open vacancies and filled slots (`DashboardService::recruitmentCycle()`, `dashboard/_cycle.php`). Steps still moving are marked in soft maroon.
+- **Needs your action** (`dashboard/_tasks.php`, moved out of `_cards.php`) beside **Coming up** (`_this_week.php`): this week's interviews and the next events by date. No number cards on these two dashboards: the cycle has the counts.
+- **Figures** (`_figures.php`): one card with tabs. Applications holds the period switch, the received and approved chart, the month table and what the numbers say; Officers, Welfare and Concerns hold the bar lists. Without JavaScript every panel shows. The Applications pieces are shared partials (`_period_switch`, `_applications_chart`, `_trend_table`, `_insights`, `_chart_bars`), also used by `_charts.php` on the other dashboards.
+- **Welfare queue** in its own card (`_welfare_queue.php`), counts only, with failed emails when there are some. **Recent activity** is left out when empty.
+- `css/dashboard.css` (scoped to dashboards with the cycle); the sidebar shows a soft shadow when more links are below (`layout.css`).
+- Not taken: the bar-chart label fix (those charts are bar lists now) and the old split bar.
+- **Test:** `HttpFlowsTest::testTheOverviewDashboardsFollowThePeriodWithATableAndInsights` checks the cycle, Coming up and the Applications tab.
+
+## Open Positions and header from the "AGILE-OUS Modern Redesign" design (Dec 7, 2026)
+
+- **Open Positions:** large heading with three figures (positions, committees hiring, slots left), role filter pills (links, so they work without JavaScript) and a search that narrows the cards as you type (`initPositionSearch()` in `app.js`), one card per open position (committee, title, slots meter, what to prepare, Apply), and the vacancies with a deadline as rows. The application steps and the "elected, not applied for" note stay under them. White page.
+- **Header:** white with a hairline, the links right after the logo in grey, the current page in maroon with an underline, Log in, and a maroon Apply pill. The brand shows only "AGILE-OUS". Same width as the page content.
+- **Fonts:** Inter for text and Plus Jakarta Sans for headings on the public pages, served from `public/assets/fonts` (variable WOFF2, SIL Open Font License 1.1 in `fonts/OFL.txt`), because the Content Security Policy allows no outside fonts.
+- Styles in `site.css` (`.lead-band`, `.figure-tiles`, `.role-pill`, `.position-search`, `.position-cards`, `.pill-btn`, `.deadline-row`). A committee's own page keeps its positions table.
+- **Test:** `PortalPagesTest` checks the new opening.
+
+## Log in from the design (Dec 7, 2026)
+
+- **Log in** uses a new split layout (`layouts/split.php`): the brand, "Mabuhay! Welcome back", the form with Forgot password beside the password label, a maroon Log in pill and the note for approved applicants on the left; the PUP lagoon photo (`img/campus/campus-lagoon.webp`, from the design file) with the caption card on the right. No site header. On a phone the photo goes under the form. The show / hide password button and error messages work as before. Iskobot stays on the other password and registration pages.
+- **The photo and caption can be changed** in **Administration › Settings › Log in page**: Photo (JPG or PNG; leave empty for the PUP lagoon photo), Caption title and Caption text. `SettingsService` now handles any number of image settings (`imageKeys()`, `save($input, $images)`), each with its own remove label; `SettingsService::loginSide()` gives the layout the photo and caption. Test: `PortalPagesTest::testTheLogInPhotoAndCaptionComeFromSettings`.

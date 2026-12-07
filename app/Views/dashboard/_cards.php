@@ -5,7 +5,10 @@
  * @var \App\Core\View $this
  * @var array<string, mixed> $user
  * @var array<string, mixed> $dash
+ * @var bool $v3 (optional) The MSW dashboards place "Needs your action" themselves, beside "This week", and show no
+ *               number cards: the recruitment cycle carries the counts (dashboard v3, Dec 7, 2026).
  */
+$v3 = $v3 ?? false;
 $notice = $dash['eligibilityNotice'] ?? null;
 $tasks = $dash['tasks'] ?? [];
 $isInternal = ($user['role_slug'] ?? '') !== 'general_member';
@@ -37,27 +40,7 @@ $tone = $notice !== null && in_array($notice['tone'], ['warning', 'danger'], tru
         'asideText' => $unread !== [] ? count($unread) . ' new · Settings' : null,
     ]) ?>
 <?php endif; ?>
-<?php if ($tasks !== [] || $isInternal) : ?>
-    <section class="card dashboard-section" aria-labelledby="dashboard-tasks">
-        <div class="card__header"><h2 class="card__title" id="dashboard-tasks"><?= $isInternal ? 'Needs your action' : 'Pending tasks' ?></h2></div>
-        <div class="card__body">
-            <?php if ($tasks === []) : ?>
-                <p class="text-muted">Nothing needs your action right now.</p>
-            <?php else : ?>
-                <?php // The action center: what is waiting, how long, and one button to open it. Oldest first (DashboardService). ?>
-                <ul class="action-list">
-                    <?php foreach ($tasks as $task) : ?>
-                        <li class="action-list__item">
-                            <span class="action-list__text">
-                                <span class="action-list__title"><?= e($task['title'] ?? $task['label']) ?></span>
-                                <?php if (($task['age'] ?? null) !== null) : ?><span class="action-list__age"><?= e($task['age']) ?></span><?php endif; ?>
-                            </span>
-                            <a class="btn btn--secondary btn--sm" href="<?= e($task['url']) ?>">Open<span class="sr-only">: <?= e($task['label']) ?></span></a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </div>
-    </section>
+<?php if (!$v3) : ?>
+    <?= $this->partial('dashboard/_tasks', ['tasks' => $tasks, 'isInternal' => $isInternal]) ?>
+    <?= $this->partial('dashboard/_numbers', ['cards' => $dash['cards'] ?? [], 'applicationStatuses' => $dash['applicationStatuses'] ?? []]) ?>
 <?php endif; ?>
-<?= $this->partial('dashboard/_numbers', ['cards' => $dash['cards'] ?? [], 'applicationStatuses' => $dash['applicationStatuses'] ?? []]) ?>

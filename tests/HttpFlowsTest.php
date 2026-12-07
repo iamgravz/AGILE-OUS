@@ -148,16 +148,25 @@ final class HttpFlowsTest extends TestCase
 
     public function testTheOverviewDashboardsFollowThePeriodWithATableAndInsights(): void
     {
-        foreach (['mswhead@agile.test', 'president@agile.test', 'execomm@agile.test'] as $email) {
-            $browser = TestServer::loggedIn($email);
-            $page = $browser->get('/dashboard?period=12')['body'];
+        // The President and the Executive Committee: the chart, then the month table beside the insights.
+        foreach (['president@agile.test', 'execomm@agile.test'] as $email) {
+            $page = TestServer::loggedIn($email)->get('/dashboard?period=12')['body'];
 
             $this->assertStringContainsString('href="?period=12" aria-current="page"', $page, $email);
-            $this->assertStringContainsString('id="dashboard-by-month"', $page, $email);
             $this->assertStringContainsString('id="dashboard-insights"', $page, $email);
             // Twelve months in the table, newest first, plus the total.
             $this->assertSame(12, substr_count(explode('<tfoot>', explode('id="dashboard-by-month"', $page)[1])[0], '<th scope="row">'), $email);
         }
+
+        // The MSW Committee Head (dashboard v3): the recruitment cycle, then the same table and insights in the
+        // Applications tab of the figures card.
+        $page = TestServer::loggedIn('mswhead@agile.test')->get('/dashboard?period=12')['body'];
+        $this->assertStringContainsString('id="dashboard-cycle"', $page);
+        $this->assertStringContainsString('data-figures', $page);
+        $this->assertStringContainsString('href="?period=12" aria-current="page"', $page);
+        $this->assertStringContainsString('What the numbers say', $page);
+        $this->assertSame(12, substr_count(explode('<tfoot>', explode('figures__split', $page)[1])[0], '<th scope="row">'));
+        $this->assertStringContainsString('id="dashboard-week"', $page, 'Coming up');
 
         // A period the page does not offer falls back to six months.
         $this->assertStringContainsString('href="?period=6" aria-current="page"', TestServer::loggedIn('president@agile.test')->get('/dashboard?period=99')['body']);

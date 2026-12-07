@@ -10,9 +10,14 @@ return [
     'public' => [
         ['label' => 'About', 'url' => '/about'],
         ['label' => 'Committees', 'url' => '/committees'],
-        ['label' => 'News', 'url' => '/news'],
         ['label' => 'Events', 'url' => '/events'],
-        ['label' => 'Open Positions', 'url' => '/positions'],
+        ['label' => 'News', 'url' => '/news'],
+        // A small menu (partials/site_header.php): the ways to join, as in the AGILE-OUS Modern Redesign.
+        ['label' => 'Join', 'url' => '/positions', 'children' => [
+            ['label' => 'Open positions', 'url' => '/positions', 'note' => 'Committee and publication roles'],
+            ['label' => 'Apply for membership', 'url' => '/apply', 'note' => 'General membership, COR only'],
+            ['label' => 'Track your application', 'url' => '/track', 'note' => 'With your tracking code'],
+        ]],
         ['label' => 'Ask for Help', 'url' => '/ask-for-help'],
     ],
     // The footer's "Explore" column: what left the top bar, plus the other public pages.

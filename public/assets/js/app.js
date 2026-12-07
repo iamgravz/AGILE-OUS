@@ -68,6 +68,76 @@
         });
     }
 
+    /* ---------- Open Positions: narrow the cards as someone types. Without this the role links still filter ---------- */
+
+    function initPositionSearch() {
+        const box = document.querySelector('[data-position-search]');
+        const cards = Array.from(document.querySelectorAll('[data-position-cards] [data-search]'));
+        const none = document.querySelector('[data-position-none]');
+
+        if (!box || cards.length === 0) {
+            return;
+        }
+
+        box.hidden = false;
+        box.querySelector('input').addEventListener('input', (event) => {
+            const words = event.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            let shown = 0;
+
+            cards.forEach((card) => {
+                const match = words.every((word) => card.dataset.search.includes(word));
+
+                card.hidden = !match;
+                shown += match ? 1 : 0;
+            });
+
+            if (none) {
+                none.hidden = shown > 0;
+            }
+        });
+    }
+
+    /* ---------- Join menu in the public header: one open at a time, closed by Escape or a click outside ---------- */
+
+    function initNavMenus() {
+        const menus = Array.from(document.querySelectorAll('[data-nav-menu]'));
+
+        if (menus.length === 0) {
+            return;
+        }
+
+        menus.forEach((menu) => {
+            menu.addEventListener('toggle', () => {
+                if (menu.open) {
+                    menus.filter((other) => other !== menu).forEach((other) => {
+                        other.open = false;
+                    });
+                }
+            });
+        });
+
+        document.addEventListener('click', (event) => {
+            menus.forEach((menu) => {
+                if (menu.open && !menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') {
+                return;
+            }
+
+            menus.forEach((menu) => {
+                if (menu.open) {
+                    menu.open = false;
+                    menu.querySelector('summary').focus();
+                }
+            });
+        });
+    }
+
     /* ---------- Mobile navigation ---------- */
 
     function setExpanded(toggle, target, open) {
@@ -835,6 +905,8 @@
     initFileInputs();
     initPrintButtons();
     initCookieNotice();
+    initPositionSearch();
+    initNavMenus();
 
     window.AGILE = { request, toast, confirm: confirmDialog };
 })();

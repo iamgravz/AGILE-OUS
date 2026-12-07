@@ -21,7 +21,7 @@ final class PortalPagesTest extends TestCase
         $openings = [
             '/about' => 'class="masthead__kicker">About AGILE',
             '/committees' => 'class="masthead__kicker">Committees',
-            '/positions' => 'class="masthead__kicker">Open Positions',
+            '/positions' => 'class="lead-band__kicker">Open positions',
             '/news' => 'class="masthead__kicker">News',
             '/events' => 'class="masthead__kicker">Events',
             '/publications' => 'class="nameplate__kicker">Official student publication',
@@ -86,6 +86,27 @@ final class PortalPagesTest extends TestCase
         $this->assertStringContainsString('Committee Head', $page['body']);
         $council = (int) TestServer::db()->query("SELECT committee_id FROM committees WHERE name = 'Year-Level Council'")->fetchColumn();
         $this->assertSame(404, (new TestServer())->get("/committees/{$council}")['status']);
+    }
+
+    public function testTheLogInPhotoAndCaptionComeFromSettings(): void
+    {
+        $db = TestServer::db();
+        $page = (new TestServer())->get('/login')['body'];
+        $this->assertStringContainsString('img/campus/campus-lagoon.webp', $page, 'The PUP lagoon photo by default.');
+        $this->assertStringContainsString('Learn. Collaborate. Innovate. Grow.', $page);
+
+        $set = $db->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+        $set->execute(['login.caption_title', 'Welcome to AGILE week']);
+        $set->execute(['login.photo', 'media/2026/12/' . str_repeat('b', 32) . '.jpg']);
+
+        try {
+            $page = (new TestServer())->get('/login')['body'];
+            $this->assertStringContainsString('Welcome to AGILE week', $page);
+            $this->assertStringContainsString('src="/media/' . str_repeat('b', 32) . '"', $page);
+            $this->assertStringNotContainsString('campus-lagoon', $page);
+        } finally {
+            $db->exec("DELETE FROM settings WHERE setting_key IN ('login.caption_title', 'login.photo')");
+        }
     }
 
     public function testApplyFromAPositionArrivesWithItChosen(): void
