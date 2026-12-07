@@ -230,7 +230,7 @@ final class AccountsAndDecisionsTest extends TestCase
             $this->assertNull($users->findByEmail($email), 'Approval creates no account.');
             $member = $members->findByApplicant($applicantId);
             $this->assertNull($member['user_id']);
-            $this->assertNotEmpty($member['member_no']);
+            $this->assertMatchesRegularExpression('/^AGILE-' . date('Y') . '-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/', $member['member_no'], 'AGILE-{year}-{8 random letters and digits}.');
             $detail = $members->findDetailed((int) $member['member_id']);
             $this->assertSame('New', $detail['first_name']);
             $this->assertSame('General Member', $detail['role_name']);

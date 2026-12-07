@@ -136,7 +136,7 @@ $example = static function (string $theme, string $name): void { ?>
     <h2>22px section heading</h2>
     <h3>18px heading</h3>
     <p>IBM Plex Sans 400, 16px body text. <em>Italic 400.</em> <strong>Weight 600.</strong> Dates read <?= e(datetime_ph('2026-10-31 14:30:00')) ?>.</p>
-    <p>Codes use IBM Plex Mono 500: <code>AGILE-2026-0001</code>. Press <kbd>/</kbd> to search.</p>
+    <p>Codes use IBM Plex Mono 500: <code>AGILE-2026-7KQ2X9MD</code>. Press <kbd>/</kbd> to search.</p>
 </section>
 
 <p class="sg-note">Available only when <code>APP_ENV=local</code>. Example text on this page is not real data.</p>

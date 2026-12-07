@@ -1828,3 +1828,12 @@ Brought over from the `feat/dashboard-v3` branch and fitted to this week's dashb
 - `InterviewService::needsInterview()`: an application is interviewed only when it is for a vacancy or a position. For General Membership, `schedule()` refuses with "General Membership needs no interview. Verify the COR and decide the application."
 - The application page shows no Interviews or Applicant profile tab for General Membership. The MSW team verifies the COR and the MSW Committee Head decides; the decider is told as soon as the COR is verified (APP_READY_FOR_DECISION), as before.
 - **Tests:** `AppointmentFlowTest::testGeneralMembershipNeedsNoInterview`; the interview and assessment tests now use a committee position application; `HttpFlowsTest::testTc06AnMswMemberCannotApproveByDirectPost` checks that a General Membership application has no Interviews tab.
+
+## Random member numbers (Dec 8, 2026)
+
+*Decided by the project owner:* member numbers look like the AGILE ID card, `AGILE-2026-7KQ2X9MD`, instead of `AGILE-2026-0001`.
+
+- `MemberRepository::nextMemberNo()` gives `AGILE-{year}-` and 8 random letters and digits from the tracking-code alphabet (no 0/O or 1/I/L), checked against the existing numbers. A number no longer shows how many members there are.
+- Migration `2026_12_08_random_member_numbers.php` gives every member with an old-style number a new one with the same year, and updates the ID and certificate serials that carry it (`ID-AGILE-2026-7KQ2X9MD-01`). Running it again changes nothing.
+- An ID card or certificate already printed with the old number should be issued again (Regenerate, or upload the new file in manual mode).
+- **Tests:** `MemberRoleTest::testMemberNumbersAreRandomAndOldOnesAreRenumbered`; `AccountsAndDecisionsTest` checks the format of a new member's number.
