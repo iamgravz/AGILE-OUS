@@ -198,16 +198,36 @@ final class MemberRepository extends BaseRepository
         return [$conditions, $params];
     }
 
-    /** The next AGILE-{year}-{0001}. Locks the year's rows, so two approvals cannot take one number. Use in a transaction. */
+    /** Letters and digits that cannot be mistaken for each other (no 0/O, 1/I/L), as in tracking codes. */
+    public const MEMBER_NO_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    public const MEMBER_NO_LENGTH = 8;
+
+    /**
+     * A new member number, AGILE-{year}-{8 random letters and digits}, such as AGILE-2026-7KQ2X9MD (Dec 8, 2026; it was
+     * AGILE-2026-0001). Random, so a number does not tell how many members there are or guess the next one. The unique
+     * key on member_no still guards against a repeat.
+     */
     public function nextMemberNo(int $year): string
     {
-        $prefix = "AGILE-{$year}-";
-        $statement = $this->pdo()->prepare(
-            'SELECT COALESCE(MAX(CAST(SUBSTRING(member_no, ?) AS UNSIGNED)), 0) FROM members WHERE member_no LIKE ? FOR UPDATE'
-        );
-        $statement->execute([strlen($prefix) + 1, $prefix . '%']);
+        $exists = $this->pdo()->prepare('SELECT 1 FROM members WHERE member_no = ?');
 
-        return sprintf('%s%04d', $prefix, (int) $statement->fetchColumn() + 1);
+        do {
+            $memberNo = self::formatMemberNo($year);
+            $exists->execute([$memberNo]);
+        } while ($exists->fetchColumn() !== false);
+
+        return $memberNo;
+    }
+
+    public static function formatMemberNo(int $year): string
+    {
+        $code = '';
+
+        for ($i = 0; $i < self::MEMBER_NO_LENGTH; $i++) {
+            $code .= self::MEMBER_NO_ALPHABET[random_int(0, strlen(self::MEMBER_NO_ALPHABET) - 1)];
+        }
+
+        return "AGILE-{$year}-{$code}";
     }
 
     public function addHistory(int $memberId, ?string $oldRole, string $newRole, string $reason, int $changedBy): void

@@ -12,7 +12,7 @@ use DomainException;
 final class EmailTemplateService
 {
     private const EXAMPLES = [
-        'name' => 'Andrea', 'tracking_code' => 'AGL7K2M9QX4B', 'case_code' => 'CAS4T8N2PL6R', 'link' => '/track', 'member_no' => 'AGILE-2026-0001',
+        'name' => 'Andrea', 'tracking_code' => 'AGL7K2M9QX4B', 'case_code' => 'CAS4T8N2PL6R', 'link' => '/track', 'member_no' => 'AGILE-2026-7KQ2X9MD',
         'student_no' => '2024-00101-OU-0', 'register_url' => 'http://localhost:8000/register', 'remarks' => 'Please upload a clearer copy.', 'status' => 'Under review',
         'count' => '3', 'code' => '482915', 'position' => 'Committee Member', 'committee' => 'Academics and Training', 'slots' => '2', 'slots_filled' => '1', 'deadline' => 'November 30, 2026',
         'term' => '2026-2027, 1st Semester', 'scheduled_at' => 'November 3, 2026, 2:30 PM', 'mode' => 'Online', 'location' => 'https://meet.example.test/agile', 'effective_date' => 'November 15, 2026',

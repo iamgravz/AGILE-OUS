@@ -282,6 +282,30 @@ final class MemberRoleTest extends TestCase
         });
     }
 
+    public function testMemberNumbersAreRandomAndOldOnesAreRenumbered(): void
+    {
+        $this->assertMatchesRegularExpression('/^AGILE-2026-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/', MemberRepository::formatMemberNo(2026));
+        $this->assertNotSame(MemberRepository::formatMemberNo(2026), MemberRepository::formatMemberNo(2026));
+
+        $this->inRollback(function (): void {
+            $db = Database::connection();
+            $memberId = $this->memberIdOf('member@agile.test');
+            $db->prepare("UPDATE members SET member_no = 'AGILE-2025-0042' WHERE member_id = ?")->execute([$memberId]);
+            (new CredentialService())->issueFor($memberId);
+            // Serials made under the old number, whether issued just now or by the test data.
+            $db->prepare("UPDATE digital_credentials SET serial_no = CONCAT(SUBSTRING_INDEX(serial_no, '-', 1), '-AGILE-2025-0042-', LPAD(credential_id, 2, '0')) WHERE member_id = ?")->execute([$memberId]);
+            $this->assertNotSame([], (new CredentialRepository())->forMember($memberId));
+
+            (require dirname(__DIR__) . '/database/migrations/2026_12_08_random_member_numbers.php')($db);
+
+            $memberNo = (string) (new MemberRepository())->find($memberId)['member_no'];
+            $this->assertMatchesRegularExpression('/^AGILE-2025-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/', $memberNo, 'The year stays.');
+            foreach ((new CredentialRepository())->forMember($memberId) as $credential) {
+                $this->assertStringContainsString('-' . $memberNo . '-', $credential['serial_no'], 'The serials follow the new number.');
+            }
+        });
+    }
+
     public function testCredentialPathStaysInsideItsFolder(): void
     {
         $this->expectException(InvalidArgumentException::class);
