@@ -1847,3 +1847,10 @@ System health on agileous.online said "11 jobs have not run yet". Hostinger bloc
 - **Backups without mysqldump:** where `proc_open` is blocked, `BackupService` writes the backup with PHP over the app's connection: `DROP` and `CREATE` for every table, then the rows as `INSERT`s with the column names, leaving out generated columns (MySQL computes them on restore). Same file name and folder, same restore steps.
 - Checked with the process functions disabled, as on Hostinger: the first run ran all 12 jobs and recorded each one; a second run right after did nothing.
 - **Tests:** `JobsAndBackupTest::testABackupWrittenByPhpRestoresTheSameData` restores the PHP backup into a new database and compares rows and values; `JobsAndBackupTest::testTheSchedulerRunsEachJobOncePerSlotAndCatchesUp`.
+
+## Production audit (Dec 8, 2026)
+
+- **PHPMailer 7.1.1 → 7.5.0.** `composer audit` listed 8 advisories for versions below 7.4.0, among them header injection and unescaped backslashes in attachment file names (announcement emails carry attachments). `composer audit` now reports none.
+- **`www.` goes to the bare domain** (`public/.htaccess`, 301), so there is one address for sessions, links and search results.
+- README: deployment creates the first Administrator and MSW Committee Head accounts, and shared hosting uses one cron line for `jobs/scheduler.php`.
+- Checked and unchanged: 440 tests and PHPStan pass; every PHP file lints; no debug output or TODO markers in the code; no credentials in tracked files (all from `.env`, which is not tracked and returns 403 on the live site); HTTPS forced with HSTS, CSP, `X-Frame-Options`, `nosniff`, referrer and permissions policies, and a secure, HttpOnly, SameSite session cookie; `.git`, `.env`, `composer.*`, `vendor` and `storage` are not reachable from the web; error pages show no stack traces; preflight reports "Ready to go live".
