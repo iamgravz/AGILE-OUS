@@ -50,6 +50,55 @@ final class LandingPageTest extends TestCase
         }
     }
 
+    public function testHeroPhotosComeFromSettingsWithCampusPhotosForEmptySlots(): void
+    {
+        $db = Database::connection();
+        $stored = 'media/2026/12/' . str_repeat('d', 32) . '.jpg';
+        $file = (new \App\Services\FileStorageService())->path($stored);
+        @mkdir(dirname($file), 0775, true);
+        file_put_contents($file, "\xFF\xD8\xFF\xE0fake-jpeg");
+        $db->beginTransaction();
+
+        try {
+            $db->exec("DELETE FROM settings WHERE setting_key LIKE 'landing.hero\\_photo\\_%'");
+            $defaults = [asset('img/campus/hero-ous-building.webp'), asset('img/campus/hero-pup-main.webp'), asset('img/campus/hero-pup-garden.webp')];
+            $this->assertSame($defaults, (new LandingService())->heroPhotos());
+
+            foreach (array_filter(LandingService::HERO_PHOTOS) as $default) {
+                $this->assertFileExists(dirname(__DIR__) . '/public/assets/' . $default);
+            }
+
+            // Slot 2 replaced, slot 4 added, and slot 3 points at a file that is gone, so it keeps its campus photo.
+            $set = $db->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)');
+            $set->execute(['landing.hero_photo_2', $stored]);
+            $set->execute(['landing.hero_photo_3', 'media/2026/12/' . str_repeat('0', 32) . '.jpg']);
+            $set->execute(['landing.hero_photo_4', $stored]);
+            $this->assertSame([$defaults[0], media_url($stored), $defaults[2], media_url($stored)], (new LandingService())->heroPhotos());
+
+            foreach (array_keys(LandingService::HERO_PHOTOS) as $key) {
+                $this->assertContains($key, SettingsService::imageKeys());
+            }
+        } finally {
+            $db->rollBack();
+            unlink($file);
+        }
+    }
+
+    public function testTheHeroShowsEachCampusPhotoAndTheScriptMovesThem(): void
+    {
+        $body = (new TestServer())->get('/')['body'];
+
+        $this->assertSame(1, preg_match('#<div class="hero__campus"[^>]*data-hero-photos>(.*?)</div>#s', $body, $match));
+        $this->assertSame(3, substr_count($match[1], '<img class="hero__campus-slide'));
+        $this->assertSame(1, substr_count($match[1], 'is-active'), 'Only the first photo shows before the script runs.');
+        // WCAG 2.2.2: they move for longer than 5 seconds, so they can be paused. Hidden until the script moves them.
+        $this->assertStringContainsString('<button type="button" class="hero__pause" data-hero-pause aria-pressed="false" hidden>Pause photos</button>', $body);
+
+        $script = (string) file_get_contents(dirname(__DIR__) . '/public/assets/js/landing.js');
+        $this->assertStringContainsString("const hero = document.querySelector('[data-hero]');", $script);
+        $this->assertStringContainsString('calm.matches', $script);
+    }
+
     public function testSavedOldStepWordingBecomesTheNewDefault(): void
     {
         $db = Database::connection();

@@ -248,7 +248,7 @@ None during the inspection. Changes made afterward, one item at a time, each fol
 ## J. Remaining issues and risks
 
 - Everything in sections C to H until fixed.
-- **Accessibility (WCAG 2.2.2): resolved.** The hero is kept without a Pause button, so everything on it that moves by itself now stops within 5 seconds: the grid drifts once, and one campus photo fades in from a slight zoom and holds (the four-photo slideshow is gone). People who ask for reduced motion see no motion at all.
+- **Accessibility (WCAG 2.2.2): resolved.** The campus photos behind the hero change every 7 seconds *(update, Dec 9, 2026, decided by the project owner)*, so the hero has a **Pause photos** button (bottom right) that stops them and their zoom. They also hold still while the pointer rests on the hero or focus is inside it. The grid drifts once and stops. People who ask for reduced motion see the first photo only, with no motion at all.
 - Real email delivery has been tested only through the queue; sending through AGILE's SMTP account needs the App
   Password in the host's `.env` and `php jobs/test_notify.php`.
 - Scheduled jobs must be set up on the host (`docs/scheduling.md`); without them, reminders and the email queue do

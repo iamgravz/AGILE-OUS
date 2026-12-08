@@ -1869,3 +1869,14 @@ System health on agileous.online said "11 jobs have not run yet". Hostinger bloc
 - **Settings › Email header › Banner** (`email.banner`): the Administrator uploads the banner (JPG or PNG) shown at the top of every email. It is not part of the code. Without one, `public/assets/img/email-banner.jpg` is used if it exists, and otherwise the email has a text header, as before.
 - `EmailBanner` reads the setting. The banner is still embedded in each message, now with its real type (PNG or JPEG; it was always labelled JPEG). Template previews in the app show the uploaded banner, and `storage/mail` previews carry it inside the file, so they open anywhere.
 - **Tests:** `EmailWrapperTest::testTheBannerComesFromSettings`, `EmailWrapperTest::testTheSettingsPageOffersTheBanner`.
+
+## Home page: a changing campus background (Dec 9, 2026)
+
+The hero background is a slideshow again, as the project owner asked: the PUP OUS building, the PUP main building from above, and the PUP garden, 7 seconds each, crossfading with a slow zoom.
+
+- **From Settings, not the code:** Settings › Landing page › **Background photos 1 to 4** (`landing.hero_photo_1` to `_4`). Each slot shows its uploaded photo, or the campus photo that comes with AGILE (`public/assets/img/campus/hero-*.webp`); slot 4 is empty unless a photo is uploaded. A photo whose file is gone falls back too, so the hero never shows a broken image (`LandingService::heroPhotos()`).
+- The photos are `img` elements (the Content Security Policy blocks inline background styles). The first loads at once; `landing.js` moves `.is-active` to the next every 7 seconds.
+- **WCAG 2.2.2:** the photos move for longer than 5 seconds, so the hero has a **Pause photos** button (bottom right; it reads Play photos while paused and is shown only when the photos move). They also hold still while the pointer is on the hero, while focus is inside it and while the tab is hidden. With reduced motion only the first photo shows. `technical-audit.md` is updated.
+- **Fixed:** `landing.js` used `hero` without declaring it, which stopped the script before the count-ups and section reveals ran. It is now declared at the top.
+- `campus-1.webp` is replaced by the sharper `hero-ous-building.webp`.
+- **Tests:** `LandingPageTest::testHeroPhotosComeFromSettingsWithCampusPhotosForEmptySlots`, `LandingPageTest::testTheHeroShowsEachCampusPhotoAndTheScriptMovesThem`.
