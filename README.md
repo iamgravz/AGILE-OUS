@@ -108,7 +108,7 @@ Run `php jobs/generate_key.php` once and put the output in `ENCRYPTION_KEY` in `
 
 ## Going live
 
-Follow [docs/deployment.md](docs/deployment.md): production `.env`, a database with no seeded data (`php database/remove_seed_data.php` cleans one that was used for testing), the first MSW Committee Head account, scheduled jobs and backups.
+Follow [docs/deployment.md](docs/deployment.md): production `.env`, a database with no seeded data (`php database/remove_seed_data.php` cleans one that was used for testing), the first Administrator and MSW Committee Head accounts, scheduled jobs (on shared hosting, one cron line for `jobs/scheduler.php`) and backups.
 
 ## Style guide
 
