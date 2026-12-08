@@ -5,15 +5,18 @@
  * @var list<string> $taglines
  * @var string $heroImage
  * @var string $heroSrc
+ * @var list<string> $heroPhotos
  * @var array<string, mixed>|null $term
  * @var bool $canApply
  */
 $eyebrow = 'PUP Open University System';
 ?>
 <section class="hero hero--landing" data-hero>
-    <?php /* A PUP campus photo behind the hero. Decorative, so hidden from screen readers. */ ?>
-    <div class="hero__campus" aria-hidden="true">
-        <span class="hero__campus-slide"></span>
+    <?php /* The campus photos from Settings behind the hero, shown in turn by landing.js. Decorative, so hidden from screen readers. */ ?>
+    <div class="hero__campus" aria-hidden="true" data-hero-photos>
+        <?php foreach ($heroPhotos as $index => $photo) : ?>
+            <img class="hero__campus-slide<?= $index === 0 ? ' is-active' : '' ?>" src="<?= e($photo) ?>" alt=""<?= $index === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> decoding="async">
+        <?php endforeach; ?>
     </div>
     <span class="glass-glows" aria-hidden="true"></span>
     <div class="container hero__inner">
@@ -33,5 +36,6 @@ $eyebrow = 'PUP Open University System';
             </div>
         </div>
     </div>
-<?php /* No scroll arrow or Pause button. The photos stay still for anyone whose device asks for reduced motion. */ ?>
+    <?php /* WCAG 2.2.2: the photos change by themselves, so they can be paused. landing.js shows the button only when they move. */ ?>
+    <button type="button" class="hero__pause" data-hero-pause aria-pressed="false" hidden>Pause photos</button>
 </section>

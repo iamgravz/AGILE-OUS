@@ -27,6 +27,14 @@ final class LandingService
     // Committees moved to the nav bar (About, "Our committees"); Settings can still show them here.
     public const OFF_BY_DEFAULT = ['gallery', 'committees'];
 
+    // The photos behind the hero, one per Settings slot. An empty slot uses its campus photo; slot 4 has none.
+    public const HERO_PHOTOS = [
+        'landing.hero_photo_1' => 'img/campus/hero-ous-building.webp',
+        'landing.hero_photo_2' => 'img/campus/hero-pup-main.webp',
+        'landing.hero_photo_3' => 'img/campus/hero-pup-garden.webp',
+        'landing.hero_photo_4' => null,
+    ];
+
     public const DEFAULT_HEADLINE = 'Academic Guild of IT Learners and Experts';
     public const DEFAULT_SUBHEADLINE = 'The BSIT student organization of the PUP Open University System.';
     public const DEFAULT_TAGLINES = 'Learn, Collaborate, Innovate, Grow';
@@ -69,6 +77,7 @@ final class LandingService
             'subheadline' => $this->text('landing.subheadline', self::DEFAULT_SUBHEADLINE),
             'taglines' => self::taglinesFrom($this->text('landing.taglines', self::DEFAULT_TAGLINES)),
             'heroImage' => $this->text('landing.hero_image', ''),
+            'heroPhotos' => $this->heroPhotos(),
             'term' => $this->terms->current(),
             // The terms table has no start or end dates, so this counts every published event still to come.
             'numbers' => [
@@ -84,6 +93,29 @@ final class LandingService
             'notices' => $this->posts->latestNotices(self::NOTICES),
             'photos' => $this->photos(),
         ];
+    }
+
+    /**
+     * The photos behind the hero, in Settings order: an uploaded photo, or the campus photo for that slot.
+     * An uploaded file that is gone falls back too, so the hero never shows a broken image.
+     *
+     * @return list<string> URLs
+     */
+    public function heroPhotos(): array
+    {
+        $urls = [];
+
+        foreach (self::HERO_PHOTOS as $key => $default) {
+            $stored = $this->text($key, '');
+
+            if ($stored !== '' && $this->fileExists($stored)) {
+                $urls[] = media_url($stored);
+            } elseif ($default !== null) {
+                $urls[] = asset($default);
+            }
+        }
+
+        return $urls;
     }
 
     /** @return list<string> */
@@ -184,5 +216,14 @@ final class LandingService
     private function text(string $key, string $default): string
     {
         return (string) $this->settings->value($key, $default);
+    }
+
+    private function fileExists(string $stored): bool
+    {
+        try {
+            return is_file($this->files->path($stored));
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
     }
 }

@@ -3,6 +3,46 @@
     'use strict';
 
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hero = document.querySelector('[data-hero]');
+
+    /* ---------- Campus photos behind the hero: the next one every 7 seconds ----------
+       They stop with the Pause photos button (WCAG 2.2.2), hold still while the pointer rests on the hero or focus
+       is inside it and while the tab is hidden, and never move for anyone whose device asks for reduced motion. */
+
+    const heroPhotos = hero !== null ? Array.from(hero.querySelectorAll('[data-hero-photos] img')) : [];
+
+    if (heroPhotos.length > 1 && !calm.matches) {
+        let current = 0;
+        let held = false;
+        let paused = false;
+        const pause = hero.querySelector('[data-hero-pause]');
+
+        if (pause !== null) {
+            pause.hidden = false;
+            pause.addEventListener('click', () => {
+                paused = !paused;
+                pause.setAttribute('aria-pressed', String(paused));
+                pause.textContent = paused ? 'Play photos' : 'Pause photos';
+                hero.classList.toggle('is-paused', paused);
+            });
+        }
+
+        hero.addEventListener('pointerenter', () => { held = true; });
+        hero.addEventListener('pointerleave', () => { held = false; });
+        hero.addEventListener('focusin', () => { held = true; });
+        hero.addEventListener('focusout', () => { held = hero.matches(':hover'); });
+
+        window.setInterval(() => {
+            if (paused || held || document.hidden) {
+                return;
+            }
+
+            heroPhotos[current].classList.remove('is-active');
+            current = (current + 1) % heroPhotos.length;
+            heroPhotos[current].loading = 'eager';
+            heroPhotos[current].classList.add('is-active');
+        }, 7000);
+    }
 
     /* ---------- Committee spotlight ---------- */
 

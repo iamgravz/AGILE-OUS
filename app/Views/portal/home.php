@@ -6,6 +6,7 @@
  * @var string $subheadline
  * @var list<string> $taglines
  * @var string $heroImage
+ * @var list<string> $heroPhotos
  * @var array<string, mixed>|null $term
  * @var list<array{label: string, value: int}> $numbers
  * @var list<array<string, mixed>> $vacancies
@@ -27,7 +28,7 @@ $heroSrc = $heroImage !== '' ? media_url($heroImage) : asset('img/logo-hero.webp
 <?php $this->end() ?>
 <?php if ($shows('hero')) : ?>
     <?php $this->start('hero') ?>
-    <?= $this->partial('portal/landing/hero', compact('headline', 'subheadline', 'taglines', 'heroImage', 'heroSrc', 'term', 'canApply')) ?>
+    <?= $this->partial('portal/landing/hero', compact('headline', 'subheadline', 'taglines', 'heroImage', 'heroSrc', 'heroPhotos', 'term', 'canApply')) ?>
     <?php $this->end() ?>
 <?php endif; ?>
 

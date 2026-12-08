@@ -574,9 +574,9 @@ html:not(.js) .hero--landing .glass-glows {
 }
 
 /* ---------- Campus photos behind the hero ----------
-   Four PUP campus photos crossfade with a slow zoom, 7 seconds each (28-second loop).
-   Backgrounds come from classes, not style attributes, because the Content Security Policy blocks inline styles.
-   The maroon-to-ink overlay keeps the hero text readable on every photo. */
+   The photos from Settings (Landing page, Background photos) crossfade with a slow zoom, 7 seconds each.
+   They are img elements, not inline backgrounds, because the Content Security Policy blocks inline styles.
+   landing.js moves .is-active from one to the next. The overlay keeps the hero text readable on every photo. */
 
 .hero__campus {
     position: absolute;
@@ -598,17 +598,23 @@ html:not(.js) .hero--landing .glass-glows {
 .hero__campus-slide {
     position: absolute;
     inset: 0;
-    background-position: center;
-    background-size: cover;
-    background-image: url("../img/campus/campus-1.webp");
-    animation: hero-campus 5s ease-out both;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transition: opacity 1.4s ease-in-out;
 }
 
-/* The photo fades in and settles from a slight zoom, then holds still (WCAG 2.2.2: under 5 seconds). */
+/* The photo on show fades in and settles from a slight zoom over its 7 seconds. */
+.hero__campus-slide.is-active {
+    opacity: 1;
+    animation: hero-campus 7.5s ease-out both;
+}
+
 @keyframes hero-campus {
-    0% { opacity: 0; transform: scale(1.08); }
-    30% { opacity: 1; }
-    100% { opacity: 1; transform: scale(1); }
+    0% { transform: scale(1.08); }
+    100% { transform: scale(1); }
 }
 
 /* The grid, glow and content sit above the photos. */
@@ -626,11 +632,43 @@ html:not(.js) .hero--landing .glass-glows {
     position: relative;
 }
 
-/* No motion: the photo is simply there. */
+/* Pause photos (WCAG 2.2.2): a small glass pill in the hero's bottom-right corner. Paused, the zoom stops too. */
+.hero__pause {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 3;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(13, 17, 23, 0.45);
+    color: #fff;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.hero__pause:hover {
+    background: rgba(13, 17, 23, 0.7);
+}
+
+.hero__pause:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.hero--landing.is-paused .hero__campus-slide {
+    animation-play-state: paused;
+}
+
+/* No motion: the first photo is simply there (landing.js does not move to the next). */
 @media (prefers-reduced-motion: reduce) {
-    .hero__campus-slide {
+    .hero__campus-slide,
+    .hero__campus-slide.is-active {
         animation: none;
-        opacity: 1;
+        transition: none;
     }
 }
 
