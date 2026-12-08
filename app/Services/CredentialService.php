@@ -404,7 +404,7 @@ final class CredentialService
             'revoked_at' => $credential['revoked_at'],
             'name' => $member['first_name'] . ' ' . $member['last_name'],
             'member_no' => $member['member_no'],
-            'role' => MembershipService::roleLabel($member),
+            'role' => MemberRoleService::roleLabel($member),
             'issued_at' => $credential['issued_at'],
         ];
     }
@@ -460,7 +460,7 @@ final class CredentialService
         $html = View::render(self::VIEWS[$type], [
             'member' => $member,
             'name' => $member['first_name'] . ' ' . $member['last_name'],
-            'role' => MembershipService::roleLabel($member),
+            'role' => MemberRoleService::roleLabel($member),
             'serial' => $serial,
             'issuedAt' => $issuedAt,
             'approval' => $approvedBy === null ? 'Pending approval. Not valid yet.' : 'Approved by ' . $approvedBy . ', ' . date('F j, Y', strtotime($issuedAt)),

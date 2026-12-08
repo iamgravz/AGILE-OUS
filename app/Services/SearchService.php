@@ -69,7 +69,7 @@ final class SearchService
 
         return $this->group('Members', $result['total'], route('members') . '?q=' . urlencode($query), array_map(static fn (array $row): array => [
             'title' => $row['first_name'] . ' ' . $row['last_name'],
-            'detail' => $row['member_no'] . ', ' . MembershipService::roleLabel($row),
+            'detail' => $row['member_no'] . ', ' . MemberRoleService::roleLabel($row),
             'status' => 'active',
             'url' => route('members.show', ['id' => (int) $row['member_id']]),
         ], $result['data']));

@@ -73,7 +73,7 @@ $selectedRole = (string) old('role_override', $resultingRoleSlug);
                 <div><dt>Applicant</dt><dd><?= e($appointment['applicant_name']) ?></dd></div>
                 <div><dt>Application</dt><dd><a href="<?= e(route('applications.show', ['id' => (int) $appointment['application_id']])) ?>"><code><?= e($appointment['tracking_code']) ?></code></a></dd></div>
                 <div><dt>Vacancy</dt><dd><?= e($appointment['vacancy_title'] ?? '') ?></dd></div>
-                <div><dt>Position</dt><dd><?= e(\App\Services\MembershipService::roleLabel($appointment)) ?></dd></div>
+                <div><dt>Position</dt><dd><?= e(\App\Services\MemberRoleService::roleLabel($appointment)) ?></dd></div>
                 <div><dt>Slots filled</dt><dd><?= e($appointment['slots_filled']) ?> of <?= e($appointment['slots']) ?></dd></div>
                 <div><dt>Effective date</dt><dd><?= e(date_ph($appointment['effective_date'])) ?></dd></div>
                 <div><dt>Prepared by</dt><dd><?= e($appointment['preparer_name']) ?></dd></div>

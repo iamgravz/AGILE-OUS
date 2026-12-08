@@ -394,7 +394,7 @@ final class EligibilityService
             AuditService::log('eligibility.decided', 'eligibility_screening', $id, ['decision' => $decision]);
 
             if ($confirmed) {
-                (new MembershipService())->expireRole((int) $screening['member_id'], trim($remarks), $actorId);
+                (new MemberRoleService())->expireRole((int) $screening['member_id'], trim($remarks), $actorId);
             }
 
             $this->notifications->notify((int) $screening['user_id'], 'ELIGIBILITY_RESULT', [
@@ -549,7 +549,7 @@ final class EligibilityService
                 }
 
                 $this->notifications->notify($userId, 'ROLE_EXPIRATION_REMINDER', [
-                    'position' => MembershipService::roleLabel($detail),
+                    'position' => MemberRoleService::roleLabel($detail),
                     'deadline' => date('F j, Y', strtotime($term['screening_deadline'])),
                 ], '/my-eligibility');
                 $counts['sent']++;

@@ -23,6 +23,9 @@ final class SettingsService
             'org.vision' => ['label' => 'Vision', 'type' => 'textarea'],
             'org.objectives' => ['label' => 'Objectives', 'type' => 'textarea', 'help' => 'One objective per line.'],
         ],
+        'Email header' => [
+            'email.banner' => ['label' => 'Banner', 'type' => 'image', 'remove' => 'Remove this banner and use a text header', 'help' => 'JPG or PNG, a wide banner such as 1600 x 400 pixels. Shown at the top of every email AGILE sends. Leave empty for a text header.'],
+        ],
         'Email signature' => [
             'email.signatory_name' => ['label' => 'Name', 'type' => 'text'],
             'email.signatory_position' => ['label' => 'Position', 'type' => 'text'],
@@ -80,7 +83,7 @@ final class SettingsService
      *
      * @param array<string, mixed> $input Field names use underscores for the dots in each key.
      * @param array<string, array<string, mixed>> $images Uploaded files by setting key (landing.hero_image,
-     *                                                    login.photo). A key that is missing keeps its current image.
+     *                                                    login.photo, email.banner). A key that is missing keeps its current image.
      * @return array<string, string> Errors by field name. Empty when saved.
      */
     public function save(array $input, array $images = []): array

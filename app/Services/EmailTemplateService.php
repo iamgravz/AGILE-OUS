@@ -80,7 +80,7 @@ final class EmailTemplateService
 
         $html = $this->renderer->renderText($subject, $body, $this->examples($template['code'], $subject, $body))['html'];
 
-        return str_replace('cid:' . Mail\EmailBanner::CID, asset('img/email-banner.jpg'), $html);
+        return str_replace('cid:' . Mail\EmailBanner::CID, Mail\EmailBanner::webUrl(), $html);
     }
 
     /** Sends the saved template, with example values, to the person signed in. */

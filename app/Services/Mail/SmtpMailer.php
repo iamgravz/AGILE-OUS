@@ -74,7 +74,8 @@ final class SmtpMailer implements MailerInterface
             $banner = $this->bannerPath ?? EmailBanner::path();
 
             if (str_contains($html, 'cid:' . EmailBanner::CID) && is_file($banner)) {
-                $mail->addEmbeddedImage($banner, EmailBanner::CID, 'email-banner.jpg', PHPMailer::ENCODING_BASE64, 'image/jpeg');
+                $png = strtolower(pathinfo($banner, PATHINFO_EXTENSION)) === 'png';
+                $mail->addEmbeddedImage($banner, EmailBanner::CID, $png ? 'email-banner.png' : 'email-banner.jpg', PHPMailer::ENCODING_BASE64, $png ? 'image/png' : 'image/jpeg');
             }
 
             foreach ($attachments as $attachment) {

@@ -82,7 +82,7 @@ final class AuthService
             $position = $member['position_id'] === null ? null : (new PositionRepository())->findWithCommittee((int) $member['position_id']);
 
             $userId = $this->users->insert([
-                'role_id' => $this->roles->findBySlug(MembershipService::roleSlugFor($position))['role_id'],
+                'role_id' => $this->roles->findBySlug(MemberRoleService::roleSlugFor($position))['role_id'],
                 'email' => $applicant['email'],
                 'password_hash' => $hash,
                 'first_name' => $applicant['first_name'],

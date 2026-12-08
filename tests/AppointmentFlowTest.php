@@ -13,6 +13,7 @@ use App\Models\UserRepository;
 use App\Models\VacancyRepository;
 use App\Services\AppointmentService;
 use App\Services\InterviewService;
+use App\Services\MemberRoleService;
 use App\Services\MembershipService;
 use App\Services\RbacService;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,7 +58,7 @@ final class AppointmentFlowTest extends TestCase
     #[DataProvider('mappings')]
     public function testRoleMapping(?string $committee, string $title, string $roleType, string $expected): void
     {
-        $this->assertSame($expected, MembershipService::roleSlugFor(['committee_name' => $committee, 'title' => $title, 'role_type' => $roleType]));
+        $this->assertSame($expected, MemberRoleService::roleSlugFor(['committee_name' => $committee, 'title' => $title, 'role_type' => $roleType]));
     }
 
     public function testReminderSendsOnceAndReschedulingArmsItAgain(): void

@@ -128,7 +128,7 @@ final class ElectedOfficerService
         $this->assertWithinTermLimit($seat, $person, $academicYear);
 
         return Database::transaction(function () use ($seat, $person, $reason, $academicYear, $existing, $holding, $reelected): int {
-            $membership = new MembershipService();
+            $roles = new MemberRoleService();
 
             if ($reelected) {
                 $this->recordTerm((int) $holding['member_id'], $seat['position_id'], $academicYear, $person['year_level']);
@@ -160,8 +160,8 @@ final class ElectedOfficerService
                 $this->users->update($userId, ['contact_no' => $person['contact_no'], 'year_level' => $person['year_level'], 'section' => $person['section']]);
             }
 
-            $member = $membership->ensureMember($userId, $reason);
-            $membership->changeRole((int) $member['member_id'], $seat['position_id'], $reason, (int) current_user_id());
+            $member = $roles->ensureMember($userId, $reason);
+            $roles->changeRole((int) $member['member_id'], $seat['position_id'], $reason, (int) current_user_id());
             (new CredentialService())->issueFor((int) $member['member_id']);
             $this->recordTerm((int) $member['member_id'], $seat['position_id'], $academicYear, $person['year_level']);
             AuditService::log('officer.elected_recorded', 'member', (int) $member['member_id'], ['position_id' => $seat['position_id'], 'new_account' => $existing === null]);

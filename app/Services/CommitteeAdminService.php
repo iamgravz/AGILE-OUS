@@ -115,19 +115,19 @@ final class CommitteeAdminService
                 throw new DomainException('Please choose an active account.');
             }
 
-            $membership = new MembershipService();
+            $roles = new MemberRoleService();
             $members = new MemberRepository();
             $actorId = (int) current_user_id();
             $previous = $committee['head_user_id'] === null ? null : (int) $committee['head_user_id'];
 
-            $member = $membership->ensureMember($userId, trim($reason));
-            $membership->changeRole($member['member_id'], (int) $position['position_id'], trim($reason), $actorId);
+            $member = $roles->ensureMember($userId, trim($reason));
+            $roles->changeRole($member['member_id'], (int) $position['position_id'], trim($reason), $actorId);
 
             if ($previous !== null && $previous !== $userId) {
                 $old = $members->findByUser($previous);
 
                 if ($old !== null) {
-                    $membership->changeRole((int) $old['member_id'], null, 'Replaced as head: ' . trim($reason), $actorId);
+                    $roles->changeRole((int) $old['member_id'], null, 'Replaced as head: ' . trim($reason), $actorId);
                 }
             }
 

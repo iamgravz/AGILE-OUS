@@ -7,7 +7,7 @@
  * @var array{data: list<array<string, mixed>>, page: int, lastPage: int, total: int} $result
  */
 use App\Services\EligibilityService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 ?>
 <?php $this->start('title') ?>Screening reviews<?php $this->end() ?>
 <?php $this->start('page_title') ?>Screening reviews<?php $this->end() ?>
@@ -60,7 +60,7 @@ use App\Services\MembershipService;
                             <?php endif; ?>
                         </td>
                         <td data-label="Member number"><code><?= e($screening['member_no']) ?></code></td>
-                        <td data-label="Position"><span class="truncate" title="<?= e(MembershipService::roleLabel($screening)) ?>"><?= e(MembershipService::roleLabel($screening)) ?></span></td>
+                        <td data-label="Position"><span class="truncate" title="<?= e(MemberRoleService::roleLabel($screening)) ?>"><?= e(MemberRoleService::roleLabel($screening)) ?></span></td>
                         <td data-label="Status"><?= status_badge($screening['result']) ?></td>
                         <td data-label="Reviewer"><?= $canOpen ? 'You' : ($screening['role_slug'] === 'msw_head' ? 'The President' : 'The MSW Committee Head') ?></td>
                     </tr>

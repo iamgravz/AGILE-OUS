@@ -103,7 +103,7 @@ foreach ($stageFilters as $key => [$label, $extra]) {
                             </div>
                         </td>
                         <td data-label="Student number"><?= e($member['student_no'] ?? '') ?></td>
-                        <td data-label="Role and position"><span class="truncate" title="<?= e(\App\Services\MembershipService::roleLabel($member)) ?>"><?= e(\App\Services\MembershipService::roleLabel($member)) ?></span></td>
+                        <td data-label="Role and position"><span class="truncate" title="<?= e(\App\Services\MemberRoleService::roleLabel($member)) ?>"><?= e(\App\Services\MemberRoleService::roleLabel($member)) ?></span></td>
                         <td data-label="Role status"><?= $member['role_status'] === null ? 'None' : status_badge($member['role_status']) ?></td>
                         <td data-label="Joined"><?= e(date_ph($member['joined_at'])) ?></td>
                     </tr>

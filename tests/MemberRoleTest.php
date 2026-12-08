@@ -10,7 +10,7 @@ use App\Models\UserRepository;
 use App\Services\CredentialService;
 use App\Services\FileAccessPolicy;
 use App\Services\MemberRecordsService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 use App\Services\RbacService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -125,7 +125,7 @@ final class MemberRoleTest extends TestCase
             $oldToken = $credentials->findActive($memberId, 'digital_id')['qr_token'];
             $historyBefore = count($members->history($memberId));
 
-            (new MembershipService())->changeRole($memberId, null, 'Term ended', $actorId);
+            (new MemberRoleService())->changeRole($memberId, null, 'Term ended', $actorId);
 
             $member = $members->findDetailed($memberId);
             $this->assertSame('general_member', $member['role_slug']);
@@ -180,7 +180,7 @@ final class MemberRoleTest extends TestCase
             $memberId = $this->memberIdOf('member@agile.test');
             $positionId = $this->positionId($committee, $title);
 
-            (new MembershipService())->changeRole($memberId, $positionId, 'Appointed', $this->userIdOf('mswhead@agile.test'));
+            (new MemberRoleService())->changeRole($memberId, $positionId, 'Appointed', $this->userIdOf('mswhead@agile.test'));
 
             $member = (new MemberRepository())->findDetailed($memberId);
             $this->assertSame($slug, $member['role_slug']);
@@ -196,7 +196,7 @@ final class MemberRoleTest extends TestCase
         $this->inRollback(function (): void {
             $userId = $this->userIdOf('member@agile.test');
 
-            (new MembershipService())->changeRole($this->memberIdOf('member@agile.test'), $this->positionId('Events and External Relations', 'Committee Head'), 'Appointed', $this->userIdOf('mswhead@agile.test'));
+            (new MemberRoleService())->changeRole($this->memberIdOf('member@agile.test'), $this->positionId('Events and External Relations', 'Committee Head'), 'Appointed', $this->userIdOf('mswhead@agile.test'));
 
             $head = Database::connection()->query("SELECT head_user_id FROM committees WHERE name = 'Events and External Relations'")->fetchColumn();
             $this->assertSame($userId, (int) $head);
@@ -205,7 +205,7 @@ final class MemberRoleTest extends TestCase
 
     public function testChangeRoleRefusesNoChangeUnknownPositionAndMissingReason(): void
     {
-        $service = new MembershipService();
+        $service = new MemberRoleService();
         $actorId = $this->userIdOf('mswhead@agile.test');
         $general = $this->memberIdOf('member@agile.test');
         $head = $this->memberIdOf('head@agile.test');
@@ -235,7 +235,7 @@ final class MemberRoleTest extends TestCase
 
         try {
             // A user that does not exist breaks the history row's foreign key, after the role has been updated.
-            (new MembershipService())->changeRole($memberId, null, 'Term ended', 999999);
+            (new MemberRoleService())->changeRole($memberId, null, 'Term ended', 999999);
             $this->fail('The foreign key should have stopped this.');
         } catch (PDOException) {
             $this->addToAssertionCount(1);
