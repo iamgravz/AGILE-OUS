@@ -1854,3 +1854,18 @@ System health on agileous.online said "11 jobs have not run yet". Hostinger bloc
 - **`www.` goes to the bare domain** (`public/.htaccess`, 301), so there is one address for sessions, links and search results.
 - README: deployment creates the first Administrator and MSW Committee Head accounts, and shared hosting uses one cron line for `jobs/scheduler.php`.
 - Checked and unchanged: 440 tests and PHPStan pass; every PHP file lints; no debug output or TODO markers in the code; no credentials in tracked files (all from `.env`, which is not tracked and returns 403 on the live site); HTTPS forced with HSTS, CSP, `X-Frame-Options`, `nosniff`, referrer and permissions policies, and a secure, HttpOnly, SameSite session cookie; `.git`, `.env`, `composer.*`, `vendor` and `storage` are not reachable from the web; error pages show no stack traces; preflight reports "Ready to go live".
+
+## Member roles in their own service (Dec 8, 2026)
+
+`MembershipService` had grown to 1,595 lines. The member-role part moved to **`MemberRoleService`** (285 lines), and `MembershipService` keeps the application itself (1,349 lines).
+
+- Moved: becoming a member (`ensureMember`, `ensureApplicantMember`), taking a position on approval (`assignPosition`, with the slot check), `changeRole`, `expireRole`, the last-MSW-Head guard, and `roleLabel` / `roleSlugFor`.
+- Every caller now uses `MemberRoleService`: appointments, committee administration, elected officers, eligibility, member records, credentials, search, sign-up, the member and appointment pages, and the tests. No forwarding methods were left behind.
+- `assignPosition` and `ensureApplicantMember` were private and are now public, so each checks `application.decide` itself instead of relying on its caller.
+- No behaviour changed: the same tests pass.
+
+## Email banner from Settings (Dec 8, 2026)
+
+- **Settings › Email header › Banner** (`email.banner`): the Administrator uploads the banner (JPG or PNG) shown at the top of every email. It is not part of the code. Without one, `public/assets/img/email-banner.jpg` is used if it exists, and otherwise the email has a text header, as before.
+- `EmailBanner` reads the setting. The banner is still embedded in each message, now with its real type (PNG or JPEG; it was always labelled JPEG). Template previews in the app show the uploaded banner, and `storage/mail` previews carry it inside the file, so they open anywhere.
+- **Tests:** `EmailWrapperTest::testTheBannerComesFromSettings`, `EmailWrapperTest::testTheSettingsPageOffersTheBanner`.

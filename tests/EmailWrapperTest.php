@@ -117,9 +117,45 @@ final class EmailWrapperTest extends TestCase
         $this->assertStringNotContainsString('Content-ID:', $mail->getSentMIMEMessage());
     }
 
-    public function testLogMailerPreviewPointsAtTheFile(): void
+    public function testTheBannerComesFromSettings(): void
     {
-        $this->assertSame('<img src="../../public/assets/img/email-banner.jpg">', EmailBanner::forPreview('<img src="cid:' . EmailBanner::CID . '">'));
-        $this->assertTrue(method_exists(LogMailer::class, 'send'));
+        $db = Database::connection();
+        $stored = 'media/2026/12/' . str_repeat('e', 32) . '.png';
+        $file = (new \App\Services\FileStorageService())->path($stored);
+        @mkdir(dirname($file), 0775, true);
+        file_put_contents($file, "\x89PNG\r\n\x1A\nfake-png");
+        $db->beginTransaction();
+
+        try {
+            // No banner uploaded and no default file: a text header, and previews stay as they are.
+            $db->prepare('DELETE FROM settings WHERE setting_key = ?')->execute([EmailBanner::SETTING]);
+
+            if (!is_file(\App\Core\Config::basePath('public/assets/img/email-banner.jpg'))) {
+                $this->assertSame((string) config('app.mail.logo_url'), EmailBanner::src());
+                $this->assertSame('<img src="cid:' . EmailBanner::CID . '">', EmailBanner::forPreview('<img src="cid:' . EmailBanner::CID . '">'));
+            }
+
+            // The Administrator uploads one in Settings › Email header.
+            $db->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)')->execute([EmailBanner::SETTING, $stored]);
+            $this->assertSame($file, EmailBanner::path());
+            $this->assertSame('image/png', EmailBanner::mime());
+            $this->assertSame('cid:' . EmailBanner::CID, EmailBanner::src());
+            $this->assertSame(media_url($stored), EmailBanner::webUrl());
+            $this->assertStringStartsWith('<img src="data:image/png;base64,', EmailBanner::forPreview('<img src="cid:' . EmailBanner::CID . '">'));
+            $this->assertStringContainsString('src="cid:' . EmailBanner::CID . '"', (new TemplateRenderer())->render('GUEST_EMAIL_CODE', ['code' => '1'])['html']);
+
+            $mail = (new SmtpMailer())->build('to@example.test', 'Subject', '<img src="cid:' . EmailBanner::CID . '" alt="x">');
+            $mail->preSend();
+            $this->assertStringContainsString('Content-Type: image/png; name=email-banner.png', $mail->getSentMIMEMessage());
+            $this->assertTrue(method_exists(LogMailer::class, 'send'));
+        } finally {
+            $db->rollBack();
+            unlink($file);
+        }
+    }
+
+    public function testTheSettingsPageOffersTheBanner(): void
+    {
+        $this->assertContains(EmailBanner::SETTING, \App\Services\SettingsService::imageKeys());
     }
 }
