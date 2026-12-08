@@ -9,7 +9,7 @@ use App\Models\MemberRepository;
 use App\Models\UserRepository;
 use App\Services\ApplicantAccessService;
 use App\Services\CredentialService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 use App\Services\RbacService;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +29,7 @@ final class RemindersAndGuardsTest extends TestCase
             $memberId = (int) (new MemberRepository())->findByUser($headId)['member_id'];
 
             try {
-                (new MembershipService())->expireRole($memberId, 'Confirmed by mistake', $this->userId('president@agile.test'));
+                (new MemberRoleService())->expireRole($memberId, 'Confirmed by mistake', $this->userId('president@agile.test'));
                 $this->fail('The last MSW Committee Head lost the role.');
             } catch (DomainException $exception) {
                 $this->assertStringContainsString('only active MSW Committee Head', $exception->getMessage());
@@ -48,7 +48,7 @@ final class RemindersAndGuardsTest extends TestCase
             $db->prepare("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE slug = 'msw_head') WHERE user_id = ?")->execute([$this->userId('mswdeputy@agile.test')]);
             $memberId = (int) (new MemberRepository())->findByUser($headId)['member_id'];
 
-            (new MembershipService())->expireRole($memberId, 'Failed subject confirmed', $this->userId('president@agile.test'));
+            (new MemberRoleService())->expireRole($memberId, 'Failed subject confirmed', $this->userId('president@agile.test'));
 
             $this->assertSame('general_member', (new UserRepository())->findWithRole($headId)['role_slug']);
         });
@@ -59,7 +59,7 @@ final class RemindersAndGuardsTest extends TestCase
         $this->inRollback(function (): void {
             $memberId = (int) (new MemberRepository())->findByUser($this->userId('head@agile.test'))['member_id'];
 
-            (new MembershipService())->changeRole($memberId, null, 'Term ended', $this->userId('mswhead@agile.test'));
+            (new MemberRoleService())->changeRole($memberId, null, 'Term ended', $this->userId('mswhead@agile.test'));
 
             $this->assertSame('general_member', (new UserRepository())->findWithRole($this->userId('head@agile.test'))['role_slug']);
         });
@@ -141,14 +141,14 @@ final class RemindersAndGuardsTest extends TestCase
         $this->inRollback(function (): void {
             $memberId = (int) (new MemberRepository())->findByUser($this->userId('member@agile.test'))['member_id'];
             $this->signIn('member@agile.test');
-            $membership = new MembershipService();
+            $roles = new MemberRoleService();
             $credentials = new CredentialService();
             $calls = [
                 static fn () => $credentials->issueFor($memberId),
                 static fn () => $credentials->reissue($memberId, 'Forced'),
-                static fn () => $membership->changeRole($memberId, null, 'Forced', 1),
-                static fn () => $membership->expireRole($memberId, 'Forced', 1),
-                static fn () => $membership->ensureMember(1, 'Forced'),
+                static fn () => $roles->changeRole($memberId, null, 'Forced', 1),
+                static fn () => $roles->expireRole($memberId, 'Forced', 1),
+                static fn () => $roles->ensureMember(1, 'Forced'),
             ];
 
             foreach ($calls as $index => $call) {

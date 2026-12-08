@@ -76,7 +76,7 @@ final class MemberRecordsService
             $member['last_name'] . ', ' . $member['first_name'],
             (string) $member['member_no'],
             (string) ($member['student_no'] ?? ''),
-            MembershipService::roleLabel($member),
+            MemberRoleService::roleLabel($member),
             ucfirst((string) $member['membership_type']),
             $member['role_status'] === null ? 'None' : ucfirst((string) $member['role_status']),
             date_ph((string) $member['joined_at']),
@@ -220,7 +220,7 @@ final class MemberRecordsService
             AuditService::log('member.created', 'member', $memberId, ['user_id' => $userId, 'source' => 'cli']);
 
             if ($positionId !== null) {
-                (new MembershipService())->changeRole($memberId, $positionId, $reason, $userId);
+                (new MemberRoleService())->changeRole($memberId, $positionId, $reason, $userId);
             }
 
             return ['member_id' => $memberId, 'member_no' => $memberNo];
@@ -253,7 +253,7 @@ final class MemberRecordsService
         return [
             'notice' => $mayReadNotice ? (new EligibilityService())->noticeFor($memberId) : null,
             'member' => $member,
-            'roleLabel' => MembershipService::roleLabel($member),
+            'roleLabel' => MemberRoleService::roleLabel($member),
             'history' => $this->members->history($memberId),
             'applications' => array_values(array_filter(
                 $member['user_id'] === null ? $this->applications->forApplicant((int) $member['applicant_id']) : $this->applications->forUser((int) $member['user_id']),

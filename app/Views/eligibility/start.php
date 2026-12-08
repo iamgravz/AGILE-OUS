@@ -5,7 +5,7 @@
  * @var list<array<string, mixed>> $covered
  */
 use App\Services\EligibilityService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 
 $count = count($covered);
 ?>
@@ -32,7 +32,7 @@ $count = count($covered);
                                 <tr>
                                     <td data-label="Officer"><?= e($member['officer_name']) ?></td>
                                     <td data-label="Member number"><code><?= e($member['member_no']) ?></code></td>
-                                    <td data-label="Position"><span class="truncate" title="<?= e(MembershipService::roleLabel($member)) ?>"><?= e(MembershipService::roleLabel($member)) ?></span></td>
+                                    <td data-label="Position"><span class="truncate" title="<?= e(MemberRoleService::roleLabel($member)) ?>"><?= e(MemberRoleService::roleLabel($member)) ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

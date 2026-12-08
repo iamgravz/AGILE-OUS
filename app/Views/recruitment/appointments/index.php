@@ -73,7 +73,7 @@
                 <?php foreach ($result['data'] as $appointment) : ?>
                     <tr>
                         <td data-label="Applicant"><a href="<?= e(route('appointments.show', ['id' => (int) $appointment['appointment_id']])) ?>"><?= e($appointment['applicant_name']) ?></a></td>
-                        <td data-label="Position"><span class="truncate" title="<?= e(\App\Services\MembershipService::roleLabel($appointment)) ?>"><?= e(\App\Services\MembershipService::roleLabel($appointment)) ?></span></td>
+                        <td data-label="Position"><span class="truncate" title="<?= e(\App\Services\MemberRoleService::roleLabel($appointment)) ?>"><?= e(\App\Services\MemberRoleService::roleLabel($appointment)) ?></span></td>
                         <td data-label="Effective"><?= e(date_ph($appointment['effective_date'])) ?></td>
                         <td data-label="Prepared by"><?= e($appointment['preparer_name']) ?></td>
                         <td data-label="Status"><?= status_badge($appointment['status']) ?></td>

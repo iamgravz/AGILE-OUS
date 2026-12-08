@@ -124,7 +124,7 @@ final class MemberCommitteeService
     public function roleFor(array $member, array $extras): string
     {
         $position = $member['position_id'] === null ? null : (new PositionRepository())->findWithCommittee((int) $member['position_id']);
-        $slug = MembershipService::roleSlugFor($position);
+        $slug = MemberRoleService::roleSlugFor($position);
         $msw = config('role_mapping.msw_committee');
 
         if ($slug === 'general_member' && in_array($msw, array_column($extras, 'name'), true)) {
@@ -176,7 +176,7 @@ final class MemberCommitteeService
         Database::connection()->prepare('INSERT INTO member_committees (member_id, committee_id, joined_at, added_by) VALUES (?, ?, ?, ?)')
             ->execute([$memberId, $committeeId, date('Y-m-d'), current_user_id()]);
         $this->syncRole($memberId);
-        $members->addHistory($memberId, MembershipService::roleLabel($member), 'Also Committee Member, ' . $allowed[$committeeId], $reason, (int) current_user_id());
+        $members->addHistory($memberId, MemberRoleService::roleLabel($member), 'Also Committee Member, ' . $allowed[$committeeId], $reason, (int) current_user_id());
         AuditService::log('member.committee_added', 'member', $memberId, ['committee_id' => $committeeId]);
     }
 

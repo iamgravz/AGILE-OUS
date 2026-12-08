@@ -145,7 +145,7 @@ final class AppointmentService
             $options[$slug] = $roles->findBySlug($slug)['role_name'];
         }
 
-        $slug = MembershipService::roleSlugFor($position);
+        $slug = MemberRoleService::roleSlugFor($position);
 
         return [
             'resultingRole' => $options[$slug] ?? $slug,
@@ -171,12 +171,12 @@ final class AppointmentService
             $this->assertTransition($appointment['status'], 'approved');
             $application = $this->lockApplication((int) $appointment['application_id']);
             $position = $this->positions->findWithCommittee((int) $appointment['position_id']);
-            $mapped = MembershipService::roleSlugFor($position);
+            $mapped = MemberRoleService::roleSlugFor($position);
             $override = $this->validOverride($roleOverride, $overrideReason, $mapped);
             $actorId = (int) current_user_id();
 
-            $membership = new MembershipService();
-            $member = $membership->ensureMember((int) $application['user_id'], trim($remarks));
+            $roles = new MemberRoleService();
+            $member = $roles->ensureMember((int) $application['user_id'], trim($remarks));
             $memberId = (int) $member['member_id'];
 
             $this->appointments->update($id, [
@@ -187,7 +187,7 @@ final class AppointmentService
             ]);
 
             $reason = 'Appointed: ' . trim($remarks) . ($override === null ? '' : ' Role set by the MSW Committee Head: ' . trim($overrideReason));
-            $membership->changeRole($memberId, (int) $appointment['position_id'], $reason, $actorId, $override);
+            $roles->changeRole($memberId, (int) $appointment['position_id'], $reason, $actorId, $override);
             (new RecruitmentService())->recordAppointment((int) $application['vacancy_id']);
 
             AuditService::log('appointment.approved', 'appointment', $id, array_filter([
@@ -200,7 +200,7 @@ final class AppointmentService
             ], static fn (mixed $value): bool => $value !== null));
 
             $this->notifications->notify((int) $application['user_id'], 'APPOINTMENT_NOTICE', [
-                'position' => MembershipService::roleLabel(['position_title' => $position['title'], 'committee_name' => $position['committee_name']]),
+                'position' => MemberRoleService::roleLabel(['position_title' => $position['title'], 'committee_name' => $position['committee_name']]),
                 'effective_date' => date('F j, Y', strtotime($appointment['effective_date'])),
             ], '/account');
         });

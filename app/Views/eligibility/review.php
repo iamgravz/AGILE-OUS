@@ -8,7 +8,7 @@
  * @var array<string, mixed>|null $review
  */
 use App\Services\EligibilityService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 
 $id = (int) $screening['screening_id'];
 $status = $screening['result'];
@@ -58,7 +58,7 @@ $answer = static fn (mixed $value): string => $value === null ? 'Not answered' :
                     <div><dt>Term</dt><dd><?= e(EligibilityService::termLabel($screening)) ?></dd></div>
                     <div><dt>Member number</dt><dd><code><?= e($screening['member_no']) ?></code></dd></div>
                     <div><dt>Student number</dt><dd><?= e($screening['student_no'] ?? 'Not set') ?></dd></div>
-                    <div><dt>Position</dt><dd><?= e(MembershipService::roleLabel($screening)) ?></dd></div>
+                    <div><dt>Position</dt><dd><?= e(MemberRoleService::roleLabel($screening)) ?></dd></div>
                     <?php if ($screening['verified_at'] !== null) : ?>
                         <div><dt>Has a failed subject?</dt><dd><?= e($answer($screening['has_failed_subject'])) ?></dd></div>
                         <div><dt>Officially enrolled for the whole semester?</dt><dd><?= e($answer($screening['is_officially_enrolled'])) ?></dd></div>

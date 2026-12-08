@@ -6,7 +6,7 @@ use App\Core\Database;
 use App\Models\MemberRepository;
 use App\Models\UserRepository;
 use App\Services\MemberCommitteeService;
-use App\Services\MembershipService;
+use App\Services\MemberRoleService;
 use App\Services\RbacService;
 use PHPUnit\Framework\TestCase;
 
@@ -80,7 +80,7 @@ final class MemberCommitteeTest extends TestCase
             $this->assertSame('msw_member', $users->findWithRole($userId)['role_slug']);
 
             // Becoming a Committee Head ends the second committee (one office) and the role follows the new position.
-            (new MembershipService())->changeRole($memberId, $this->position('Finance and Fundraising', 'Deputy Committee Head'), 'Appointed deputy', (int) current_user_id());
+            (new MemberRoleService())->changeRole($memberId, $this->position('Finance and Fundraising', 'Deputy Committee Head'), 'Appointed deputy', (int) current_user_id());
             $this->assertSame([], $service->extras($memberId));
             $this->assertSame('general_member', $users->findWithRole($userId)['role_slug']);
         });

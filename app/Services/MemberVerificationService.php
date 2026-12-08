@@ -70,7 +70,7 @@ final class MemberVerificationService
             'member_no' => (string) $member['member_no'],
             // A member record exists only while the membership is active (members.status is always 'active').
             'active' => $member['status'] === 'active',
-            'role' => MembershipService::roleLabel($member),
+            'role' => MemberRoleService::roleLabel($member),
             'committees' => $committees,
             'joined_at' => (string) $member['joined_at'],
             'id' => $current === null ? null : [
