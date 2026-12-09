@@ -17,6 +17,8 @@ final class TestServer
 {
     private static mixed $process = null;
     private static string $base = '';
+    /** The server's own log: one line per request, and any crash. Shown when the server stops answering. */
+    private static string $log = '';
     private static ?PDO $db = null;
 
     /** @var array<string, string> The cookies this browser holds, by name. */
@@ -194,7 +196,7 @@ final class TestServer
         }
 
         if ($responseBody === false) {
-            throw new RuntimeException("No response from {$method} {$path}.");
+            throw new RuntimeException("No response from {$method} {$path}." . self::diagnosis());
         }
 
         $this->headers = [];
@@ -239,9 +241,11 @@ final class TestServer
         fclose($socket);
 
         $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+        self::$log = (string) tempnam(sys_get_temp_dir(), 'agile_test_server_');
+        // A fixed memory limit, as on the live host: a runaway page then fails alone instead of taking the server down.
         self::$process = proc_open(
-            [PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', $address, '-t', Config::basePath('public')],
-            [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']],
+            [PHP_BINARY, '-d', 'variables_order=EGPCS', '-d', 'memory_limit=512M', '-S', $address, '-t', Config::basePath('public')],
+            [0 => ['file', $null, 'r'], 1 => ['file', self::$log, 'a'], 2 => ['file', self::$log, 'a']],
             $pipes,
             Config::basePath(),
             TestEnvironment::childEnvironment($database),
@@ -255,6 +259,7 @@ final class TestServer
             if (is_resource(self::$process)) {
                 proc_terminate(self::$process);
             }
+            @unlink(self::$log);
         });
 
         self::$base = "http://{$address}";
@@ -271,6 +276,18 @@ final class TestServer
             usleep(100000);
         }
 
-        throw new RuntimeException('The test web server did not start.');
+        throw new RuntimeException('The test web server did not start.' . self::diagnosis());
+    }
+
+    /** Whether the server process is still running, how it ended, and the end of its log. */
+    private static function diagnosis(): string
+    {
+        $status = is_resource(self::$process) ? proc_get_status(self::$process) : null;
+        $state = $status === null ? 'not started' : ($status['running']
+            ? 'still running'
+            : sprintf('stopped (exit code %d%s)', $status['exitcode'], $status['signaled'] ? ', killed by signal ' . $status['termsig'] : ''));
+        $lines = is_file(self::$log) ? (array) file(self::$log, FILE_IGNORE_NEW_LINES) : [];
+
+        return "\nTest server: {$state}. Last lines of its log:\n" . implode("\n", array_slice($lines, -25));
     }
 }
