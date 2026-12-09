@@ -63,9 +63,18 @@ $users = $db->query(
      ORDER BY u.user_id"
 )->fetchAll();
 
-echo "\nSeed users: " . count($users) . " (password for all: Password123!)\n\n";
-printf("%-26s %-16s %-10s %-17s %s\n", 'email', 'role', 'status', 'member_no', 'position');
-echo str_repeat('-', 100) . "\n";
+// On the live server these are real people: print only the count, so their emails never reach a deployment log.
+if (config('app.env') === 'production') {
+    echo "\nUsers: " . count($users) . "\n";
+    $users = [];
+} else {
+    echo "\nSeed users: " . count($users) . " (password for all: Password123!)\n\n";
+}
+
+if ($users !== []) {
+    printf("%-26s %-16s %-10s %-17s %s\n", 'email', 'role', 'status', 'member_no', 'position');
+    echo str_repeat('-', 100) . "\n";
+}
 
 foreach ($users as $user) {
     $position = trim(($user['committee'] ?? '') . ' ' . ($user['position'] ?? ''));

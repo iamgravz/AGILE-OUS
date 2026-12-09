@@ -1,0 +1,101 @@
+# Every push and pull request: tests, static analysis and a dependency audit.
+# A push to main that passes them goes live on Hostinger, the same steps as the manual deployment.
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, intl, zip, sodium, fileinfo, openssl, dom, bcmath
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Settings for the test run
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/; s/^DB_USER=.*/DB_USER=root/; s/^DB_PASS=.*/DB_PASS=root/' .env
+
+      - name: Dependency audit
+        run: composer audit --no-dev --locked
+
+      - name: Static analysis (PHPStan)
+        run: composer analyse -- --no-progress
+
+      - name: Tests (PHPUnit)
+        run: composer test
+
+  deploy:
+    name: Deploy to agileous.online
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the release
+        run: git archive --format=tar.gz -o agile-release.tar.gz HEAD
+
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload and go live
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          scp -P "$PORT" $SSH_OPTS agile-release.tar.gz .github/deploy.sh "$USER@$HOST:~/"
+          ssh -p "$PORT" $SSH_OPTS "$USER@$HOST" "bash ~/deploy.sh '$GITHUB_SHA'"
+
+      - name: Check the live site
+        run: |
+          for path in / /login /apply; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -A 'AGILE deploy check' "https://agileous.online$path")
+            echo "$path -> $code"
+          done

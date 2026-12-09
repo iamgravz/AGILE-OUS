@@ -522,6 +522,13 @@
                 });
             });
         });
+
+        // A form sent back with mistakes starts on the first one, so a screen reader reads its label and error at once.
+        const firstMistake = document.querySelector('main form [aria-invalid="true"]');
+
+        if (firstMistake && document.activeElement === document.body) {
+            firstMistake.focus();
+        }
     }
 
     /* ---------- Flash dismiss and toasts ---------- */
@@ -600,7 +607,8 @@
     /* ---------- Tabs ---------- */
 
     function initTabs() {
-        document.querySelectorAll('[data-tabs]').forEach((container) => {
+        document.querySelectorAll('[data-tabs]:not([data-tabs-ready])').forEach((container) => {
+            container.dataset.tabsReady = '';
             const tabs = [...container.querySelectorAll('[role="tab"]')];
 
             const select = (tab, focus) => {
@@ -956,7 +964,14 @@
     initNavMenus();
     initShowcase();
 
-    window.AGILE = { request, toast, confirm: confirmDialog };
+    // Runs again on content that navigate.js puts in place of <main> without a full page load.
+    function initContent() {
+        initTabs();
+        initStackedTables();
+        initFileInputs();
+    }
+
+    window.AGILE = { request, toast, confirm: confirmDialog, initContent };
 })();
 
 /* Press / or Ctrl+K to jump to the top bar search. / is ignored while typing in a field. */
@@ -982,8 +997,9 @@
 
     /* ---------- Glass: the bars turn to glass once content scrolls under them ---------- */
 
-    const noGlass = document.querySelector('[data-no-glass]') !== null
+    const glassOff = () => document.querySelector('[data-no-glass]') !== null
         || /^\/(welfare|my-welfare-cases|ask-for-help|verify|credentials)(\/|$)/.test(window.location.pathname);
+    let noGlass = glassOff();
 
     document.documentElement.classList.toggle('no-glass', noGlass);
 
@@ -999,6 +1015,13 @@
 
     window.addEventListener('scroll', updateGlass, { passive: true });
     updateGlass();
+
+    // A page put in place by navigate.js may be one that keeps the bars solid.
+    document.addEventListener('agile:navigated', () => {
+        noGlass = glassOff();
+        document.documentElement.classList.toggle('no-glass', noGlass);
+        updateGlass();
+    });
 
     // Keeps the hero and docs column against the header. An open phone menu is not the header's usual height.
     if (siteHeader !== null && 'ResizeObserver' in window) {
