@@ -39,6 +39,9 @@ try {
     $check($seeded === 0 ? 'PASS' : 'FAIL', "Seeded people in the database: {$seeded}", 'Start from a new database, or run php database/remove_seed_data.php --yes.');
     $seedPosts = (int) $db->query("SELECT COUNT(*) FROM content_posts p JOIN users u ON u.user_id = p.author_id WHERE u.email LIKE '%@agile.test'")->fetchColumn();
     $check($seedPosts === 0 ? 'PASS' : 'FAIL', "Seeded posts: {$seedPosts}", 'Remove them with remove_seed_data, or delete them in Content.');
+    // Demo data (database/demo_data.php) is allowed for a demonstration, so it only warns.
+    $demo = \App\Services\DemoDataService::make()->counts();
+    $check(array_sum($demo) === 0 ? 'PASS' : 'WARN', "Demo accounts: {$demo['accounts']}, demo applicants: {$demo['applicants']}", 'Before real use: php database/demo_data.php --remove --yes.');
     $heads = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'msw_head' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();
     $check($heads > 0 ? 'PASS' : 'FAIL', "Real MSW Committee Head accounts: {$heads}", 'Create one with php jobs/create_user.php.');
     $admins = (int) $db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'admin' AND u.status = 'active' AND u.email NOT LIKE '%@agile.test'")->fetchColumn();

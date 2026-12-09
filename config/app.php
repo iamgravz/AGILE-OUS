@@ -28,6 +28,9 @@ return [
         'from_name' => env('MAIL_FROM_NAME', 'AGILE'),
         // Public URL of the banner, used only when public/assets/img/email-banner.jpg is missing. Emails show a text header when both are.
         'logo_url' => env('MAIL_LOGO_URL', ''),
+        // Demo accounts (database/demo_data.php) have no inbox. Their emails, sign-in codes included, go to this address
+        // with the demo person's name in the subject. Empty: their emails are dropped.
+        'demo_to' => (string) env('MAIL_DEMO_TO', ''),
         'smtp' => [
             'host' => env('SMTP_HOST', ''),
             'port' => (int) env('SMTP_PORT', 587),

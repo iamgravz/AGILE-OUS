@@ -87,7 +87,21 @@ final class EmailQueueService
 
         $payload = json_decode($row['payload_json'], true, 512, JSON_THROW_ON_ERROR);
         $rendered = $this->renderer->render($row['template_code'], $payload);
-        $mailer->send($to, $rendered['subject'], $rendered['html'], $this->attachmentsFor($payload));
+        $subject = $rendered['subject'];
+
+        // A demo person has no inbox: the email goes to MAIL_DEMO_TO, or nowhere, and counts as sent.
+        if (DemoDataService::isDemoAddress($to)) {
+            $redirect = (string) config('app.mail.demo_to', '');
+
+            if ($redirect === '') {
+                return;
+            }
+
+            $subject = "[Demo: {$to}] {$subject}";
+            $to = $redirect;
+        }
+
+        $mailer->send($to, $subject, $rendered['html'], $this->attachmentsFor($payload));
     }
 
     /**

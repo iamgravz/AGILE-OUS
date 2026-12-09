@@ -1899,3 +1899,13 @@ An approved applicant used to get two codes at the same email: one at Apply and 
 - **Setup report:** on the live server `database/setup.php` prints only the number of users, not their emails, so a deployment log holds no personal data.
 - **Signed-in pages without full reloads (`navigate.js`):** a sidebar link, breadcrumb or search/filter form fetches the next page and puts its `<main>`, breadcrumbs and sidebar state in place. Back and Forward work, focus moves to the new heading and the page title is announced. Saving forms (POST), downloads, other layouts and pages with their own scripts or styles (charts, the editor) still load in full, and without JavaScript every page works as before.
 - **Tests:** `PageNavigationTest` (2 tests).
+
+## Demo data for showing the system (Dec 10, 2026)
+
+`php database/demo_data.php --add` fills the system with demo records for a demonstration: three Committee Heads (for committees that had none), an ExeComm officer, an MSW member and six General Members; an HR request from each demo Committee Head; twelve applications (five to General Membership, seven to open committee positions) at different stages, each with answers and sample documents; and four events, three published with registrations and one waiting for approval.
+
+- **Not fixed in the code:** committees, open positions, officer positions and application questions are read from the database; names, student numbers and dates are put together at random; the password is new each time and shown once. HR requests, events and registrations go through `RecruitmentService`, `CmsService` and `EventRegistrationService` as the demo person, so their rules and notifications apply. Applications are written straight to their tables, because file uploads only come from a browser; their documents are images that say "SAMPLE DOCUMENT - DEMO DATA ONLY".
+- **Marked and removable:** every demo person has an `@demo.agileous.online` email. `--remove --yes` backs up the database and removes every demo record with `SeedDataRemover` (now given the domain to remove), deleting the sample files. Real records are never deleted; where a demo person only acted on one, the name is cleared.
+- **No email to anyone:** emails to a demo address go to `MAIL_DEMO_TO` in `.env`, with the demo person in the subject, or are dropped when it is empty (`EmailQueueService`). Demo staff accounts need `MAIL_DEMO_TO` to receive their sign-in codes.
+- `jobs/preflight.php` reports demo data as a warning, not a failure, so a deployment can go ahead while it is there.
+- **Tests:** `DemoDataTest` (2 tests).
