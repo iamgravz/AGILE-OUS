@@ -140,7 +140,7 @@ final class MemberRecordsService
                 throw new DomainException('This member has already registered.');
             }
 
-            $this->sendInstructions($member['email'], $member['first_name'], $member['member_no'], (string) $member['student_no']);
+            $this->sendInstructions((int) $member['member_id'], $member['email'], $member['first_name'], $member['member_no'], (string) $member['student_no']);
             AuditService::log('member.registration_resent', 'member', $memberId);
         });
     }
@@ -158,7 +158,7 @@ final class MemberRecordsService
         foreach ($this->members->dueForRegistrationReminder(date('Y-m-d')) as $member) {
             try {
                 Database::transaction(function () use ($member): void {
-                    $this->sendInstructions($member['email'], $member['first_name'], $member['member_no'], (string) $member['student_no']);
+                    $this->sendInstructions((int) $member['member_id'], $member['email'], $member['first_name'], $member['member_no'], (string) $member['student_no']);
                     $this->members->update((int) $member['member_id'], ['registration_reminders' => (int) $member['reminders_after']]);
                 });
                 $counts['sent']++;
@@ -171,14 +171,16 @@ final class MemberRecordsService
         return $counts;
     }
 
-    private function sendInstructions(string $email, string $name, string $memberNo, string $studentNo): void
+    /** Each email has a fresh "Create my account" link, so the member still needs no code. */
+    private function sendInstructions(int $memberId, string $email, string $name, string $memberNo, string $studentNo): void
     {
         (new NotificationService())->notifyEmail($email, 'MEMBER_REGISTRATION_REMINDER', [
             'name' => $name,
             'member_no' => $memberNo,
             'student_no' => $studentNo,
             'register_url' => url('/register'),
-            'link' => '/register',
+            // The link goes in the payload only, because the queue erases that after sending.
+            'link' => '/register/link?token=' . (new MemberRegistrationService())->issueLink($memberId),
         ]);
     }
 

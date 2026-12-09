@@ -543,6 +543,21 @@ CREATE TABLE IF NOT EXISTS guest_verifications (
     KEY idx_guest_verifications_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The "Create my account" link in the approval email (Dec 9, 2026). It proves the email like the registration code
+-- does, so the member does not need a second code. Only its hash is kept; it works until the account exists or it expires.
+CREATE TABLE IF NOT EXISTS registration_links (
+    link_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    member_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (link_id),
+    UNIQUE KEY uq_registration_links_token (token_hash),
+    KEY idx_registration_links_member (member_id),
+    CONSTRAINT fk_registration_links_member FOREIGN KEY (member_id) REFERENCES members (member_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- The emailed sign-in code for staff and officer accounts (Dec 1, 2026). Only its hash is kept.
 CREATE TABLE IF NOT EXISTS login_codes (
     code_id INT UNSIGNED NOT NULL AUTO_INCREMENT,

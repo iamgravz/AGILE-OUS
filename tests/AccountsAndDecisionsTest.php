@@ -342,6 +342,17 @@ final class AccountsAndDecisionsTest extends TestCase
 
             $records->resendRegistration($memberId);
             $this->assertSame(3, $mails());
+
+            // Every reminder has its own working "Create my account" link, so the member still needs no code.
+            $payloads = Database::connection()->query("SELECT payload_json FROM notifications WHERE recipient_email = 'reminder.me@example.test' AND title LIKE 'Create your AGILE account%'")->fetchAll(\PDO::FETCH_COLUMN);
+            $tokens = array_map(static fn (string $json): string => substr((string) json_decode($json, true)['link'], strlen('/register/link?token=')), $payloads);
+            $this->assertCount(3, array_unique($tokens));
+
+            foreach ($tokens as $token) {
+                $this->assertSame($memberId, (new MemberRegistrationService())->memberForLink($token)['member_id'] ?? null);
+            }
+
+            $this->assertNull((new MemberRegistrationService())->memberForLink(strrev($tokens[0])), 'A made-up token finds nobody.');
             $this->assertContains($memberId, array_map(static fn (array $row): int => (int) $row['member_id'], $members->search(['registration' => 'unregistered'], 1)['data']));
 
             $this->signIn('mswmember@agile.test');

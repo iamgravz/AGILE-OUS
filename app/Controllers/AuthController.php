@@ -52,6 +52,24 @@ final class AuthController
         return $this->robotPage('auth/register_password');
     }
 
+    /** The "Create my account" link from the approval email: the email is proven, so it skips the code. */
+    public function registerLink(Request $request): Response
+    {
+        $member = $this->registration->memberForLink($request->queryText('token'));
+
+        if ($member === null) {
+            Session::set(self::REGISTER_KEY, null);
+            flash('warning', 'This link has expired or your account already exists. Enter your PUP student number, and we will email you a code instead.');
+
+            return redirect(route('register'));
+        }
+
+        Session::regenerate();
+        Session::set(self::REGISTER_KEY, ['student_no' => $member['student_no'], 'member_id' => $member['member_id'], 'verified_at' => time()]);
+
+        return redirect(route('register'));
+    }
+
     /** One reply for every student number, so this page cannot be used to test them. */
     public function requestRegisterCode(Request $request): Response
     {
@@ -142,6 +160,7 @@ final class AuthController
 
         try {
             $this->auth->registerMember($state['member_id'], $data['password']);
+            $this->registration->retireLinks($state['member_id']);
             flash('success', 'Your registration was received. ' . self::WAITING_FOR_APPROVAL);
         } catch (DomainException $exception) {
             flash('error', $exception->getMessage());

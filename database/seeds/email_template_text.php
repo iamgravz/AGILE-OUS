@@ -81,7 +81,7 @@ return [
     ],
     'MEMBER_REGISTRATION_REMINDER' => [
         'Create your AGILE account',
-        $body('Your AGILE membership was approved. Please create your AGILE account at {register_url} using your PUP student number.', ['Member number' => '{member_no}', 'PUP student number' => '{student_no}'], ['Create my account']),
+        $body('Your AGILE membership was approved. Please create your AGILE account with the button below. If the button no longer works, go to {register_url} and enter your PUP student number, and we will email you a code.', ['Member number' => '{member_no}', 'PUP student number' => '{student_no}'], ['Create my account']),
     ],
     'MEMBER_REGISTERED' => [
         'We received your AGILE account registration',

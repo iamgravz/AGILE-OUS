@@ -35,6 +35,22 @@ final class MemberRepository extends BaseRepository
     }
 
     /** @return array<string, mixed>|null An approved applicant who has no account yet, with their application details. */
+    /** @return array{member_id: int, student_no: string}|null The member, while they still have no account. */
+    public function findUnregistered(int $memberId): ?array
+    {
+        $statement = $this->pdo()->prepare(
+            'SELECT m.member_id, ap.student_no
+             FROM members m
+             JOIN applicants ap ON ap.applicant_id = m.applicant_id
+             WHERE m.member_id = ? AND m.user_id IS NULL AND ap.user_id IS NULL
+             LIMIT 1'
+        );
+        $statement->execute([$memberId]);
+        $row = $statement->fetch();
+
+        return $row ? ['member_id' => (int) $row['member_id'], 'student_no' => (string) $row['student_no']] : null;
+    }
+
     public function findUnregisteredByStudentNo(string $studentNo): ?array
     {
         $statement = $this->pdo()->prepare(

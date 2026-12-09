@@ -118,7 +118,25 @@ final class HttpWholeFlowsTest extends TestCase
         $row = $member->fetch();
         $this->assertNotEmpty($row['member_no']);
         $this->assertNull($row['user_id']);
-        $this->assertStringContainsString('/register', json_encode($this->lastPayload($email, 'APP_APPROVED')));
+        $link = (string) $this->lastPayload($email, 'APP_APPROVED')['link'];
+        $this->assertMatchesRegularExpression('#^/register/link\?token=[a-f0-9]{64}$#', $link);
+
+        // The "Create my account" button goes straight to the password: no student number, no second code (Dec 9, 2026).
+        $newcomer = new TestServer();
+        $page = $newcomer->follow($newcomer->get($link));
+        $this->assertStringContainsString('Choose your password', $page['body']);
+        $this->assertSame(0, $this->countMail($email, 'MEMBER_REGISTRATION_CODE'), 'No code was sent.');
+        $page = $newcomer->follow($newcomer->post('/register/password', ['password' => 'Password123!', 'password_confirmation' => 'Password123!', 'privacy_consent' => '1']));
+        $this->assertStringContainsString('waiting for approval', $page['body']);
+        $this->assertSame(1, $this->rowCount('users', "email = ? AND status = 'pending'", [$email]));
+
+        // The account exists, so the link no longer works, and a wrong token gets the same answer.
+        foreach ([$link, '/register/link?token=' . str_repeat('a', 64), '/register/link?token=x'] as $used) {
+            $later = new TestServer();
+            $page = $later->follow($later->get($used));
+            $this->assertStringContainsString('This link has expired or your account already exists', $page['body'], $used);
+            $this->assertStringNotContainsString('Choose your password', $page['body'], $used);
+        }
     }
 
     public function testTc29AndTc30AGuestSubmitsAndTracksAConcern(): void
