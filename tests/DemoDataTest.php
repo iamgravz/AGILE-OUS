@@ -7,6 +7,7 @@ namespace Tests;
 use App\Core\Config;
 use App\Core\Database;
 use App\Services\DemoDataService;
+use App\Services\FileStorageService;
 use App\Services\EmailQueueService;
 use App\Services\Mail\MailerInterface;
 use App\Services\NotificationService;
@@ -53,6 +54,22 @@ final class DemoDataTest extends TestCase
              WHERE p.email LIKE '%" . DemoDataService::DOMAIN . "' AND d.document_id IS NULL"
         )->fetchColumn(), 'Every demo application has its COR.');
 
+        $this->assertGreaterThan(1, $added['counts']['posts']);
+        $covers = $db->query(
+            "SELECT p.type, p.cover_image FROM content_posts p JOIN users u ON u.user_id = p.author_id
+             WHERE u.email LIKE '%" . DemoDataService::DOMAIN . "'"
+        )->fetchAll();
+        $types = array_values(array_unique(array_column($covers, 'type')));
+        sort($types);
+        $this->assertSame(['event', 'news', 'publication'], $types);
+        $coverFiles = [];
+
+        foreach ($covers as $row) {
+            $this->assertNotNull($row['cover_image'], "A demo {$row['type']} has no cover photo.");
+            $coverFiles[] = (new FileStorageService())->path($row['cover_image']);
+            $this->assertFileExists(end($coverFiles));
+        }
+
         try {
             $demo->add();
             $this->fail('Demo data was added twice.');
@@ -63,6 +80,10 @@ final class DemoDataTest extends TestCase
         $demo->remove(true);
 
         $this->assertSame(['accounts' => 0, 'applicants' => 0], $demo->counts());
+
+        foreach ($coverFiles as $file) {
+            $this->assertFileDoesNotExist($file, 'Removal deletes the cover photos too.');
+        }
         $this->assertSame($realUsers, (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn(), 'Real accounts stay.');
         $this->assertSame($realApplications, (int) $db->query('SELECT COUNT(*) FROM membership_applications')->fetchColumn());
     }

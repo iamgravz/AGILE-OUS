@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Config;
 use App\Core\Database;
 use App\Core\Session;
 use App\Models\MemberRepository;
@@ -14,7 +15,7 @@ use Throwable;
 
 /**
  * Demo data for showing the system: accounts in several roles, HR requests, applications to General Membership and to
- * the open committee positions, and events with registrations. Nothing is fixed in a page: the committees, open
+ * the open committee positions, events with registrations, and news and publications with cover photos. Nothing is fixed in a page: the committees, open
  * positions and questions are read from the database, names are put together at random, and the records go through the
  * same tables (and, where the step allows it, the same services) as real ones, so every page shows them like real data.
  *
@@ -49,12 +50,12 @@ final class DemoDataService
         'I keep a weekly schedule and set aside fixed hours for organization work.',
     ];
 
-    private const EVENTS = [
-        ['General Assembly', 'The whole organization meets to look back on the semester and plan the next one.', 'PUP OUS, Room 301'],
-        ['Web development workshop', 'A hands-on session on building a simple website, for beginners.', 'Online, Google Meet'],
-        ['Career talk with alumni', 'AGILE alumni talk about their first IT jobs and answer questions.', 'PUP OUS Auditorium'],
-        ['Study jam before finals', 'Review together in small groups, with officers ready to help.', 'PUP OUS Library'],
-    ];
+    /** Where cover photos are taken from: every image in this folder, whatever it holds when the data is added. */
+    private const PHOTO_FOLDER = 'public/assets/img/campus';
+
+    private int $coversMade = 0;
+    /** @var list<string>|null */
+    private ?array $photos = null;
 
     private string $password = '';
     /** @var list<string> */
@@ -134,7 +135,8 @@ final class DemoDataService
                     'hr_requests' => $this->addHrRequests($heads),
                     'applications' => $this->addApplications(),
                     // Committee Heads and MSW members may write posts; the first demo one of them writes the events.
-                    'events' => $this->addEvents($heads[0]['user_id'] ?? $mswMember, $members),
+                    'events' => $this->addEvents($heads, $mswMember, $members),
+                    'posts' => $this->addPosts($mswMember ?? ($heads[0]['user_id'] ?? null), $heads),
                 ];
             });
         } catch (Throwable $exception) {
@@ -410,58 +412,231 @@ final class DemoDataService
             $verification === 'needs_correction' ? 'The image is blurry. Please upload a clearer copy.' : null]);
     }
 
-    // ---------- Events: written through CmsService by a demo Committee Head ----------
+    // ---------- Events, news and publications: written through CmsService, built from what the database holds ----------
 
     /**
-     * @param int|null $author a demo account that may write posts
+     * One event for each committee that got a demo Committee Head, written by that head, and one orientation for the
+     * applicants, written by the MSW member and left waiting for the MSW Committee Head's approval.
+     *
+     * @param list<array{user_id: int, committee_id: int, committee: string}> $heads
      * @param list<int> $members user ids of demo General Members
      */
-    private function addEvents(?int $author, array $members): int
+    private function addEvents(array $heads, ?int $mswMember, array $members): int
     {
-        if ($author === null) {
-            return 0;
+        $venues = $this->db->query(
+            "SELECT DISTINCT venue_or_link FROM content_posts WHERE type = 'event' AND venue_or_link IS NOT NULL AND venue_or_link <> ''"
+        )->fetchAll(PDO::FETCH_COLUMN) ?: ['Online meeting'];
+        $plans = [];
+
+        foreach ($heads as $head) {
+            $description = (string) $this->db->query('SELECT description FROM committees WHERE committee_id = ' . $head['committee_id'])->fetchColumn();
+            $slots = (int) $this->db->query(
+                "SELECT COALESCE(SUM(target_slots), 0) FROM positions WHERE committee_id = {$head['committee_id']} AND role_type = 'committee_member'"
+            )->fetchColumn();
+            $plans[] = [$head['user_id'], "{$head['committee']} meeting with new members",
+                "The {$head['committee']} committee meets the members who want to join it."
+                . ($description !== '' ? " The committee's work: {$description}" : ''),
+                $slots > 0 ? 3 * $slots : null, false];
         }
 
-        $this->actAs($author);
-        $cms = new CmsService();
-        $made = 0;
+        if ($mswMember !== null) {
+            $waiting = (int) $this->db->query(
+                "SELECT COUNT(*) FROM membership_applications WHERE status IN ('submitted', 'under_review', 'for_revision', 'waitlisted')"
+            )->fetchColumn();
+            $plans[] = [$mswMember, 'Orientation for membership applicants',
+                "The Membership and Student Welfare committee walks the {$waiting} students whose applications are being reviewed through what comes next.",
+                $waiting > 0 ? $waiting + 10 : null, true];
+        }
 
-        foreach (self::EVENTS as $index => [$title, $summary, $venue]) {
+        $made = 0;
+        $first = null;
+
+        foreach ($plans as $index => [$author, $title, $summary, $capacity, $forApproval]) {
+            $this->actAs($author);
+            $cms = new CmsService();
             $start = strtotime('+' . (7 * ($index + 1)) . ' days 13:00');
             $id = $cms->save(null, [
                 'type' => 'event',
-                'title' => "{$title}, " . date('F Y', $start),
+                'title' => "{$title}, " . date('F j', $start),
                 'slug' => '',
                 'excerpt' => $summary,
-                'body' => "<p>{$summary}</p><p>Open to all AGILE members. Please register so we can prepare enough seats.</p>",
+                'body' => '<p>' . e($summary) . '</p><p>Please register so the organizers know how many will come.</p>',
                 'event_start' => date('Y-m-d H:i:s', $start),
                 'event_end' => date('Y-m-d H:i:s', $start + 3 * 3600),
-                'venue_or_link' => $venue,
+                'venue_or_link' => $venues[$index % count($venues)],
                 'registration_open' => '1',
-                'capacity' => (string) (40 + 20 * $index),
+                'capacity' => $capacity === null ? '' : (string) $capacity,
             ], null);
+            $this->addCover($id);
 
-            // The last one waits for the MSW Committee Head's approval, as a real post would.
-            if ($index === count(self::EVENTS) - 1) {
+            // One waits for the MSW Committee Head's approval, as a real post would.
+            if ($forApproval) {
                 $cms->submit($id);
             } else {
                 $this->db->prepare("UPDATE content_posts SET status = 'published', published_at = ? WHERE post_id = ?")->execute([date('Y-m-d H:i:s'), $id]);
+                $first ??= $id;
             }
 
             $made++;
         }
 
-        // Demo General Members register for the first event, through EventRegistrationService.
-        $first = $this->db->query("SELECT post_id FROM content_posts WHERE status = 'published' AND type = 'event' AND author_id = " . $author . ' ORDER BY event_start LIMIT 1')->fetchColumn();
-
-        if ($first !== false) {
+        // Demo General Members register for the first published one, through EventRegistrationService.
+        if ($first !== null) {
             foreach ($members as $userId) {
                 $this->actAs($userId);
-                (new EventRegistrationService())->register((int) $first);
+                (new EventRegistrationService())->register($first);
             }
         }
 
         return $made;
+    }
+
+    /**
+     * News and publications, published, each with a cover photo. Their facts are read from the database: the open
+     * positions, the applications, the committees and their heads, and the member counts.
+     *
+     * @param list<array{user_id: int, committee_id: int, committee: string}> $heads
+     */
+    private function addPosts(?int $author, array $heads): int
+    {
+        if ($author === null) {
+            return 0;
+        }
+
+        $org = (string) config('app.name', 'AGILE');
+        $month = date('F Y');
+        $posts = [];
+
+        // News: committees with open positions.
+        $open = $this->db->query(
+            "SELECT c.name, GROUP_CONCAT(CONCAT(p.title, IF(p.target_slots IS NULL, '', CONCAT(' (', p.target_slots, ' slots)'))) ORDER BY p.title SEPARATOR ', ') AS titles
+             FROM positions p JOIN committees c ON c.committee_id = p.committee_id
+             WHERE p.is_open = 1 GROUP BY c.committee_id, c.name ORDER BY RAND() LIMIT 2"
+        )->fetchAll();
+
+        foreach ($open as $row) {
+            $posts[] = ['news', "{$row['name']} is accepting applications",
+                "Students can now apply for these positions in {$row['name']}: {$row['titles']}.",
+                ['Apply through the online application form. The committee reviews every application and tells the applicant the result by email.']];
+        }
+
+        // News: applications received.
+        $applications = $this->db->query(
+            "SELECT SUM(position_id IS NULL) AS general, SUM(position_id IS NOT NULL) AS positions FROM membership_applications
+             WHERE submitted_at >= NOW() - INTERVAL 30 DAY"
+        )->fetch();
+        $general = (int) ($applications['general'] ?? 0);
+        $forPositions = (int) ($applications['positions'] ?? 0);
+
+        if ($general + $forPositions > 0) {
+            $posts[] = ['news', ($general + $forPositions) . " applications received in the last 30 days",
+                "{$general} students applied for General Membership and {$forPositions} for committee positions.",
+                ['Applicants can follow their application with the tracking code sent to their email.']];
+        }
+
+        // News: the new Committee Heads.
+        if ($heads !== []) {
+            $names = [];
+
+            foreach ($heads as $head) {
+                $name = $this->db->query('SELECT CONCAT(first_name, " ", last_name) FROM users WHERE user_id = ' . $head['user_id'])->fetchColumn();
+                $names[] = "{$name} ({$head['committee']})";
+            }
+
+            $posts[] = ['news', 'New Committee Heads named', 'These members now lead their committees: ' . implode(', ', $names) . '.',
+                ['Each head can now ask for more members through HR requests and post the committee\'s events.']];
+        }
+
+        // Publication: a guide to every committee, as the database describes it.
+        $committees = $this->db->query(
+            "SELECT c.name, c.description, CONCAT(u.first_name, ' ', u.last_name) AS head
+             FROM committees c LEFT JOIN users u ON u.user_id = c.head_user_id ORDER BY c.name"
+        )->fetchAll();
+
+        if ($committees !== []) {
+            $posts[] = ['publication', "{$org} committee guide, {$month}",
+                "A short guide to the {$org} committees, what each one does and who leads it.",
+                array_map(static fn (array $c): string => "{$c['name']}: " . ($c['description'] ?: 'No description yet.')
+                    . ($c['head'] !== null ? " Head: {$c['head']}." : ''), $committees)];
+        }
+
+        // Publication: the organization in numbers.
+        $members = $this->db->query('SELECT membership_type, COUNT(*) FROM members GROUP BY membership_type')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $upcoming = (int) $this->db->query("SELECT COUNT(*) FROM content_posts WHERE type = 'event' AND status = 'published' AND event_start > NOW()")->fetchColumn();
+        $requests = (int) $this->db->query("SELECT COUNT(*) FROM hr_requests WHERE created_at >= NOW() - INTERVAL 30 DAY")->fetchColumn();
+        $posts[] = ['publication', "{$org} in numbers, {$month}", 'Where the organization stands this month.',
+            [array_sum($members) . ' members: ' . implode(', ', array_map(static fn ($type, $count): string => "{$count} {$type}", array_keys($members), $members)) . '.',
+                "{$upcoming} upcoming events and {$requests} HR requests from the committees in the last 30 days."]];
+
+        $this->actAs($author);
+        $cms = new CmsService();
+
+        foreach ($posts as $index => [$type, $title, $summary, $paragraphs]) {
+            $id = $cms->save(null, [
+                'type' => $type,
+                'title' => $title,
+                'slug' => '',
+                'excerpt' => $summary,
+                'body' => '<p>' . e($summary) . '</p>' . implode('', array_map(static fn (string $p): string => '<p>' . e($p) . '</p>', $paragraphs)),
+                'event_start' => null,
+                'event_end' => null,
+                'venue_or_link' => null,
+            ], null);
+            $this->addCover($id);
+
+            // Spread over the past weeks, newest first, so the news page has a lead story and older ones.
+            $this->db->prepare("UPDATE content_posts SET status = 'published', published_at = ? WHERE post_id = ?")
+                ->execute([date('Y-m-d H:i:s', strtotime('-' . (3 * $index + 1) . ' days 09:00')), $id]);
+        }
+
+        return count($posts);
+    }
+
+    /**
+     * A cover photo: one of the images in PHOTO_FOLDER, cropped to 16:9 at a different spot each time it is reused,
+     * stored like an uploaded cover so removal deletes it with the post.
+     */
+    private function addCover(int $postId): void
+    {
+        $this->photos ??= array_values(array_filter(
+            glob(Config::basePath(self::PHOTO_FOLDER) . '/*') ?: [],
+            static fn (string $file): bool => preg_match('/\.(webp|jpe?g|png)$/i', $file) === 1,
+        ));
+
+        if ($this->photos === [] || !function_exists('imagecreatefromstring')) {
+            return;
+        }
+
+        $photo = $this->photos[$this->coversMade % count($this->photos)];
+        $source = @imagecreatefromstring((string) file_get_contents($photo));
+
+        if ($source === false) {
+            return;
+        }
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $cropHeight = min($height, (int) round($width * 9 / 16));
+        $cropWidth = min($width, (int) round($cropHeight * 16 / 9));
+        $shift = intdiv($this->coversMade, count($this->photos)) % 3;
+        $x = (int) (($width - $cropWidth) * $shift / 2);
+        $y = (int) (($height - $cropHeight) * (2 - $shift) / 2);
+
+        $cover = imagecreatetruecolor(1280, 720);
+        imagecopyresampled($cover, $source, 0, 0, $x, $y, 1280, 720, $cropWidth, $cropHeight);
+        imagedestroy($source);
+
+        ob_start();
+        imagejpeg($cover, null, 82);
+        $jpeg = (string) ob_get_clean();
+        imagedestroy($cover);
+
+        $files = new FileStorageService();
+        $storedPath = $files->storeContents($jpeg, 'media', 'jpg');
+        $this->files[] = $files->path($storedPath);
+        $this->coversMade++;
+
+        $this->db->prepare('UPDATE content_posts SET cover_image = ? WHERE post_id = ?')->execute([$storedPath, $postId]);
     }
 
     // ---------- Helpers ----------
