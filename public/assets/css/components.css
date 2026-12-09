@@ -4198,3 +4198,16 @@ form .grid--2 {
 .request-filters {
     margin-bottom: var(--space-4);
 }
+
+/* navigate.js: while the next signed-in page loads, the current one dims a little. */
+.is-navigating .app-main {
+    opacity: 0.6;
+    cursor: progress;
+    transition: opacity 0.15s ease 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-navigating .app-main {
+        transition: none;
+    }
+}

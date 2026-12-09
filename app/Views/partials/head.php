@@ -23,3 +23,5 @@
 <?php /* The public site's own look: maroon header, page mastheads, directories (scoped to .site-body). */ ?>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<?php /* Signed-in pages change without a full reload; it does nothing outside the dashboard. */ ?>
+<script src="<?= e(asset('js/navigate.js')) ?>" defer></script>
