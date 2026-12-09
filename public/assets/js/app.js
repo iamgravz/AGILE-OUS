@@ -522,6 +522,13 @@
                 });
             });
         });
+
+        // A form sent back with mistakes starts on the first one, so a screen reader reads its label and error at once.
+        const firstMistake = document.querySelector('main form [aria-invalid="true"]');
+
+        if (firstMistake && document.activeElement === document.body) {
+            firstMistake.focus();
+        }
     }
 
     /* ---------- Flash dismiss and toasts ---------- */
