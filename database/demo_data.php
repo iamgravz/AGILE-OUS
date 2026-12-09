@@ -40,7 +40,8 @@ if (in_array('--add', $options, true)) {
     }
 
     echo "\nAdded: {$added['counts']['accounts']} accounts, {$added['counts']['hr_requests']} HR requests, "
-        . "{$added['counts']['applications']} applications, {$added['counts']['events']} events.\n\n";
+        . "{$added['counts']['applications']} applications, {$added['counts']['events']} events, "
+        . "{$added['counts']['posts']} news and publications.\n\n";
     printf("%-48s %-16s %s\n", 'Email', 'Role', 'Name, position');
     echo str_repeat('-', 110) . "\n";
 
