@@ -89,16 +89,13 @@ final class EmailQueueService
         $rendered = $this->renderer->render($row['template_code'], $payload);
         $subject = $rendered['subject'];
 
-        // A demo person has no inbox: the email goes to MAIL_DEMO_TO, or nowhere, and counts as sent.
+        // A demo person has no inbox: a copy goes to each MAIL_DEMO_TO address, or none, and it counts as sent.
         if (DemoDataService::isDemoAddress($to)) {
-            $redirect = (string) config('app.mail.demo_to', '');
-
-            if ($redirect === '') {
-                return;
+            foreach (DemoDataService::inboxes() as $inbox) {
+                $mailer->send($inbox, "[Demo: {$to}] {$subject}", $rendered['html'], $this->attachmentsFor($payload));
             }
 
-            $subject = "[Demo: {$to}] {$subject}";
-            $to = $redirect;
+            return;
         }
 
         $mailer->send($to, $subject, $rendered['html'], $this->attachmentsFor($payload));

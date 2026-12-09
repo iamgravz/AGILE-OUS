@@ -76,6 +76,18 @@ final class DemoDataService
         return str_ends_with(strtolower(trim($email)), self::DOMAIN);
     }
 
+    /**
+     * Where demo emails go instead: MAIL_DEMO_TO, one address or several separated by commas. Empty: nowhere.
+     *
+     * @return list<string>
+     */
+    public static function inboxes(): array
+    {
+        $addresses = array_map('trim', explode(',', (string) config('app.mail.demo_to', '')));
+
+        return array_values(array_filter($addresses, static fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false));
+    }
+
     /** @return array{accounts: int, applicants: int} */
     public function counts(): array
     {

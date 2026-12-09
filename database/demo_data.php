@@ -50,9 +50,10 @@ if (in_array('--add', $options, true)) {
 
     echo "\nPassword for every demo account: {$added['password']}\n";
     echo "It is shown only now. Write it down somewhere private.\n";
-    echo config('app.mail.demo_to') === ''
+    $inboxes = DemoDataService::inboxes();
+    echo $inboxes === []
         ? "MAIL_DEMO_TO is empty, so demo emails (sign-in codes too) are dropped. Set it in .env to receive them.\n"
-        : "Demo emails, sign-in codes included, go to MAIL_DEMO_TO.\n";
+        : 'Demo emails, sign-in codes included, go to ' . count($inboxes) . " MAIL_DEMO_TO address(es).\n";
     exit(0);
 }
 

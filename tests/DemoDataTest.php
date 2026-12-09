@@ -87,12 +87,12 @@ final class DemoDataTest extends TestCase
         $queue->run($mailer, $quiet, 500);
         $this->assertSame([], array_filter($mailer->sent, static fn (array $sent): bool => str_contains($sent[0] . $sent[1], 'someone')));
 
-        Config::set('app.mail.demo_to', 'inbox@example.com');
+        Config::set('app.mail.demo_to', 'inbox@example.com,second@example.com');
         $notifications->notifyEmail('someone' . DemoDataService::DOMAIN, 'GUEST_EMAIL_CODE', ['code' => '123456', 'minutes' => 10]);
         $queue->run($mailer, $quiet, 500);
-        $redirected = array_values(array_filter($mailer->sent, static fn (array $sent): bool => $sent[0] === 'inbox@example.com'));
+        $redirected = array_values(array_filter($mailer->sent, static fn (array $sent): bool => in_array($sent[0], ['inbox@example.com', 'second@example.com'], true)));
 
-        $this->assertCount(1, $redirected);
+        $this->assertSame(['inbox@example.com', 'second@example.com'], array_column($redirected, 0), 'Each demo inbox gets a copy.');
         $this->assertStringStartsWith('[Demo: someone' . DemoDataService::DOMAIN . ']', $redirected[0][1]);
     }
 }
