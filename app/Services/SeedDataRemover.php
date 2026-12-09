@@ -74,7 +74,8 @@ final class SeedDataRemover
     /** @var array<string, ?string> table => its single-column primary key, or null */
     private array $primaryKeys = [];
 
-    public function __construct(private readonly PDO $db)
+    /** @param string $domain Whose data goes: the seeded accounts by default, or the demo accounts (DemoDataService). */
+    public function __construct(private readonly PDO $db, private readonly string $domain = self::SEED_DOMAIN)
     {
     }
 
@@ -106,7 +107,7 @@ final class SeedDataRemover
         $problems = [];
 
         foreach (['users' => 'user_id', 'applicants' => 'applicant_id'] as $table => $id) {
-            foreach ($this->column("SELECT {$id} FROM {$table} WHERE email LIKE ?", ['%' . self::SEED_DOMAIN]) as $value) {
+            foreach ($this->column("SELECT {$id} FROM {$table} WHERE email LIKE ?", ['%' . $this->domain]) as $value) {
                 $delete[$table][(int) $value] = true;
             }
         }
@@ -115,7 +116,7 @@ final class SeedDataRemover
         $encryption = new EncryptionService();
 
         foreach ($this->db->query('SELECT case_id, guest_email FROM welfare_cases WHERE user_id IS NULL AND guest_email IS NOT NULL')->fetchAll(PDO::FETCH_ASSOC) as $case) {
-            if (str_ends_with(strtolower($encryption->decrypt((string) $case['guest_email'])), self::SEED_DOMAIN)) {
+            if (str_ends_with(strtolower($encryption->decrypt((string) $case['guest_email'])), $this->domain)) {
                 $delete['welfare_cases'][(int) $case['case_id']] = true;
             }
         }
@@ -209,7 +210,7 @@ final class SeedDataRemover
             foreach (array_chunk(array_keys($delete[$table] ?? []), self::CHUNK) as $chunk) {
                 $marks = implode(',', array_fill(0, count($chunk), '?'));
 
-                foreach ($this->column("SELECT {$id} FROM {$table} WHERE {$id} IN ({$marks}) AND email NOT LIKE ?", [...$chunk, '%' . self::SEED_DOMAIN]) as $value) {
+                foreach ($this->column("SELECT {$id} FROM {$table} WHERE {$id} IN ({$marks}) AND email NOT LIKE ?", [...$chunk, '%' . $this->domain]) as $value) {
                     $problems[] = "{$table} #{$value} has a real email address but is linked to seeded data.";
                 }
             }
@@ -219,7 +220,7 @@ final class SeedDataRemover
         $seedUsers = array_keys($delete['users'] ?? []);
         $admins = $this->column(
             "SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.slug = 'msw_head' AND u.status = 'active' AND u.email NOT LIKE ?",
-            ['%' . self::SEED_DOMAIN]
+            ['%' . $this->domain]
         );
 
         if (!$allowNoAdmin && array_diff(array_map('intval', $admins), $seedUsers) === []) {
@@ -268,11 +269,12 @@ final class SeedDataRemover
     /**
      * Removes what plan() found, in one transaction, and then moves the files that nothing points to any more.
      * With $keep false the transaction is rolled back after every check has passed, and no file is moved.
+     * With $deleteFiles those files are deleted instead of moved: for demo data, whose files were made up by the system.
      *
      * @param array<string, mixed> $plan
      * @return array{removed: array<string, int>, cleared: int, moved: list<string>}
      */
-    public function apply(array $plan, bool $keep = true): array
+    public function apply(array $plan, bool $keep = true, bool $deleteFiles = false): array
     {
         if ($plan['problems'] !== []) {
             throw new RuntimeException('The plan has problems, so nothing was removed.');
@@ -343,7 +345,7 @@ final class SeedDataRemover
             throw $exception;
         }
 
-        return ['removed' => $removed, 'cleared' => $cleared, 'moved' => $keep ? $this->moveFiles($plan['files']) : []];
+        return ['removed' => $removed, 'cleared' => $cleared, 'moved' => $keep ? $this->moveFiles($plan['files'], $deleteFiles) : []];
     }
 
     private function loadSchema(): void
@@ -463,7 +465,7 @@ final class SeedDataRemover
      * @param list<array{root: string, path: string}> $files
      * @return list<string>
      */
-    private function moveFiles(array $files): array
+    private function moveFiles(array $files, bool $delete = false): array
     {
         $moved = [];
         $holding = Config::basePath('storage/removed-seed-data/' . date('Ymd_His'));
@@ -476,6 +478,14 @@ final class SeedDataRemover
             $source = Config::basePath("storage/{$file['root']}/{$file['path']}");
 
             if (!is_file($source)) {
+                continue;
+            }
+
+            if ($delete) {
+                if (unlink($source)) {
+                    $moved[] = "{$file['root']}/{$file['path']}";
+                }
+
                 continue;
             }
 

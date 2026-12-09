@@ -87,7 +87,18 @@ final class EmailQueueService
 
         $payload = json_decode($row['payload_json'], true, 512, JSON_THROW_ON_ERROR);
         $rendered = $this->renderer->render($row['template_code'], $payload);
-        $mailer->send($to, $rendered['subject'], $rendered['html'], $this->attachmentsFor($payload));
+        $subject = $rendered['subject'];
+
+        // A demo person has no inbox: a copy goes to each MAIL_DEMO_TO address, or none, and it counts as sent.
+        if (DemoDataService::isDemoAddress($to)) {
+            foreach (DemoDataService::inboxes() as $inbox) {
+                $mailer->send($inbox, "[Demo: {$to}] {$subject}", $rendered['html'], $this->attachmentsFor($payload));
+            }
+
+            return;
+        }
+
+        $mailer->send($to, $subject, $rendered['html'], $this->attachmentsFor($payload));
     }
 
     /**

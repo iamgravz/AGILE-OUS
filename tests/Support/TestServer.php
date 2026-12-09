@@ -243,8 +243,10 @@ final class TestServer
         $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
         self::$log = (string) tempnam(sys_get_temp_dir(), 'agile_test_server_');
         // A fixed memory limit, as on the live host: a runaway page then fails alone instead of taking the server down.
+        // No OPcache JIT: with it this long-running server crashed now and then on the CI machines (signal 11).
         self::$process = proc_open(
-            [PHP_BINARY, '-d', 'variables_order=EGPCS', '-d', 'memory_limit=512M', '-S', $address, '-t', Config::basePath('public')],
+            [PHP_BINARY, '-d', 'variables_order=EGPCS', '-d', 'memory_limit=512M', '-d', 'opcache.jit=disable', '-d', 'opcache.jit_buffer_size=0',
+                '-S', $address, '-t', Config::basePath('public')],
             [0 => ['file', $null, 'r'], 1 => ['file', self::$log, 'a'], 2 => ['file', self::$log, 'a']],
             $pipes,
             Config::basePath(),
