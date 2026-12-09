@@ -57,6 +57,8 @@ return static function (Router $router): void {
 
     $router->get('/posts/{slug}', 'PortalController@post', 'posts.show');
     $router->get('/media/{id}', 'MediaController@show', 'media.show');
+    // An officer's photo on the About page, only while they chose to show it (OfficerPhotoService).
+    $router->get('/officers/{id}/photo', 'MediaController@officerPhoto', 'officers.photo');
 
     $router->get('/cms', 'CmsController@index', 'cms')->middleware('perm:content.draft');
     $router->get('/cms/create', 'CmsController@create', 'cms.create')->middleware('perm:content.draft');
@@ -294,6 +296,7 @@ return static function (Router $router): void {
         $router->post('/account/credential-requests', 'CredentialRequestsController@request', 'account.credential_request');
         $router->post('/account/credential-requests/{id}/cancel', 'CredentialRequestsController@cancel', 'account.credential_request.cancel');
         $router->post('/account/photo', 'AccountController@updatePhoto', 'account.photo');
+        $router->post('/account/photo/public', 'AccountController@updatePhotoVisibility', 'account.photo_public');
         $router->post('/account/password', 'AccountController@changePassword', 'account.password');
         $router->get('/files/credential/{id}/pdf', 'FileController@credentialPdf', 'files.credential_pdf');
         $router->get('/files/{type}/{id}', 'FileController@show', 'files.show');

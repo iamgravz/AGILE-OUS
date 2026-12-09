@@ -66,19 +66,22 @@ final class PortalService
     {
         $rows = Database::connection()->query(
             "SELECT COALESCE(u.first_name, a.first_name) AS first_name, COALESCE(u.last_name, a.last_name) AS last_name,
-                    p.title, p.role_type, c.name AS committee_name
+                    p.title, p.role_type, c.name AS committee_name, u.user_id,
+                    IF(u.photo_public = 1, u.photo_path, NULL) AS public_photo
              FROM members m
              JOIN positions p ON p.position_id = m.position_id
              LEFT JOIN committees c ON c.committee_id = p.committee_id
              LEFT JOIN users u ON u.user_id = m.user_id
              LEFT JOIN applicants a ON a.applicant_id = m.applicant_id
-             WHERE m.role_status = 'active' AND (p.committee_id IS NULL OR c.name = '" . ElectedOfficerService::COUNCIL . "' OR p.role_type = 'committee_head')
-             ORDER BY p.position_id"
+             WHERE " . OfficerPhotoService::LISTED . '
+             ORDER BY p.position_id'
         )->fetchAll();
         $groups = ['executive' => [], 'council' => [], 'heads' => []];
 
         foreach ($rows as $row) {
-            $person = ['name' => $row['first_name'] . ' ' . $row['last_name'], 'title' => (string) $row['title'], 'committee' => (string) ($row['committee_name'] ?? '')];
+            $person = ['name' => $row['first_name'] . ' ' . $row['last_name'], 'title' => (string) $row['title'], 'committee' => (string) ($row['committee_name'] ?? ''),
+                // Only a photo its owner chose to show; everyone else keeps their initials.
+                'photo' => $row['public_photo'] !== null ? OfficerPhotoService::url((int) $row['user_id'], (string) $row['public_photo']) : null];
 
             if ($row['committee_name'] === null) {
                 $groups['executive'][] = $person;

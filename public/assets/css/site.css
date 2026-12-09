@@ -2403,3 +2403,149 @@ main td a:not(.btn),
 .card__foot > a {
     min-height: 1.5rem;
 }
+
+/* ---------- Officer photo on the About page (Dec 10, 2026) ---------- */
+
+/* A photo takes the place of the initials: same circle, same ring. */
+.officer__photo {
+    padding: 0;
+    object-fit: cover;
+    background: var(--color-surface);
+}
+
+/* The switch: a real checkbox (role="switch"), so keyboards, screen readers and forms work without any script. */
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
+.switch__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.switch__track {
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    background: #667085; /* 4.8:1 on white: the switch is visible when off (WCAG 1.4.11) */
+    transition: background-color 0.2s ease;
+}
+
+.switch__thumb {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 25%);
+    transition: transform 0.2s ease;
+}
+
+.switch__input:checked + .switch__track {
+    background: var(--primary);
+}
+
+.switch__input:checked + .switch__track .switch__thumb {
+    transform: translateX(1.25rem);
+}
+
+.switch__input:focus-visible + .switch__track {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-focus-inner);
+}
+
+.switch__input:disabled + .switch__track,
+.switch__input:disabled ~ .switch__label {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.switch__label {
+    font-weight: 500;
+}
+
+/* While the choice is being saved the switch waits, so a second click cannot race the first. */
+.about-photo[aria-busy="true"] .switch {
+    cursor: progress;
+}
+
+.about-photo__lead {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+}
+
+.about-photo__form {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+}
+
+/* With the script on, the switch saves by itself and the button is not needed. */
+.about-photo--live .about-photo__save {
+    display: none;
+}
+
+.about-photo__status:empty {
+    display: none;
+}
+
+.about-photo__status {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.about-photo__status--error {
+    color: var(--danger-fg);
+}
+
+.about-photo__preview {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.about-photo__card {
+    margin: 0;
+}
+
+/* The preview changes with a short fade, so the switch's effect is easy to see. */
+.about-photo__preview .officer__initials {
+    animation: about-photo-in 0.25s ease;
+}
+
+@keyframes about-photo-in {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+}
+
+.about-photo__caption {
+    margin-top: 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switch__track,
+    .switch__thumb {
+        transition: none;
+    }
+
+    .about-photo__preview .officer__initials {
+        animation: none;
+    }
+}

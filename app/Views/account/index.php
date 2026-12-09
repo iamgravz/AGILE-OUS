@@ -4,6 +4,7 @@
  * @var array<string, mixed> $account
  * @var array<string, mixed>|null $membership
  * @var array<string, array<string, bool>> $notificationChoices category => channel => on
+ * @var bool $listedOfficer the About page lists this person, so they may show their photo there
  */
 // One subject per tab. A member opens on their ID and certificate; anyone else on their profile.
 $tabs = array_merge(
@@ -16,6 +17,11 @@ $memberPart = static fn (array $parts): array => $membership + ['withDownloads' 
 ?>
 <?php $this->start('title') ?>My account<?php $this->end() ?>
 <?php $this->start('page_title') ?>My account<?php $this->end() ?>
+<?php if ($listedOfficer) : ?>
+<?php $this->start('head') ?>
+<script src="<?= e(asset('js/about-photo.js')) ?>" defer></script>
+<?php $this->end() ?>
+<?php endif; ?>
 <?php
 $fullName = trim($account['first_name'] . ' ' . $account['last_name']);
 $member = $membership['member'] ?? null;
@@ -80,6 +86,44 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
+    <?php if ($listedOfficer) : ?>
+        <?php
+        $photoPublic = (int) ($account['photo_public'] ?? 0) === 1;
+        $hasPhoto = $account['photo_path'] !== null;
+        $initials = strtoupper(mb_substr((string) $account['first_name'], 0, 1) . mb_substr((string) $account['last_name'], 0, 1));
+        $ownPhoto = $hasPhoto ? route('files.show', ['type' => 'avatar', 'id' => $account['user_id']]) : null;
+        ?>
+        <section class="card about-photo" id="about-photo" aria-labelledby="about-photo-title" data-about-photo>
+            <div class="card__header"><h2 class="card__title" id="about-photo-title">Photo on the About page</h2></div>
+            <div class="card__body">
+                <p class="about-photo__lead">The public About page lists you as an officer. It shows your initials unless you choose to show your profile photo. You can change this at any time, and the page goes back to your initials when your term ends.</p>
+                <form class="about-photo__form" method="post" action="<?= e(route('account.photo_public')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="photo_public" value="0">
+                    <label class="switch">
+                        <input class="switch__input" type="checkbox" role="switch" name="photo_public" value="1"<?= $photoPublic ? ' checked' : '' ?><?= $hasPhoto ? '' : ' disabled' ?> aria-describedby="about-photo-note">
+                        <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                        <span class="switch__label">Show my photo on the About page</span>
+                    </label>
+                    <p class="field__help" id="about-photo-note"><?= $hasPhoto ? 'Anyone visiting the site can see it while this is on.' : 'Upload a profile photo first.' ?></p>
+                    <button type="submit" class="btn btn--secondary btn--sm about-photo__save" data-about-photo-save>Save</button>
+                    <p class="about-photo__status" role="status" data-about-photo-status></p>
+                </form>
+                <figure class="about-photo__preview" aria-labelledby="about-photo-caption">
+                    <ul class="officers about-photo__card" role="list">
+                        <li class="officer">
+                            <?php if ($ownPhoto !== null) : ?>
+                                <img class="officer__initials officer__photo" src="<?= e($ownPhoto) ?>" alt="" width="48" height="48" data-about-photo-img<?= $photoPublic ? '' : ' hidden' ?>>
+                            <?php endif; ?>
+                            <span class="officer__initials" aria-hidden="true" data-about-photo-initials<?= $photoPublic && $ownPhoto !== null ? ' hidden' : '' ?>><?= e($initials) ?></span>
+                            <span class="officer__text"><b class="officer__name"><?= e(trim($account['first_name'] . ' ' . $account['last_name'])) ?></b><span class="officer__title">How the About page shows you</span></span>
+                        </li>
+                    </ul>
+                    <figcaption class="about-photo__caption" id="about-photo-caption">Preview: <span data-about-photo-caption><?= $photoPublic && $ownPhoto !== null ? 'your photo' : 'your initials' ?></span></figcaption>
+                </figure>
+            </div>
+        </section>
+    <?php endif; ?>
     <section class="card" aria-labelledby="account-contact">
         <div class="card__header"><h2 class="card__title" id="account-contact">Year, section and contact number</h2></div>
         <div class="card__body">

@@ -95,8 +95,11 @@ final class TestServer
         return $this->send('GET', $path, '', []);
     }
 
-    /** @param array<string, string> $data The token from the last page is added, unless $data gives its own. */
-    public function post(string $path, array $data = [], bool $withToken = true): array
+    /**
+     * @param array<string, string> $data The token from the last page is added, unless $data gives its own.
+     * @param list<string> $headers Extra request headers, such as the ones a page's script sends.
+     */
+    public function post(string $path, array $data = [], bool $withToken = true, array $headers = []): array
     {
         if ($withToken && !array_key_exists('_token', $data)) {
             if ($this->csrf === '') {
@@ -106,7 +109,7 @@ final class TestServer
             $data['_token'] = $this->csrf;
         }
 
-        return $this->send('POST', $path, http_build_query($data), ['Content-Type: application/x-www-form-urlencoded']);
+        return $this->send('POST', $path, http_build_query($data), ['Content-Type: application/x-www-form-urlencoded', ...$headers]);
     }
 
     /** @param array<string, string> $data */

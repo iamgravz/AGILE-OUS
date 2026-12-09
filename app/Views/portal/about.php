@@ -19,7 +19,12 @@ $initials = static fn (string $name): string => implode('', array_map(static fn 
 $person = static function (array $officer, bool $lead = false) use ($initials): string {
     $committee = $officer['committee'] !== '' && $officer['committee'] !== \App\Services\ElectedOfficerService::COUNCIL ? $officer['committee'] : '';
 
-    return '<li class="officer' . ($lead ? ' officer--lead' : '') . '"><span class="officer__initials" aria-hidden="true">' . e($initials($officer['name'])) . '</span>'
+    // A photo only when its owner chose to show it (OfficerPhotoService); the name beside it says who it is, so alt is empty.
+    $face = $officer['photo'] !== null
+        ? '<img class="officer__initials officer__photo" src="' . e($officer['photo']) . '" alt="" width="' . ($lead ? 72 : 48) . '" height="' . ($lead ? 72 : 48) . '" loading="lazy">'
+        : '<span class="officer__initials" aria-hidden="true">' . e($initials($officer['name'])) . '</span>';
+
+    return '<li class="officer' . ($lead ? ' officer--lead' : '') . '">' . $face
         . '<span class="officer__text"><b class="officer__name">' . e($officer['name']) . '</b><span class="officer__title">' . e($officer['title']) . '</span>'
         . ($committee !== '' ? '<span class="officer__committee">' . e($committee) . '</span>' : '') . '</span></li>';
 };?>

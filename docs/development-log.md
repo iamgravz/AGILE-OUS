@@ -1909,3 +1909,11 @@ An approved applicant used to get two codes at the same email: one at Apply and 
 - **No email to anyone:** an email to a demo address goes instead to each address in `MAIL_DEMO_TO` in `.env` (one, or several separated by commas), with the demo person in the subject, or is dropped when it is empty (`EmailQueueService`). Demo staff accounts need `MAIL_DEMO_TO` to receive their sign-in codes.
 - `jobs/preflight.php` reports demo data as a warning, not a failure, so a deployment can go ahead while it is there.
 - **Tests:** `DemoDataTest` (2 tests).
+
+## Demo posts with cover photos, accessibility fixes and officer photos on the About page (Dec 10, 2026)
+
+- **Demo data:** events, news and publications are built from the database: an event per committee with a demo head, an orientation for the applicants waiting for approval, news on the open positions, recent applications and the new heads, a committee guide and the organization in numbers. Every post gets a cover cropped from an image in `public/assets/img/campus`, stored like an uploaded cover and deleted with the post on removal.
+- **Contrast:** the labels in a highlighted step of the dashboard's recruitment cycle were 4.43:1 on their pink background; they are now above 4.5:1 (`dashboard.css`).
+- **Target size:** links that stand on their own (Forgot password, Track it, table links, sort links, card footers) are at least 24px tall, as WCAG 2.2 (2.5.8) asks (`site.css`).
+- **Officer photos on the About page:** a profile photo stays private unless its owner turns on "Photo on the About page" (Account → Profile), which only officers the About page lists can do. The photo is served at `/officers/{id}/photo` only while the choice is on and the person is still listed; otherwise the page shows initials. The choice is in the audit log (`profile.photo_visibility`). The switch is a real checkbox with `role="switch"`: `about-photo.js` saves it at once, updates a preview and announces the result in a status line, and puts everything back if saving fails; without JavaScript the Save button sends the form. Migration `2026_12_10_public_officer_photo.php` adds `users.photo_public`.
+- **Tests:** `OfficerPhotoTest` (2 tests); `DemoDataTest` checks the covers and their removal.
