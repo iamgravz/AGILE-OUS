@@ -38,6 +38,9 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, pdo_mysql, gd, intl, zip, sodium, fileinfo, openssl, dom, bcmath
           coverage: none
+          # setup-php turns the OPcache JIT on, and the tests' long-running php -S server crashed with it now and then
+          # (signal 11). Off, as on the live host.
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
