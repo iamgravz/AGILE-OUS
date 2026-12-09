@@ -2392,3 +2392,14 @@
         padding-left: var(--space-3);
     }
 }
+
+/* Target size (WCAG 2.2, 2.5.8): links that stand on their own, not inside a sentence, are at least 24px tall. */
+.signin__label-row a,
+.login-page__links a,
+.person-cell__name,
+main td a:not(.btn),
+.sort-link,
+.rolling-notice__aside,
+.card__foot > a {
+    min-height: 1.5rem;
+}
