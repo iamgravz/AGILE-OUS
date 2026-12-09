@@ -10,7 +10,9 @@ use App\Core\Validator;
 use App\Core\View;
 use App\Services\FileRejectedException;
 use App\Services\MemberRecordsService;
+use App\Services\OfficerPhotoService;
 use App\Services\ProfileService;
+use DomainException;
 
 final class AccountController
 {
@@ -25,6 +27,7 @@ final class AccountController
             'membership' => (new MemberRecordsService())->ownProfile(),
             'credentialRequests' => (new \App\Services\CredentialRequestService())->mine(),
             'notificationChoices' => (new \App\Services\NotificationPreferenceService())->forUser((int) current_user_id()),
+            'listedOfficer' => (new OfficerPhotoService())->isListed((int) current_user_id()),
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'My Account']],
         ], 'layouts/dashboard'));
     }
@@ -67,6 +70,30 @@ final class AccountController
         flash('success', 'Your profile photo has been updated.');
 
         return redirect(route('account'));
+    }
+
+    /** Show or hide the photo on the About page. Answers in JSON for the switch's script, and redirects without it. */
+    public function updatePhotoVisibility(Request $request): Response
+    {
+        $public = $request->input('photo_public') === '1';
+
+        try {
+            (new OfficerPhotoService())->setPublic($public);
+        } catch (DomainException $exception) {
+            return $request->isAjax()
+                ? Response::json(['error' => $exception->getMessage()], Response::HTTP_UNPROCESSABLE)
+                : $this->backWithErrors(['photo_public' => $exception->getMessage()]);
+        }
+
+        $message = $public ? 'Your photo is now shown on the About page.' : 'The About page now shows your initials instead of your photo.';
+
+        if ($request->isAjax()) {
+            return Response::json(['public' => $public, 'message' => $message]);
+        }
+
+        flash('success', $message);
+
+        return redirect(route('account') . '#about-photo');
     }
 
     public function changePassword(Request $request): Response

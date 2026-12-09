@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS users (
     year_level VARCHAR(20) NULL,
     section VARCHAR(30) NULL,
     photo_path VARCHAR(255) NULL,
+    -- Shown on the public About page while the person is a listed officer, only if they turned it on (Dec 10, 2026).
+    photo_public TINYINT(1) NOT NULL DEFAULT 0,
     status ENUM('pending','active','locked','disabled') NOT NULL DEFAULT 'pending',
     email_verified_at DATETIME NULL,
     approved_by INT UNSIGNED NULL,
