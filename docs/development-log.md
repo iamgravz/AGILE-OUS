@@ -1880,3 +1880,14 @@ The hero background is a slideshow again, as the project owner asked: the PUP OU
 - **Fixed:** `landing.js` used `hero` without declaring it, which stopped the script before the count-ups and section reveals ran. It is now declared at the top.
 - `campus-1.webp` is replaced by the sharper `hero-ous-building.webp`.
 - **Tests:** `LandingPageTest::testHeroPhotosComeFromSettingsWithCampusPhotosForEmptySlots`, `LandingPageTest::testTheHeroShowsEachCampusPhotoAndTheScriptMovesThem`.
+
+## Fewer codes: "Create my account" link in the approval email (Dec 9, 2026)
+
+An approved applicant used to get two codes at the same email: one at Apply and one at `/register`. The project owner agreed the second was one too many.
+
+- The approval email's **Create my account** button is now a one-time link (`/register/link?token=...`). It reaches the same email as the code did, so it proves the same thing, and it opens the password step directly: no student number, no code. The day-7 and day-14 reminders and the MSW Head's "Resend registration" each carry a fresh link.
+- The link works for 14 days (`MemberRegistrationService::LINK_DAYS`) and stops once the account exists. Opening it does not use it up, so an email scanner that opens links first does not spoil it. Only its SHA-256 hash is stored (`registration_links`); the link itself is in the email payload, which the queue erases after sending. `cleanup_expired` deletes old rows.
+- `/register` with the student number and a code still works for anyone whose link expired or who lost the email. The page now points to the email button first.
+- Codes that stay: Apply and guest Ask for Help (they prove the email of someone with no account), and the sign-in code for staff and officer accounts on a new browser (once per 30 days). General Members still sign in with their password only.
+- Migration `2026_12_09_registration_links.php` adds the table and updates the reminder's wording where it was not edited.
+- **Tests:** `HttpWholeFlowsTest` (TC-31 now registers through the link and checks that no code is sent, and that the used link, a made-up link and a malformed one all fall back to `/register`), `AccountsAndDecisionsTest::testRegistrationRemindersComeAtSevenAndFourteenDaysOnly` (each reminder has its own working link).

@@ -35,6 +35,7 @@ return static function (Router $router): void {
 
     $router->group(['middleware' => [GuestMiddleware::class]], static function (Router $router): void {
         $router->get('/register', 'AuthController@showRegister', 'register');
+        $router->get('/register/link', 'AuthController@registerLink', 'register.link');
         $router->post('/register', 'AuthController@requestRegisterCode');
         $router->post('/register/verify', 'AuthController@verifyRegister', 'register.verify');
         $router->post('/register/password', 'AuthController@registerPassword', 'register.password');

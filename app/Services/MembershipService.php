@@ -836,9 +836,10 @@ final class MembershipService
                 'member_no' => $member['member_no'],
                 'next_step' => $application['vacancy_id'] !== null && $this->committeeDecider($application) !== null
                     ? 'Accepted by the ' . $application['committee_name'] . ' Committee. The MSW Committee Head will confirm your appointment.'
-                    : ($accountId !== null ? 'Your digital ID and certificate will be ready after the MSW Committee Head reviews them.' : 'Create your AGILE account at ' . url('/register') . ' using your PUP student number ' . $applicant['student_no'] . '.'),
+                    : ($accountId !== null ? 'Your digital ID and certificate will be ready after the MSW Committee Head reviews them.' : 'Use the button below to create your AGILE account. It works for ' . MemberRegistrationService::LINK_DAYS . ' days. After that, create it at ' . url('/register') . ' with your PUP student number ' . $applicant['student_no'] . ', and we will email you a code.'),
                 'link_text' => $accountId !== null ? 'Open my member profile' : 'Create my account',
-                'link' => $accountId !== null ? '/account' : '/register',
+                // The link goes in the payload only, because the queue erases that after sending.
+                'link' => $accountId !== null ? '/account' : '/register/link?token=' . (new MemberRegistrationService())->issueLink((int) $member['member_id']),
             ], $accountId !== null ? '/account' : null);
         });
     }

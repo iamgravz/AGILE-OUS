@@ -121,6 +121,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `email_drafts` | FR-COM-02 requires saved email drafts addressed to selected groups. |
 | `applicants` | BR-18: people apply with no account, so their details live here. One row per email. |
 | `application_access_links` | BR-18: emailed links to continue a draft, revise or withdraw. Only hashes are stored. |
+| `registration_links` | BR-18: the "Create my account" link in the approval email and the registration reminders, so an approved applicant needs no second code. Only hashes are stored; it works for 14 days or until the account exists (Dec 9, 2026). |
 | `officer_terms` | Article VI term limits: each term an elected officer served (Nov 23, 2026). |
 | `election_candidacies` | Article VI: members file candidacy with their COR and grades; the MSW Committee Head qualifies or disqualifies (Nov 23, 2026). |
 | `member_committees` | A member may serve in a second committee (Nov 23, 2026). |

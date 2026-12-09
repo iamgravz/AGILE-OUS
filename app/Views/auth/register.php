@@ -36,7 +36,7 @@
 <?php $form = (string) ob_get_clean(); ?>
 <?= $this->partial('auth/_robot_page', [
     'heading' => 'Create your AGILE account',
-    'lead' => 'Step 1 of 3. For applicants whose membership was approved: enter your PUP student number exactly as on your application, and we send a code to the email you used there.',
+    'lead' => 'For applicants whose membership was approved. The quickest way is the Create my account button in your approval email: it needs no code. Without it, enter your PUP student number exactly as on your application, and we send a code to the email you used there.',
     'bubble' => "Mabuhay! I'm Iskobot. Let's set up your AGILE account!",
     'form' => $form,
 ]) ?>
