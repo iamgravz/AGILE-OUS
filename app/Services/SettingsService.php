@@ -47,6 +47,8 @@ final class SettingsService
             'landing.hero_photo_3' => ['label' => 'Background photo 3', 'type' => 'image', 'remove' => 'Remove this photo and use the PUP garden', 'help' => 'Leave empty to use the PUP garden.'],
             'landing.hero_photo_4' => ['label' => 'Background photo 4', 'type' => 'image', 'remove' => 'Remove this photo', 'help' => 'Optional. Leave empty for three photos.'],
             'landing.join_steps' => ['label' => 'How to join steps', 'type' => 'join_steps', 'default' => LandingService::DEFAULT_JOIN_STEPS, 'help' => 'Four lines, one for each step, written as Title | Description.'],
+            'landing.benefits' => ['label' => 'Why join AGILE', 'type' => 'benefits', 'default' => LandingService::DEFAULT_BENEFITS, 'help' => 'Three to six lines, one for each benefit, written as Title | Description. Only promise what AGILE really gives.'],
+            'landing.skills' => ['label' => 'IT skills members build', 'type' => 'taglines', 'default' => LandingService::DEFAULT_SKILLS, 'help' => 'Separate them with commas. Shown under Why join AGILE, next to the latest past events.'],
             'landing.show_sections' => ['label' => 'Sections to show', 'type' => 'sections', 'help' => 'Gallery and What AGILE does are off by default; committees are in the nav bar. Gallery shows up to 6 photos. A section with nothing to show stays hidden even when ticked.'],
         ],
         'Log in page' => [
@@ -107,6 +109,8 @@ final class SettingsService
 
                 if ($field['type'] === 'sections') {
                     $clean[$key] = $this->sectionsFrom($input[$name] ?? []);
+                    // Remembers which sections this list was chosen from, so a section added later starts shown.
+                    $clean['landing.known_sections'] = json_encode(array_keys(LandingService::SECTIONS), JSON_THROW_ON_ERROR);
 
                     continue;
                 }
@@ -221,8 +225,9 @@ final class SettingsService
             'textarea' => $value === '' ? 'Please fill this in.' : null,
             'email' => filter_var($value, FILTER_VALIDATE_EMAIL) === false ? 'Please enter a valid email address.' : null,
             'url' => $value !== '' && preg_match('#^https?://[^\s]+$#i', $value) !== 1 ? 'Please enter a full web address that starts with https://.' : null,
-            'taglines' => LandingService::taglinesFrom($value) === [] ? 'Please enter at least one tagline.' : (mb_strlen($value) > 200 ? 'Please keep this to 200 characters.' : null),
+            'taglines' => LandingService::taglinesFrom($value) === [] ? 'Please enter at least one, separated by commas.' : (mb_strlen($value) > 200 ? 'Please keep this to 200 characters.' : null),
             'join_steps' => $this->checkJoinSteps($value),
+            'benefits' => $this->checkBenefits($value),
             'int' => ctype_digit($value) && (int) $value >= $field['min'] && (int) $value <= $field['max'] ? null : "Please enter a whole number from {$field['min']} to {$field['max']}.",
             default => null,
         };
@@ -239,6 +244,23 @@ final class SettingsService
         foreach ($steps as $step) {
             if ($step['title'] === '' || $step['text'] === '') {
                 return 'Please write each line as Title | Description.';
+            }
+        }
+
+        return null;
+    }
+
+    private function checkBenefits(string $value): ?string
+    {
+        $benefits = LandingService::joinStepsFrom($value);
+
+        if (count($benefits) < LandingService::BENEFITS_MIN || count($benefits) > LandingService::BENEFITS_MAX) {
+            return 'Please write ' . LandingService::BENEFITS_MIN . ' to ' . LandingService::BENEFITS_MAX . ' lines, one for each benefit.';
+        }
+
+        foreach ($benefits as $benefit) {
+            if ($benefit['title'] === '' || $benefit['text'] === '' || mb_strlen($benefit['title']) > 60 || mb_strlen($benefit['text']) > 200) {
+                return 'Please write each line as Title | Description, with a short title.';
             }
         }
 

@@ -1917,3 +1917,14 @@ An approved applicant used to get two codes at the same email: one at Apply and 
 - **Target size:** links that stand on their own (Forgot password, Track it, table links, sort links, card footers) are at least 24px tall, as WCAG 2.2 (2.5.8) asks (`site.css`).
 - **Officer photos on the About page:** a profile photo stays private unless its owner turns on "Photo on the About page" (Account → Profile), which only officers the About page lists can do. The photo is served at `/officers/{id}/photo` only while the choice is on and the person is still listed; otherwise the page shows initials. The choice is in the audit log (`profile.photo_visibility`). The switch is a real checkbox with `role="switch"`: `about-photo.js` saves it at once, updates a preview and announces the result in a status line, and puts everything back if saving fails; without JavaScript the Save button sends the form. Migration `2026_12_10_public_officer_photo.php` adds `users.photo_public`.
 - **Tests:** `OfficerPhotoTest` (2 tests); `DemoDataTest` checks the covers and their removal.
+
+## Why join AGILE on the home page (Dec 10, 2026)
+
+A new home page section, between the Numbers and How to join, that tells a visitor what membership gives them.
+
+- **Benefits:** three to six tiles, edited in Administration → Settings → Landing page ("Why join AGILE", one line each as Title | Description). The default wording names only what AGILE or this system really gives: tutorials and workshops (Academics and Training), committee work, officer positions, the digital ID and Certificate of Membership that anyone can check, help from the MSW committee, and other BSIT students.
+- **IT skills you can build:** a comma-separated list in the same Settings group, shown as small labels.
+- **Recent seminars and events:** the three latest published events whose date has passed, with their cover photo and a link to All past events. They come from the database, so the list is empty (and hidden) until events have taken place. No attendance or "success" figure is shown, because none is recorded.
+- **Shown by default:** "Sections to show" has a new tick box. A list saved before this section existed still shows it; once an Admin saves the list again, an unticked section stays hidden (`landing.known_sections`).
+- The tiles reuse the committee tile style and spotlight; the section fades in like the others and stays still for reduced motion. The decorative numbers have empty alt text, so a screen reader reads the list's own numbering once.
+- **Tests:** `LandingPageTest` (defaults, validation, saving, new-section handling, past events on the home page).
