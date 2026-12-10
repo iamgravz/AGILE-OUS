@@ -18,6 +18,7 @@ final class LandingService
         'hero' => 'Hero',
         'numbers' => 'Numbers',
         'committees' => 'What AGILE does',
+        'benefits' => 'Why join AGILE',
         'join' => 'How to join',
         'positions' => 'Open positions and upcoming events',
         'notices' => 'Latest announcements',
@@ -26,6 +27,8 @@ final class LandingService
     ];
     // Committees moved to the nav bar (About, "Our committees"); Settings can still show them here.
     public const OFF_BY_DEFAULT = ['gallery', 'committees'];
+    // The sections Settings knew before Why join AGILE was added. A list saved then shows a newer section until an Admin saves again.
+    private const SECTIONS_BEFORE_BENEFITS = ['hero', 'numbers', 'committees', 'join', 'positions', 'notices', 'cta', 'gallery'];
 
     // The photos behind the hero, one per Settings slot. An empty slot uses its campus photo; slot 4 has none.
     public const HERO_PHOTOS = [
@@ -49,9 +52,22 @@ final class LandingService
         . 'Register your account | Once approved, register with your student number. The MSW Committee Head then approves your account.';
     public const JOIN_STEP_COUNT = 4;
 
+    // Each benefit names something AGILE or this system really gives a member. Settings can change the wording.
+    public const DEFAULT_BENEFITS = "Learn beyond class | Tutorials, review sessions and workshops from the Academics and Training committee.\n"
+        . "Build real experience | Serve in a committee: events, research, creatives, finance, logistics or student welfare.\n"
+        . "Lead a team | Apply for an officer position when one opens, and run projects with other members.\n"
+        . "Get recognized | Every approved member gets a digital ID and a Certificate of Membership that anyone can check online.\n"
+        . "Find support | The Membership and Student Welfare committee answers concerns, even from students without an account.\n"
+        . 'Meet other IT learners | Study and work with BSIT students across the PUP Open University System.';
+    // Skills members practise in AGILE's tutorials, workshops and committee work. Settings can change the list.
+    public const DEFAULT_SKILLS = 'Web development, Programming, Databases, UI and UX design, Research writing, Graphic design, Public speaking, Project management, Leadership';
+    public const BENEFITS_MIN = 3;
+    public const BENEFITS_MAX = 6;
+
     private const LIST_ROWS = 3;
     private const NOTICES = 3;
     private const PHOTOS = 6;
+    private const PAST_EVENTS = 3;
 
     public function __construct(
         private readonly SettingRepository $settings = new SettingRepository(),
@@ -89,6 +105,9 @@ final class LandingService
             'vacancies' => array_slice($vacancies, 0, self::LIST_ROWS),
             'committees' => self::sourceCodeLast($committees),
             'joinSteps' => self::joinStepsFrom($this->joinStepsText()),
+            'benefits' => self::joinStepsFrom($this->text('landing.benefits', self::DEFAULT_BENEFITS)),
+            'skills' => self::taglinesFrom($this->text('landing.skills', self::DEFAULT_SKILLS)),
+            'pastEvents' => $this->posts->publishedList('event', '', 1, self::PAST_EVENTS, 'past')['data'],
             'events' => $events['data'],
             'notices' => $this->posts->latestNotices(self::NOTICES),
             'photos' => $this->photos(),
@@ -133,6 +152,11 @@ final class LandingService
             $list = array_diff($list, self::OFF_BY_DEFAULT);
         }
 
+        // A section added after the list was saved is shown, unless it is off by default.
+        $known = json_decode((string) $this->settings->value('landing.known_sections', ''), true);
+        $known = is_array($known) ? $known : self::SECTIONS_BEFORE_BENEFITS;
+        $list = array_merge($list, array_diff(array_keys(self::SECTIONS), $known, self::OFF_BY_DEFAULT));
+
         return array_values(array_intersect(array_keys(self::SECTIONS), $list));
     }
 
@@ -162,7 +186,7 @@ final class LandingService
     }
 
     /**
-     * One step per line, as "Title | Description".
+     * One step (or benefit) per line, as "Title | Description".
      *
      * @return list<array{title: string, text: string}>
      */

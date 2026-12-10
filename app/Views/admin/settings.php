@@ -58,10 +58,10 @@ use App\Services\SettingsService;
                     <p class="field__help"><?= e($help) ?></p>
                     <?php if ($error !== null) : ?><p class="field__error"><?= icon('alert') ?> <?= e($error) ?></p><?php endif; ?>
                 </div>
-            <?php elseif (in_array($field['type'], ['textarea', 'join_steps'], true)) : ?>
+            <?php elseif (in_array($field['type'], ['textarea', 'join_steps', 'benefits'], true)) : ?>
                 <div class="field <?= $error !== null ? 'field--error' : '' ?>">
                     <label class="field__label" for="<?= e($name) ?>"><?= e($field['label']) ?></label>
-                    <textarea class="textarea" id="<?= e($name) ?>" name="<?= e($name) ?>" rows="<?= $field['type'] === 'join_steps' ? '7' : '3' ?>"><?= e($value) ?></textarea>
+                    <textarea class="textarea" id="<?= e($name) ?>" name="<?= e($name) ?>" rows="<?= $field['type'] === 'textarea' ? '3' : '7' ?>"><?= e($value) ?></textarea>
                     <?php if ($help !== '') : ?><p class="field__help"><?= e($help) ?></p><?php endif; ?>
                     <?php if ($error !== null) : ?><p class="field__error"><?= icon('alert') ?> <?= e($error) ?></p><?php endif; ?>
                 </div>

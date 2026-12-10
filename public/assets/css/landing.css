@@ -249,6 +249,113 @@ html:not(.js) .hero--landing .glass-glows {
     }
 }
 
+/* ---------- Why join AGILE ---------- */
+
+.benefits {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: benefit;
+}
+
+.benefits .landing-tile {
+    counter-increment: benefit;
+}
+
+/* A small number in place of the committee initials. The empty alt text keeps screen readers from reading it twice: the list is numbered already. */
+.benefits .landing-tile h3::before {
+    content: counter(benefit, decimal-leading-zero);
+    content: counter(benefit, decimal-leading-zero) / "";
+    display: block;
+    margin-bottom: var(--space-2);
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+}
+
+.benefits__more {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+.benefits__label {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+}
+
+.benefits__more .home-columns__head .benefits__label {
+    margin: 0;
+}
+
+.benefits__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.benefits__skills li {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.875rem;
+}
+
+.benefits__events {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.benefits__events li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.benefits__events img {
+    flex: none;
+    width: 96px;
+    height: 54px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.benefits__events span {
+    display: grid;
+}
+
+.benefits__events a {
+    min-height: 1.5rem;
+    font-weight: 600;
+}
+
+.benefits__events small {
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 599px) {
+    .benefits {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .benefits {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .benefits__more {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
 /* ---------- How to join ---------- */
 
 .join-steps {

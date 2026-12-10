@@ -40,10 +40,16 @@ final class LandingPageTest extends TestCase
             $this->assertNotContains('gallery', (new LandingService())->shownSections());
             $this->assertContains('positions', (new LandingService())->shownSections());
 
+            $db->prepare('DELETE FROM settings WHERE setting_key = ?')->execute(['landing.known_sections']);
             $settings->execute(['landing.show_sections', '["hero","positions","intro","events","gallery","cta"]']);
-            $this->assertSame(['hero', 'positions', 'cta'], (new LandingService())->shownSections());
+            // Why join AGILE came after this list was saved, so it shows too.
+            $this->assertSame(['hero', 'benefits', 'positions', 'cta'], (new LandingService())->shownSections());
 
             $settings->execute(['landing.show_sections', '["hero","gallery"]']);
+            $this->assertSame(['hero', 'benefits', 'gallery'], (new LandingService())->shownSections());
+
+            // Once a list is saved knowing every section, a section left out stays hidden.
+            $settings->execute(['landing.known_sections', json_encode(array_keys(LandingService::SECTIONS))]);
             $this->assertSame(['hero', 'gallery'], (new LandingService())->shownSections());
         } finally {
             $db->rollBack();
@@ -128,6 +134,11 @@ final class LandingPageTest extends TestCase
         $steps = LandingService::joinStepsFrom(LandingService::DEFAULT_JOIN_STEPS);
         $this->assertCount(LandingService::JOIN_STEP_COUNT, $steps);
         $this->assertSame('Apply online', $steps[0]['title']);
+
+        $benefits = LandingService::joinStepsFrom(LandingService::DEFAULT_BENEFITS);
+        $this->assertGreaterThanOrEqual(LandingService::BENEFITS_MIN, count($benefits));
+        $this->assertLessThanOrEqual(LandingService::BENEFITS_MAX, count($benefits));
+        $this->assertContains('Web development', LandingService::taglinesFrom(LandingService::DEFAULT_SKILLS));
     }
 
     public function testSettingsRejectBadLandingValuesAndSaveGoodOnes(): void
@@ -141,7 +152,9 @@ final class LandingPageTest extends TestCase
             $service = new SettingsService();
             $input = $this->validSettings($service);
 
-            $errors = $service->save(['landing_taglines' => ' , ', 'landing_join_steps' => "Only one | step", 'landing_headline' => ''] + $input);
+            $errors = $service->save(['landing_taglines' => ' , ', 'landing_join_steps' => "Only one | step", 'landing_headline' => '', 'landing_benefits' => "A | a\nB | b", 'landing_skills' => ','] + $input);
+            $this->assertArrayHasKey('landing_benefits', $errors);
+            $this->assertArrayHasKey('landing_skills', $errors);
             $this->assertArrayHasKey('landing_taglines', $errors);
             $this->assertArrayHasKey('landing_join_steps', $errors);
             $this->assertArrayHasKey('landing_headline', $errors);
@@ -149,11 +162,14 @@ final class LandingPageTest extends TestCase
             $noText = (string) preg_replace('/^Apply online.*$/m', 'Apply online', LandingService::DEFAULT_JOIN_STEPS);
             $this->assertArrayHasKey('landing_join_steps', $service->save(['landing_join_steps' => $noText] + $input));
 
-            $saved = ['landing_headline' => 'New headline', 'landing_show_sections' => ['hero', 'join', 'not-a-section']] + $input;
+            $saved = ['landing_headline' => 'New headline', 'landing_show_sections' => ['hero', 'join', 'not-a-section'], 'landing_benefits' => "Learn | Workshops.\nServe | Committees.\nLead | Officer posts.", 'landing_skills' => 'PHP, SQL'] + $input;
             $this->assertSame([], $service->save($saved));
 
             $settings = new SettingRepository();
             $this->assertSame('New headline', $settings->value('landing.headline'));
+            $page = (new LandingService())->page();
+            $this->assertSame(['Learn', 'Serve', 'Lead'], array_column($page['benefits'], 'title'));
+            $this->assertSame(['PHP', 'SQL'], $page['skills']);
             $this->assertSame(['hero', 'join'], (new LandingService())->shownSections());
         } finally {
             $db->rollBack();
@@ -176,7 +192,11 @@ final class LandingPageTest extends TestCase
             $this->assertStringNotContainsString($gone, $body);
         }
 
-        $this->assertSame(5, substr_count($body, '<section'));
+        $this->assertSame(6, substr_count($body, '<section'));
+        // Why join AGILE uses the default wording until Settings changes it.
+        $this->assertStringContainsString('id="home-benefits"', $body);
+        $this->assertStringContainsString('Learn beyond class', $body);
+        $this->assertStringContainsString('IT skills you can build', $body);
 
         // Every count is in the HTML, so the page is complete without JavaScript.
         $db = TestServer::db();
@@ -187,6 +207,25 @@ final class LandingPageTest extends TestCase
 
         $code = (string) file_get_contents(dirname(__DIR__) . '/public/assets/js/landing.js') . file_get_contents(dirname(__DIR__) . '/public/assets/css/landing.css');
         $this->assertDoesNotMatchRegularExpression('/gsap|lottie|three\.js|jquery|\bAOS\b|https?:\/\//i', $code);
+    }
+
+    public function testWhyJoinListsEventsThatAlreadyTookPlace(): void
+    {
+        $db = TestServer::db();
+        $slug = 'past-seminar-' . bin2hex(random_bytes(4));
+        $db->prepare("INSERT INTO content_posts (type, title, slug, excerpt, body, event_start, venue_or_link, status, author_id, published_at)
+                      SELECT 'event', 'Past web security seminar', ?, 'x', '<p>x</p>', ?, 'Room 1', 'published', user_id, NOW() FROM users WHERE email = 'mswhead@agile.test'")
+            ->execute([$slug, date('Y-m-d H:i:s', time() - 86400 * 3)]);
+
+        try {
+            $body = (new TestServer())->get('/')['body'];
+
+            $this->assertStringContainsString('Recent seminars and events', $body);
+            $this->assertStringContainsString('/' . $slug . '"', $body);
+            $this->assertStringContainsString('Held ', $body);
+        } finally {
+            $db->prepare('DELETE FROM content_posts WHERE slug = ?')->execute([$slug]);
+        }
     }
 
     public function testHiddenSectionsLeaveThePageAndHidingTheHeroKeepsTheHeading(): void

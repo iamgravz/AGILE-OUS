@@ -12,6 +12,9 @@
  * @var list<array<string, mixed>> $vacancies
  * @var list<array<string, mixed>> $committees
  * @var list<array{title: string, text: string}> $joinSteps
+ * @var list<array{title: string, text: string}> $benefits
+ * @var list<string> $skills
+ * @var list<array<string, mixed>> $pastEvents
  * @var list<array<string, mixed>> $events
  * @var list<array<string, mixed>> $notices
  * @var list<array{url: string, title: string, width: int, height: int}> $photos
@@ -39,6 +42,9 @@ $heroSrc = $heroImage !== '' ? media_url($heroImage) : asset('img/logo-hero.webp
     <?php endif; ?>
     <?php if ($shows('committees') && $committees !== []) : ?>
         <?= $this->partial('portal/landing/committees', compact('committees')) ?>
+    <?php endif; ?>
+    <?php if ($shows('benefits') && $benefits !== []) : ?>
+        <?= $this->partial('portal/landing/benefits', compact('benefits', 'skills', 'pastEvents', 'canApply')) ?>
     <?php endif; ?>
     <?php if ($shows('join')) : ?>
         <?= $this->partial('portal/landing/join', compact('joinSteps')) ?>
