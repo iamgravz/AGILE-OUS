@@ -104,7 +104,7 @@ Job activity is logged to `storage/logs/jobs.log`.
 
 ## Encryption key
 
-Run `php jobs/generate_key.php` once and put the output in `ENCRYPTION_KEY` in `.env`. Keep a safe copy: encrypted welfare data cannot be read without this key.
+Run `php jobs/generate_key.php` once and put the output in `ENCRYPTION_KEY` in `.env`. Keep a safe copy: encrypted welfare data cannot be read without this key. Who holds each secret, how to back it up and change it, and what to do if one leaks: [docs/key-management.md](key-management.md).
 
 ## Going live
 

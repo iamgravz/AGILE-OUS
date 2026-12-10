@@ -8,7 +8,7 @@
 
 A backup holds the database only. Keep copies of these separately, or a restored system will be missing them:
 
-- **`.env`, above all `ENCRYPTION_KEY`.** Welfare text and attachments cannot be read without the same key.
+- **`.env`, above all `ENCRYPTION_KEY`.** Welfare text and attachments cannot be read without the same key. Where its backup copy is kept: [key-management.md](key-management.md).
 - **`storage/uploads`:** application documents, welfare attachments, eligibility files and photos.
 - **`storage/credentials`:** digital ID and certificate PDFs.
 
