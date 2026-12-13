@@ -59,6 +59,14 @@ jobs:
       - name: Tests (PHPUnit)
         run: composer test
 
+      # A real Chrome clicking through the site: keyboard, phone width, login with the emailed code, and the attacks.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: End-to-end tests (headless Chrome)
+        run: node tests/e2e/run.mjs
+
   deploy:
     name: Deploy to agileous.online
     needs: test

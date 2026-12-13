@@ -94,6 +94,14 @@ composer analyse
 
 This drops and rebuilds its own databases, `agile_ams_test` and `agile_ams_test_http_test`, and uses a temporary folder for files, so your data and `storage/` are not touched. It sends no email. `docs/test-cases.md` lists every test case, with manual steps for the ones a person has to check.
 
+End-to-end tests in a real browser (needs Node 22 or newer and Chrome; set `CHROME_PATH` if Chrome is somewhere unusual):
+
+```
+composer e2e
+```
+
+Headless Chrome clicks and types through the site against its own database, `agile_ams_e2e_test`: page structure for screen readers, the keyboard, a 360 px phone screen, logging in with the emailed code, registering for an event, and the CSRF, XSS, CSP and access-control checks. `node tests/e2e/run.mjs keyboard` runs only the tests whose name contains "keyboard". See [docs/end-to-end-tests.md](docs/end-to-end-tests.md).
+
 ## Email and background jobs
 
 Modules queue email through `NotificationService`, and `jobs/send_email_queue.php` sends it. Schedule that job every 5 minutes with Cron or Windows Task Scheduler.

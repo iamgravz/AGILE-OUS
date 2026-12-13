@@ -1945,3 +1945,11 @@ From an outside review of the code (`docs/security-review.md`, Follow-up review)
 - **Email when a browser is trusted:** `NEW_BROWSER_TRUSTED` (email and bell) names the browser and the time, links to the list, and says what to do if it was not them. It cannot be turned off in notification preferences. If it cannot be queued, sign-in still finishes and the reason goes to the error log.
 - **Not done (future plans):** asking for the code again before the most sensitive actions, and passkeys as an alternative to the emailed code.
 - **Tests:** `TrustedBrowsersTest` (5 tests).
+
+## End-to-end tests in a real browser (Dec 14, 2026)
+
+- **What:** `tests/e2e/run.mjs` drives headless Chrome through the site against its own database, `agile_ams_e2e_test`. It covers 14 tests: page structure for screen readers, the skip link and focus outlines, a 360 px phone screen, a wrong password, an officer's emailed code, event registration and cancelling through the confirm dialog, access control, XSS in search, the CSP blocking an injected script, CSRF, logging out, and the site without JavaScript.
+- **How:** no npm packages. The runner speaks Chrome's DevTools protocol, and `tests/e2e/helper.php` reads the queued sign-in code and the registration row. A failed test saves a screenshot.
+- **Run:** `composer e2e`. It also runs in GitHub Actions after PHPUnit, so a push to main is deployed only when it passes.
+- **Checked:** with the skip link removed from the public layout, the keyboard test failed and saved a screenshot. The file was then restored.
+- **Docs:** [end-to-end-tests.md](end-to-end-tests.md).
