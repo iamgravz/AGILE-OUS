@@ -51,7 +51,7 @@ In hPanel, open **Advanced › Cron Jobs**, choose **Custom**, set every field t
 
 `App\Services\JobScheduler` decides what is due: a job runs when it has not started since its latest scheduled time (the table above, Asia/Manila time), so a missed check is made up at the next one. A job already running elsewhere is skipped. The first run after setup runs every job once.
 
-`backup_database.php` writes the backup with PHP when `proc_open` is blocked: `DROP` and `CREATE` for every table and its rows as `INSERT`s, generated columns left out, in the same `agile_{date}.sql.gz` file. It restores the same way ([restore.md](restore.md)).
+`backup_database.php` writes the backup with PHP when `proc_open` is blocked: `DROP` and `CREATE` for every table and its rows as `INSERT`s, generated columns left out, in the same `agile_{date}.sql.gz` file. Every table is read from one snapshot (`START TRANSACTION WITH CONSISTENT SNAPSHOT`), so a change saved during the backup is in all of it or in none. It restores the same way ([restore.md](restore.md)).
 
 ## Linux hosting: crontab
 
