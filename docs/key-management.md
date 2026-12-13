@@ -8,7 +8,7 @@ Never put a secret in git, a chat, an email, a screenshot or a document other th
 
 | Secret | Protects | Kept in | Can be changed |
 |---|---|---|---|
-| `ENCRYPTION_KEY` | Welfare cases, notes, referrals, follow-ups, resolutions, attachments and guest details (AES-256-GCM, see [database.md](database.md)) | `.env` on the server | Not yet: see [Not done yet](#not-done-yet) |
+| `ENCRYPTION_KEY` | Welfare cases, notes, referrals, follow-ups, resolutions, attachments and guest details (AES-256-GCM, see [database.md](database.md)); also keys the hashes of six-digit codes | `.env` on the server | Not yet: see [Not done yet](#not-done-yet) |
 | `DB_PASS` | The MySQL database | `.env` on the server; hPanel → Databases | Yes, any time |
 | `SMTP_PASS` | Sending email: a Google app password for the organization's Gmail account | `.env` on the server; Google account → Security → App passwords | Yes, any time |
 | Deploy key (`github-actions-deploy`) | GitHub Actions signing in to the server to deploy | Private half: GitHub → Settings → Secrets → `DEPLOY_SSH_KEY`. Public half: `~/.ssh/authorized_keys` on the server | Yes, any time |
@@ -40,7 +40,7 @@ These are made by the system and never need handling by a person. Each is random
 
 - On the server, `.env` is in `~/agile`, outside the web root, with permission `600` (only the account owner can read it). A browser request for `/.env` gets 403.
 - `jobs/preflight.php` checks on every deployment that `ENCRYPTION_KEY` is set; the deployment's `rsync` never overwrites `.env`.
-- The encryption key is used in two separate ways: directly for AES-256-GCM, with a new random IV for every value, and through HMAC as a derived key for the guest email blind index. A leaked database alone cannot be decrypted or matched against a list of emails.
+- The encryption key is used in three separate ways: directly for AES-256-GCM, with a new random IV for every value; through HMAC as a derived key for the guest email blind index; and through HMAC as another derived key for the six-digit sign-in and email codes. A leaked database alone cannot be decrypted, matched against a list of emails, or used to work out a code waiting to be used.
 
 ## Who holds them
 

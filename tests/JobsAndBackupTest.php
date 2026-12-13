@@ -68,6 +68,26 @@ final class JobsAndBackupTest extends TestCase
         $this->assertSame($result['file'], (new BackupService($this->directory))->latest()['file']);
     }
 
+    public function testAPhpBackupReadsOneSnapshotAndLeavesACallersTransactionOpen(): void
+    {
+        $db = Database::connection();
+
+        (new BackupService($this->directory, null, true))->run();
+        $this->assertFalse($db->inTransaction(), 'The snapshot is closed after the backup.');
+
+        $db->beginTransaction();
+
+        try {
+            (new BackupService($this->directory, null, true))->run();
+            $this->assertTrue($db->inTransaction(), 'A transaction already open is not committed by the backup.');
+        } finally {
+            $db->rollBack();
+        }
+
+        $source = (string) file_get_contents(dirname(__DIR__) . '/app/Services/BackupService.php');
+        $this->assertStringContainsString('START TRANSACTION WITH CONSISTENT SNAPSHOT', $source);
+    }
+
     public function testABackupWrittenByPhpRestoresTheSameData(): void
     {
         // Hostinger cannot start mysqldump, so the backup is written by PHP over the app's connection.

@@ -63,7 +63,7 @@ final class LoginCodeService
             $this->codes->retireAll($userId);
             $id = $this->codes->insert([
                 'user_id' => $userId,
-                'code_hash' => self::hash($code),
+                'code_hash' => EncryptionService::codeHash($code),
                 'expires_at' => date('Y-m-d H:i:s', time() + self::EXPIRY_MINUTES * 60),
             ]);
             // Email only: the bell is not reachable before the sign-in finishes.
@@ -90,7 +90,7 @@ final class LoginCodeService
 
             $id = (int) $row['code_id'];
 
-            if (preg_match('/^\d{6}$/', $code) !== 1 || !hash_equals($row['code_hash'], self::hash($code))) {
+            if (preg_match('/^\d{6}$/', $code) !== 1 || !hash_equals($row['code_hash'], EncryptionService::codeHash($code))) {
                 $attempts = (int) $row['attempts'] + 1;
                 $this->codes->update($id, ['attempts' => $attempts]);
                 AuditService::log('login.code_failed', 'user', $userId, ['code_id' => $id, 'attempt' => $attempts]);
@@ -161,6 +161,7 @@ final class LoginCodeService
         return mb_substr($name, 0, 1) . str_repeat('*', max(3, mb_strlen($name) - 1)) . '@' . $domain;
     }
 
+    /** For the 32-byte device token, which is too long to guess, so a plain SHA-256 is enough. Codes use EncryptionService::codeHash. */
     private static function hash(string $value): string
     {
         return hash('sha256', $value);

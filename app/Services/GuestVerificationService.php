@@ -35,7 +35,7 @@ final class GuestVerificationService
 
     public static function hash(string $code): string
     {
-        return hash('sha256', $code);
+        return EncryptionService::codeHash($code);
     }
 
     /**

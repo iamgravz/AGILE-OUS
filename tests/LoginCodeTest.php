@@ -52,7 +52,8 @@ final class LoginCodeTest extends TestCase
         $code = TestServer::lastLoginCode(self::STAFF);
         $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
         $stored = TestServer::db()->query("SELECT c.code_hash FROM login_codes c JOIN users u ON u.user_id = c.user_id WHERE u.email = '" . self::STAFF . "' ORDER BY c.code_id DESC LIMIT 1")->fetchColumn();
-        $this->assertSame(hash('sha256', $code), $stored, 'Only the hash is kept.');
+        $this->assertSame(\App\Services\EncryptionService::codeHash($code), $stored, 'Only the keyed hash is kept.');
+        $this->assertNotSame(hash('sha256', $code), $stored, 'A plain SHA-256 of six digits could be reversed.');
 
         $done = $browser->post('/login/code', ['code' => $code]);
         $this->assertStringEndsWith('/dashboard', $done['location']);

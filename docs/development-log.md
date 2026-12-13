@@ -1928,3 +1928,12 @@ A new home page section, between the Numbers and How to join, that tells a visit
 - **Shown by default:** "Sections to show" has a new tick box. A list saved before this section existed still shows it; once an Admin saves the list again, an unticked section stays hidden (`landing.known_sections`).
 - The tiles reuse the committee tile style and spotlight; the section fades in like the others and stays still for reduced motion. The decorative numbers have empty alt text, so a screen reader reads the list's own numbering once.
 - **Tests:** `LandingPageTest` (defaults, validation, saving, new-section handling, past events on the home page).
+
+## Keyed code hashes and a consistent PHP backup (Dec 13, 2026)
+
+From an outside review of the code (`docs/security-review.md`, Follow-up review).
+
+- **Six-digit codes:** the sign-in code and the guest email codes are stored as an HMAC with a key derived from `ENCRYPTION_KEY` (`EncryptionService::codeHash`), not a plain SHA-256 that trying all million codes would reverse. Codes sent before the deployment stop working; a new one can be requested. Reset links and trusted-device tokens stay SHA-256, because 32 random bytes cannot be guessed.
+- **Backups written by PHP** (Hostinger) read every table from one snapshot, like `mysqldump --single-transaction`, so related rows always match. Inside a transaction that is already open, the backup uses it and does not commit it.
+- **Docs:** the `.htaccess` check (H-01) was run on the live site; `key-management.md` lists the new use of `ENCRYPTION_KEY`.
+- **Tests:** `LoginCodeTest` checks the keyed hash; `JobsAndBackupTest` checks the snapshot and an open transaction.
