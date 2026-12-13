@@ -72,6 +72,8 @@ An outside review of the code raised these. Fixed now:
 | Six-digit codes (sign-in, and the guest email codes) were stored as a plain SHA-256. Trying all million codes reverses that, so a leaked database would show codes still waiting to be used. | Stored as an HMAC with a key derived from `ENCRYPTION_KEY` (`EncryptionService::codeHash`). A code sent before the change no longer works; the person asks for a new one. Long random tokens (reset links, trusted devices) keep SHA-256: they cannot be guessed. |
 | The PHP backup, the one Hostinger uses, read the tables one after another. A change saved during the backup could be in one table and not in a related one. | The backup reads every table from one snapshot (`START TRANSACTION WITH CONSISTENT SNAPSHOT`), as `mysqldump --single-transaction` does. |
 
+Added from the same review: **Trusted browsers** on My account (the Password and browsers tab). Each browser that skips the code is listed with when it was trusted, last used and until when, and can be removed one at a time (only by its owner: the id is checked against the person signed in) or all at once. Trusting a new browser emails the owner and adds a bell notice (`NEW_BROWSER_TRUSTED`), which notification preferences cannot turn off. Removals are in the audit log (`login.device_removed`, `login.devices_forgotten`).
+
 Known, not fixed yet: backups are compressed but not encrypted (encrypted welfare text stays encrypted inside them, other personal details do not); `ENCRYPTION_KEY` cannot be rotated (`docs/key-management.md`); a spreadsheet from before Nov 23 (`attendance/Attendance_2026-11-05.xlsx`) is no longer in the files but is still in the private repository's history.
 
 ## Production checklist

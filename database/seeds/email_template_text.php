@@ -79,6 +79,10 @@ return [
         'Your AGILE sign-in code',
         $body('Someone signed in to your AGILE account with your password. To finish signing in, enter the code below within 10 minutes.', ['Sign-in code' => '{code}'], null, 'If this was not you, do not share this code. Change your password from Forgot password, and tell the Administrator.'),
     ],
+    'NEW_BROWSER_TRUSTED' => [
+        'A new browser can sign in to your AGILE account',
+        $body('You entered your sign-in code and chose to trust this browser, so it will not ask for a code for {days} days.', ['Browser' => '{browser}', 'When' => '{when}'], ['Review my browsers'], 'If this was not you, remove the browser from My account, then change your password: someone has your password and can read your email.'),
+    ],
     'MEMBER_REGISTRATION_REMINDER' => [
         'Create your AGILE account',
         $body('Your AGILE membership was approved. Please create your AGILE account with the button below. If the button no longer works, go to {register_url} and enter your PUP student number, and we will email you a code.', ['Member number' => '{member_no}', 'PUP student number' => '{student_no}'], ['Create my account']),

@@ -121,9 +121,79 @@ final class LoginCodeService
             'user_agent' => mb_substr($userAgent, 0, 255),
             'expires_at' => date('Y-m-d H:i:s', time() + self::TRUST_DAYS * 86400),
         ]);
-        AuditService::log('login.device_trusted', 'user', $userId, ['days' => self::TRUST_DAYS]);
+        $browser = self::describeBrowser($userAgent);
+        AuditService::log('login.device_trusted', 'user', $userId, ['days' => self::TRUST_DAYS, 'browser' => $browser]);
+
+        // A new trusted browser is worth knowing about: if it was not them, someone has their password and their email.
+        // The notice never stops the sign-in: if it cannot be queued, the reason goes to the error log.
+        try {
+            $this->notifications->notify($userId, 'NEW_BROWSER_TRUSTED', [
+                'browser' => $browser,
+                'when' => date('F j, Y, g:i A'),
+                'days' => self::TRUST_DAYS,
+                'link' => '/account#trusted-browsers',
+            ], '/account#trusted-browsers');
+        } catch (\Throwable $exception) {
+            error_log('NEW_BROWSER_TRUSTED notice not queued: ' . $exception->getMessage());
+        }
 
         return $token;
+    }
+
+    /**
+     * The browsers that skip the code, for My account. "current" marks the one this request came from.
+     *
+     * @return list<array{id: int, browser: string, created_at: string, last_used_at: ?string, expires_at: string, current: bool}>
+     */
+    public function devicesFor(int $userId, ?string $currentToken): array
+    {
+        $currentHash = $currentToken !== null && preg_match('/^[a-f0-9]{64}$/', $currentToken) === 1 ? self::hash($currentToken) : null;
+
+        return array_map(static fn (array $device): array => [
+            'id' => (int) $device['device_id'],
+            'browser' => self::describeBrowser((string) $device['user_agent']),
+            'created_at' => (string) $device['created_at'],
+            'last_used_at' => $device['last_used_at'] === null ? null : (string) $device['last_used_at'],
+            'expires_at' => (string) $device['expires_at'],
+            'current' => $currentHash !== null && hash_equals((string) $device['token_hash'], $currentHash),
+        ], $this->devices->activeFor($userId));
+    }
+
+    /** That browser asks for a code again at its next sign-in. */
+    public function forgetDevice(int $userId, int $deviceId): bool
+    {
+        $forgotten = $this->devices->forgetOne($userId, $deviceId);
+
+        if ($forgotten) {
+            AuditService::log('login.device_removed', 'user', $userId, ['device_id' => $deviceId]);
+        }
+
+        return $forgotten;
+    }
+
+    /** "Chrome on Windows": enough to recognise a browser, from its user agent. */
+    public static function describeBrowser(string $userAgent): string
+    {
+        $browser = match (true) {
+            str_contains($userAgent, 'Edg/') => 'Edge',
+            str_contains($userAgent, 'OPR/') || str_contains($userAgent, 'Opera') => 'Opera',
+            str_contains($userAgent, 'SamsungBrowser') => 'Samsung Internet',
+            str_contains($userAgent, 'Firefox/') || str_contains($userAgent, 'FxiOS') => 'Firefox',
+            str_contains($userAgent, 'Chrome/') || str_contains($userAgent, 'CriOS') => 'Chrome',
+            str_contains($userAgent, 'Safari/') => 'Safari',
+            default => 'A browser',
+        };
+        $system = match (true) {
+            str_contains($userAgent, 'Android') => 'Android',
+            str_contains($userAgent, 'iPhone') || str_contains($userAgent, 'iPad') => 'iPhone or iPad',
+            str_contains($userAgent, 'Windows') => 'Windows',
+            str_contains($userAgent, 'Mac OS X') || str_contains($userAgent, 'Macintosh') => 'Mac',
+            str_contains($userAgent, 'CrOS') => 'Chromebook',
+            str_contains($userAgent, 'Linux') => 'Linux',
+            default => '',
+        };
+
+        return $system === '' ? $browser : "{$browser} on {$system}";
     }
 
     public function isTrusted(int $userId, ?string $token): bool
@@ -143,7 +213,7 @@ final class LoginCodeService
         return true;
     }
 
-    /** After a new password, every browser asks for a code again. */
+    /** After a new password, or Remove all on My account, every browser asks for a code again. */
     public function forgetDevices(int $userId): void
     {
         $forgotten = $this->devices->forgetAll($userId);

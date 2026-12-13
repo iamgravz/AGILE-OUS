@@ -298,6 +298,8 @@ return static function (Router $router): void {
         $router->post('/account/photo', 'AccountController@updatePhoto', 'account.photo');
         $router->post('/account/photo/public', 'AccountController@updatePhotoVisibility', 'account.photo_public');
         $router->post('/account/password', 'AccountController@changePassword', 'account.password');
+        $router->post('/account/browsers/{id}/remove', 'AccountController@removeBrowser', 'account.browser.remove');
+        $router->post('/account/browsers/remove-all', 'AccountController@removeAllBrowsers', 'account.browsers.remove_all');
         $router->get('/files/credential/{id}/pdf', 'FileController@credentialPdf', 'files.credential_pdf');
         $router->get('/files/{type}/{id}', 'FileController@show', 'files.show');
         $router->get('/my-submissions', 'MySubmissionsController@index', 'my_submissions');
