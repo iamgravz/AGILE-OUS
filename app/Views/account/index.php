@@ -5,11 +5,14 @@
  * @var array<string, mixed>|null $membership
  * @var array<string, array<string, bool>> $notificationChoices category => channel => on
  * @var bool $listedOfficer the About page lists this person, so they may show their photo there
+ * @var list<array{id: int, browser: string, created_at: string, last_used_at: ?string, expires_at: string, current: bool}> $browsers
+ * @var bool $usesLoginCode this account enters an emailed code at sign-in, so it can trust browsers
  */
+$showBrowsers = $usesLoginCode || $browsers !== [];
 // One subject per tab. A member opens on their ID and certificate; anyone else on their profile.
 $tabs = array_merge(
     $membership === null ? [] : ['credentials' => 'ID and certificate'],
-    ['profile' => 'Profile', 'notifications' => 'Notifications', 'password' => 'Password'],
+    ['profile' => 'Profile', 'notifications' => 'Notifications', 'password' => $showBrowsers ? 'Password and browsers' : 'Password'],
     $membership === null ? [] : ['history' => 'Membership history', 'applications' => 'Applications'],
 );
 $firstTab = array_key_first($tabs);
@@ -183,6 +186,44 @@ $member = $membership['member'] ?? null;
             </form>
         </div>
     </section>
+    <?php if ($showBrowsers) : ?>
+    <section class="card account-narrow" aria-labelledby="trusted-browsers-title" id="trusted-browsers">
+        <div class="card__header"><h2 class="card__title" id="trusted-browsers-title">Trusted browsers</h2></div>
+        <div class="card__body">
+            <p class="field__help">These browsers sign in with your password alone, without the emailed code, until the date shown. We email you each time a new one is added. Remove any you do not recognise, then change your password.</p>
+            <?php if ($browsers === []) : ?>
+                <p>No browser is trusted. Every sign-in asks for a code. To trust one, tick "Trust this browser" when you enter the code.</p>
+            <?php else : ?>
+                <div class="table-wrap">
+                    <table class="table table--stack">
+                        <caption class="sr-only">Trusted browsers</caption>
+                        <thead><tr><th scope="col">Browser</th><th scope="col">Trusted on</th><th scope="col">Last used</th><th scope="col">Trusted until</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+                        <tbody>
+                            <?php foreach ($browsers as $browser) : ?>
+                                <tr>
+                                    <td data-label="Browser"><strong><?= e($browser['browser']) ?></strong><?php if ($browser['current']) : ?> <span class="badge badge--info">This browser</span><?php endif; ?></td>
+                                    <td data-label="Trusted on"><?= e(date_ph($browser['created_at'])) ?></td>
+                                    <td data-label="Last used"><?= e($browser['last_used_at'] === null ? 'Not yet' : date_ph($browser['last_used_at'])) ?></td>
+                                    <td data-label="Trusted until"><?= e(date_ph($browser['expires_at'])) ?></td>
+                                    <td data-label="Action">
+                                        <form method="post" action="<?= e(route('account.browser.remove', ['id' => $browser['id']])) ?>" data-confirm="It will ask for a sign-in code at its next sign-in." data-confirm-title="Remove <?= e($browser['browser']) ?>?" data-confirm-action="Remove browser">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn btn--secondary btn--sm" aria-label="Remove <?= e($browser['browser']) ?><?= $browser['current'] ? ' (this browser)' : '' ?>, trusted on <?= e(date_ph($browser['created_at'])) ?>">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <form method="post" action="<?= e(route('account.browsers.remove_all')) ?>" data-confirm="Every browser, this one too, will ask for a sign-in code at its next sign-in. You stay signed in now." data-confirm-title="Remove all trusted browsers?" data-confirm-action="Remove all">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn--secondary">Remove all trusted browsers</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php endif; ?>
         </div>
         <?php if ($membership !== null) : ?>
             <div class="tabs__panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>

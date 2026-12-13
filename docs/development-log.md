@@ -1937,3 +1937,11 @@ From an outside review of the code (`docs/security-review.md`, Follow-up review)
 - **Backups written by PHP** (Hostinger) read every table from one snapshot, like `mysqldump --single-transaction`, so related rows always match. Inside a transaction that is already open, the backup uses it and does not commit it.
 - **Docs:** the `.htaccess` check (H-01) was run on the live site; `key-management.md` lists the new use of `ENCRYPTION_KEY`.
 - **Tests:** `LoginCodeTest` checks the keyed hash; `JobsAndBackupTest` checks the snapshot and an open transaction.
+
+## Trusted browsers on My account (Dec 13, 2026)
+
+- **The list:** My account → Password and browsers → Trusted browsers shows every browser that signs in without the emailed code: the browser and system read from its user agent ("Chrome on Windows"), when it was trusted, when it was last used and until when. The browser in use is marked "This browser". Shown to accounts that use the sign-in code, or that still have a trusted browser.
+- **Remove and Remove all:** each asks for confirmation. A removed browser asks for the code at its next sign-in; the person stays signed in now. A browser can only be removed by its owner (`TrustedDeviceRepository::forgetOne` checks the user). Both are in the audit log.
+- **Email when a browser is trusted:** `NEW_BROWSER_TRUSTED` (email and bell) names the browser and the time, links to the list, and says what to do if it was not them. It cannot be turned off in notification preferences. If it cannot be queued, sign-in still finishes and the reason goes to the error log.
+- **Not done (future plans):** asking for the code again before the most sensitive actions, and passkeys as an alternative to the emailed code.
+- **Tests:** `TrustedBrowsersTest` (5 tests).

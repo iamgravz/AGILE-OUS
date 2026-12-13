@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
 use App\Services\FileRejectedException;
+use App\Services\LoginCodeService;
 use App\Services\MemberRecordsService;
 use App\Services\OfficerPhotoService;
 use App\Services\ProfileService;
@@ -28,6 +29,8 @@ final class AccountController
             'credentialRequests' => (new \App\Services\CredentialRequestService())->mine(),
             'notificationChoices' => (new \App\Services\NotificationPreferenceService())->forUser((int) current_user_id()),
             'listedOfficer' => (new OfficerPhotoService())->isListed((int) current_user_id()),
+            'browsers' => (new LoginCodeService())->devicesFor((int) current_user_id(), $request->cookie(LoginCodeService::DEVICE_COOKIE)),
+            'usesLoginCode' => LoginCodeService::requiredFor((string) (current_user()['role_slug'] ?? '')),
             'breadcrumbs' => [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'My Account']],
         ], 'layouts/dashboard'));
     }
@@ -121,6 +124,26 @@ final class AccountController
         flash('success', 'Your password has been changed.');
 
         return redirect(route('account'));
+    }
+
+    /** One trusted browser asks for a code again. Only the person's own browsers can be removed. */
+    public function removeBrowser(Request $request, string $id): Response
+    {
+        if ((new LoginCodeService())->forgetDevice((int) current_user_id(), (int) $id)) {
+            flash('success', 'That browser was removed. It will ask for a sign-in code next time.');
+        } else {
+            flash('warning', 'That browser was already removed.');
+        }
+
+        return redirect(route('account') . '#trusted-browsers');
+    }
+
+    public function removeAllBrowsers(Request $request): Response
+    {
+        (new LoginCodeService())->forgetDevices((int) current_user_id());
+        flash('success', 'Every trusted browser was removed. Each one, this one too, will ask for a sign-in code next time.');
+
+        return redirect(route('account') . '#trusted-browsers');
     }
 
     /**
