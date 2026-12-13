@@ -20,7 +20,11 @@
             "Composer\\Config::disableProcessTimeout",
             "@php vendor/phpunit/phpunit/phpunit"
         ],
-        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G"
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "e2e": [
+            "Composer\\Config::disableProcessTimeout",
+            "node tests/e2e/run.mjs"
+        ]
     },
     "autoload": {
         "psr-4": {
