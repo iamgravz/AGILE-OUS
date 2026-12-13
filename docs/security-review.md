@@ -10,7 +10,7 @@ Severity: **High** = could expose confidential data or accounts as things stand 
 
 | ID | Severity | Location | Issue | Fix | Status |
 |---|---|---|---|---|---|
-| H-01 | High | Project root (no `.htaccess`); `docs/scheduling.md:67` and `README.md:50` use `C:\xampp\htdocs\agile` | XAMPP's default site serves everything in `htdocs`, even with the virtual host in the README. `http://localhost/agile/.env` would give out `ENCRYPTION_KEY` and the SMTP password, and `storage/` would give out backups and uploads. | New root `.htaccess` denies everything. `public/.htaccess` opens that one folder. | Fixed. **Not tested on Apache** (see Testing) |
+| H-01 | High | Project root (no `.htaccess`); `docs/scheduling.md:67` and `README.md:50` use `C:\xampp\htdocs\agile` | XAMPP's default site serves everything in `htdocs`, even with the virtual host in the README. `http://localhost/agile/.env` would give out `ENCRYPTION_KEY` and the SMTP password, and `storage/` would give out backups and uploads. | New root `.htaccess` denies everything. `public/.htaccess` opens that one folder. | Fixed. Checked on the live site, Dec 13, 2026 (see Testing) |
 | M-01 | Medium | `app/Middleware/AuthMiddleware.php` | Idle timeout and account status were only checked on routes with a login check. Public routes such as `/apply/{id}/step/{step}` also act for the logged-in user, so an idle or disabled session could still read and edit that person's applications. | New `app/Services/SessionGuard.php` runs on every request from `public/index.php`. | Fixed |
 | M-02 | Medium | `app/Services/AuthService.php`, `ProfileService.php` | Changing, resetting or force-resetting a password left other logins running, so Force password reset did not remove someone who had taken over an account. | The session keeps a fingerprint of the password hash, and `SessionGuard` ends it when the hash changes. The login that changed the password continues. | Fixed |
 | M-03 | Medium | `app/Services/WelfareService.php`, `referrals.referred_to`, `welfare_attachments.original_name` | Two welfare fields were plain text, against §11. A file name is written by the person with the concern and can state it, and a referral can name a person. | Both are now encrypted. `database/migrations/2026_11_01_encrypt_welfare_names.php` encrypts existing rows and is safe to run again. | Fixed |
@@ -61,7 +61,18 @@ A lead that turned out fine: notifications do not poll the server, so they canno
 | Route rules, session rules, login limit, seeded login, encryption, migration | `tests/SecurityReviewTest.php` | Pass |
 | Other logins ending, disabled accounts on public routes, headers, encrypted file names | HTTP suite | Pass |
 | Error page with the database down | Three `APP_ENV` and `APP_DEBUG` combinations | Pass |
-| H-01 `.htaccess` | **Not run.** This computer's Laragon has no Apache program. Check it on your XAMPP (below). | Open test |
+| H-01 `.htaccess` | On the live site (LiteSpeed, Dec 13, 2026): `/.env` and `/../.env` give 403; `/storage/backups/`, `/composer.json` and `/app/helpers.php` give 404. Not run on a local XAMPP. | Pass on live |
+
+## Follow-up review (Dec 13, 2026)
+
+An outside review of the code raised these. Fixed now:
+
+| Finding | Change |
+|---|---|
+| Six-digit codes (sign-in, and the guest email codes) were stored as a plain SHA-256. Trying all million codes reverses that, so a leaked database would show codes still waiting to be used. | Stored as an HMAC with a key derived from `ENCRYPTION_KEY` (`EncryptionService::codeHash`). A code sent before the change no longer works; the person asks for a new one. Long random tokens (reset links, trusted devices) keep SHA-256: they cannot be guessed. |
+| The PHP backup, the one Hostinger uses, read the tables one after another. A change saved during the backup could be in one table and not in a related one. | The backup reads every table from one snapshot (`START TRANSACTION WITH CONSISTENT SNAPSHOT`), as `mysqldump --single-transaction` does. |
+
+Known, not fixed yet: backups are compressed but not encrypted (encrypted welfare text stays encrypted inside them, other personal details do not); `ENCRYPTION_KEY` cannot be rotated (`docs/key-management.md`); a spreadsheet from before Nov 23 (`attendance/Attendance_2026-11-05.xlsx`) is no longer in the files but is still in the private repository's history.
 
 ## Production checklist
 

@@ -153,6 +153,16 @@ final class BackupService
             throw new RuntimeException('Could not write the backup file.');
         }
 
+        // One snapshot for every table, as mysqldump --single-transaction does: a change saved while the backup runs
+        // is either in all of it or in none, so related rows always match. Inside a caller's transaction the snapshot
+        // is already there, and starting another would commit theirs.
+        $snapshot = !$pdo->inTransaction();
+
+        if ($snapshot) {
+            $pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            $pdo->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
+        }
+
         try {
             gzwrite($gzip, '-- AGILE database backup, written by PHP, ' . date('Y-m-d H:i:s') . "\n"
                 . "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\nSET UNIQUE_CHECKS=0;\n\n");
@@ -191,6 +201,10 @@ final class BackupService
             gzwrite($gzip, "SET UNIQUE_CHECKS=1;\nSET FOREIGN_KEY_CHECKS=1;\n-- Dump completed " . date('Y-m-d H:i:s') . "\n");
         } finally {
             gzclose($gzip);
+
+            if ($snapshot) {
+                $pdo->exec('COMMIT');
+            }
         }
     }
 

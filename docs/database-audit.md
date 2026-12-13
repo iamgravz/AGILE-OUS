@@ -112,7 +112,7 @@ Your live database in Laragon was not touched.
 - **Unique business codes**: tracking codes, case codes, member numbers, serials, QR tokens, slugs, one evaluation per evaluator, one screening per officer per term.
 - **CHECK constraints** for HR request and vacancy slots, and "an application has exactly one owner" (applicant or member). Verified: an ownerless application is rejected (T6).
 - **Confidential welfare data is encrypted** in the application before saving (subject, description, notes, remarks, resolution, attachment names, referral targets).
-- **Secrets are never stored in plain text**: password hashes, SHA-256 token and code hashes.
+- **Secrets are never stored in plain text**: password hashes, SHA-256 token hashes, and keyed (HMAC) hashes for six-digit codes.
 - **Full history**: application status history, membership status history, welfare case history, insert-only audit log.
 - **Tooling**: one-command setup, idempotent migrations, seeders, a printed role × permission report, daily backup job.
 
