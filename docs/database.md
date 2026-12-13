@@ -45,6 +45,8 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `user_permissions` | Extra permissions granted to one user |
 | `user_tokens` | Hashed email verification and password reset tokens |
 | `rate_limits` | Attempt counters for login, tracking and guest forms |
+| `login_codes` | The emailed six-digit sign-in code for staff and officers, stored as a keyed hash |
+| `trusted_devices` | Browsers that skip the sign-in code for 30 days; only a hash of the cookie is stored |
 | `committees` | AGILE's 7 committees and The Source Code, and their heads |
 | `positions` | Executive Committee, committee and The Source Code positions |
 | `audit_logs` | Insert-only record of sensitive actions |
@@ -108,7 +110,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 
 ## Additions to the SAD data dictionary
 
-33 of these items are marked *(addition)* in section 9 of [project-context.md](project-context.md).
+These items are marked *(addition)* in section 9 of [project-context.md](project-context.md).
 
 ### New tables
 
@@ -131,6 +133,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 | `event_registrations` | Event registration and attendance (Nov 23, 2026). |
 | `notification_preferences` | People choose which optional notices they get (Nov 23, 2026). |
 | `service_requests`, `service_request_messages` | Requests to the MSW Committee that are not welfare concerns, with a reply thread (Nov 23, 2026). |
+| `login_codes`, `trusted_devices` | Staff and officers enter an emailed sign-in code after the password, unless the browser is trusted (Dec 1, 2026). Codes are stored as an HMAC keyed from `ENCRYPTION_KEY` (Dec 13, 2026). The owner sees and removes trusted browsers on My account (Dec 13, 2026). |
 
 ### New columns
 
@@ -138,6 +141,7 @@ The database has 46 tables (45 for the system and `schema_migrations`), 76 forei
 |---|---|
 | `membership_applications.applicant_id` | BR-18: who applied without an account. Exactly one of this and `user_id` is set, enforced by a CHECK constraint. |
 | `users.approved_by`, `approved_at`, `rejection_remarks` | BR-21: who approved a new account and when, or why it was rejected. |
+| `users.photo_public` | An officer listed on the About page chooses to show their profile photo there. Off by default (Dec 10, 2026). |
 | `members.applicant_id` | BR-18: an approved applicant becomes a member before having an account. |
 | `members.registered_at` | BR-18: when they registered at `/register`. `members.user_id` stays NULL until then. |
 | `members.registration_reminders` | How many reminders to register were sent, so the daily job cannot send one twice. |

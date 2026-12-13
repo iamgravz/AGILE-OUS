@@ -4,13 +4,13 @@ Web application for the Academic Guild of IT Learners and Experts (AGILE), the B
 
 ## What it does
 
-- **Public portal:** about AGILE, committees, news, events (members register), publications, open positions, Ask for Help, tracking by code.
+- **Public portal:** a home page whose wording is edited in Settings (including Why join AGILE: benefits, IT skills and recent past events), about AGILE with officer photos when they choose, committees, news, events (members register), publications, open positions, Ask for Help, tracking by code.
 - **Membership:** apply without an account (email code); General Membership needs only the current COR, positions also ask AGILE's registration questions; documents with version history, decisions by the Committee Head (BR-20), member records, ID and certificate requests, member verification by the QR on the ID, candidacy for elected offices.
 - **Recruitment:** HR requests, vacancies, interviews with AGILE's question bank, the MSW interviewer's assessment, the Applicant profile, appointments.
 - **Student welfare:** confidential, encrypted cases with categories, priority, referrals, follow-ups and closure.
 - **Eligibility screening** of officers each semester.
 - **Communications:** email templates and drafts, in-app notifications with preferences, content publishing, event attendance, service requests.
-- **Administration:** seven account roles plus guests, with a tested permission matrix and an emailed sign-in code for staff; dashboards, search, reports (PDF/CSV), audit log, settings, backups and document archiving.
+- **Administration:** seven account roles plus guests, with a tested permission matrix and an emailed sign-in code for staff, who can see and remove their trusted browsers; dashboards, search, reports (PDF/CSV), audit log, settings, backups and document archiving.
 
 ## Requirements
 
