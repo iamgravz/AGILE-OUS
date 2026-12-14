@@ -47,6 +47,7 @@ final class LoginCodeTest extends TestCase
         $this->assertSame(200, $page['status']);
         $this->assertStringContainsString('e******@agile.test', $page['body'], 'The address is shown masked.');
         $this->assertStringNotContainsString(self::STAFF, $page['body']);
+        $this->assertMatchesRegularExpression('/id="code"[^>]*inputmode="numeric"/s', $page['body'], 'Phones show the number pad for the code.');
         $this->assertStringContainsString('/login', $browser->get('/dashboard')['location'], 'Nobody is logged in yet.');
 
         $code = TestServer::lastLoginCode(self::STAFF);
