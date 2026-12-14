@@ -7,6 +7,7 @@
  * @var string $type (optional, default text)
  * @var string $value (optional)
  * @var string $autocomplete (optional)
+ * @var string $inputmode (optional) the phone keyboard; emailed codes (one-time-code) get the number pad
  * @var string $help (optional)
  * @var bool $required (optional, default true)
  * @var string $class extra class for the wrapper (optional)
@@ -16,6 +17,7 @@ $type ??= 'text';
 $value ??= '';
 $help ??= '';
 $required ??= true;
+$inputmode ??= ($autocomplete ?? '') === 'one-time-code' ? 'numeric' : null;
 $error = ($error ?? null) ?? field_error($name);
 $describedBy = trim(($help !== '' ? "{$name}-help " : '') . ($error !== null ? "{$name}-error" : ''));
 ?>
@@ -33,6 +35,7 @@ $describedBy = trim(($help !== '' ? "{$name}-help " : '') . ($error !== null ? "
         type="<?= e($type) ?>"
         value="<?= e($value) ?>"
         <?= isset($autocomplete) ? 'autocomplete="' . e($autocomplete) . '"' : '' ?>
+        <?= $inputmode !== null ? 'inputmode="' . e($inputmode) . '"' : '' ?>
         <?= $required ? 'required' : '' ?>
         <?= $error !== null ? 'aria-invalid="true"' : '' ?>
         <?= $describedBy !== '' ? 'aria-describedby="' . e($describedBy) . '"' : '' ?>
