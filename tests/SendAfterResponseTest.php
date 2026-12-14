@@ -27,4 +27,21 @@ final class SendAfterResponseTest extends TestCase
         $payload = (string) Database::connection()->query("SELECT payload_json FROM notifications WHERE notification_id = {$id}")->fetchColumn();
         $this->assertStringNotContainsString('123456', $payload, 'The code is erased once the email is sent.');
     }
+
+    public function testTheSessionIsUnlockedBeforeTheMailServerIsContacted(): void
+    {
+        // A session the way a web request has one: while it is open, the person's next request waits for its lock.
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        session_id('agilesendafterresponsetest');
+        session_start();
+        $_SESSION['kept'] = 'yes';
+
+        EmailQueueService::sendAfterResponse(1000);
+
+        $this->assertSame(PHP_SESSION_NONE, session_status(), 'The session is closed, so the next click does not wait for the email.');
+        session_start();
+        $this->assertSame('yes', $_SESSION['kept'] ?? null, 'What the page put in the session was saved first.');
+        session_destroy();
+    }
 }

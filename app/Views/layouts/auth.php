@@ -19,7 +19,7 @@
         <main id="main" class="auth-card" tabindex="-1">
             <div class="auth-card__brand">
                 <a class="brand" href="/">
-                    <img class="brand__logo" src="<?= e(asset('img/logo.png')) ?>" alt="" width="72" height="72">
+                    <img class="brand__logo" src="<?= e(asset('img/logo-hero.webp')) ?>" alt="" width="72" height="72">
                     <span class="brand__name">AGILE-OUS</span>
                 </a>
             </div>
