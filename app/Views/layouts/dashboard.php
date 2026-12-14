@@ -65,7 +65,7 @@ $avatar = static function () use ($user, $account): string {
         <aside id="sidebar" class="sidebar">
             <div class="sidebar__top">
                 <a class="brand sidebar__brand" href="/">
-                    <img class="brand__logo" src="<?= e(asset('img/logo.png')) ?>" alt="" width="40" height="40">
+                    <img class="brand__logo" src="<?= e(asset('img/logo-small.png')) ?>" alt="" width="40" height="40">
                     <span class="brand__name">AGILE-OUS</span>
                 </a>
                 <button type="button" class="icon-btn sidebar__close" data-sidebar-close aria-label="Close menu"><?= icon('close') ?></button>

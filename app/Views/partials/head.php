@@ -5,7 +5,7 @@
 <?php $pageName = $this->section('title'); ?>
 <title><?= $pageName === '' ? e(config('app.name')) : $pageName . ' | ' . e(config('app.name')) ?></title>
 <meta name="description" content="<?= $this->section('description', 'AGILE is the BSIT student organization of the PUP Open University System: membership, events and student welfare services.') ?>">
-<link rel="icon" href="<?= e(asset('img/logo.png')) ?>" type="image/png">
+<link rel="icon" href="<?= e(asset('img/logo-small.png')) ?>" type="image/png">
 <script src="<?= e(asset('js/sidebar-state.js')) ?>"></script>
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">

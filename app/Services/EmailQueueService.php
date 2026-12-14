@@ -58,6 +58,12 @@ final class EmailQueueService
      */
     public static function sendAfterResponse(int $limit = 10): void
     {
+        // The session is saved and unlocked first. PHP locks a session file until the script ends, so without this the
+        // person's next click waited for the mail server (13 seconds after logging in on the live host).
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         } elseif (function_exists('litespeed_finish_request')) {
